@@ -1,13 +1,13 @@
 'use strict';
 (() => {
   // Printed event convenience. This is not authentication or a protected secret.
-  const STAFF_PIN = '2912';
   const NEXT_CODE = 'NIZ-6P8';
   const key = 'nitzanim_v1_station06_gate';
   const get = id => document.getElementById(id);
   const badge = get('badge'), dialog = get('staff'), form = get('staff-form');
   const pin = get('staff-pin'), feedback = get('staff-feedback'), staffCode = get('staff-code');
   const next = get('next-station'), finishCode = get('finish-code');
+  let attempt = 0;
   let timer, x, y, pressed = false, completed = false, revealed = false;
   try { revealed = localStorage.getItem(key) === 'revealed'; } catch { /* private browser */ }
   function cancel() {
@@ -15,7 +15,7 @@
   }
   function open() {
     if (!pressed || dialog.open) return;
-    cancel(); form.reset(); staffCode.hidden = true; feedback.textContent = '';
+    ++attempt; cancel(); form.reset(); staffCode.hidden = true; feedback.textContent = '';
     dialog.showModal(); pin.focus();
   }
   function arm() {
@@ -37,9 +37,13 @@
   badge.addEventListener('keyup', e => { if (isHoldKey(e)) { e.preventDefault(); cancel(); } });
   get('staff-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { form.reset(); staffCode.hidden = true; staffCode.textContent = ''; });
-  form.addEventListener('submit', e => {
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (pin.value.trim() !== STAFF_PIN) {
+    const current = ++attempt;
+    const submitted = pin.value;
+    const valid = await window.RaceAssist?.verifyLocalPin(submitted).catch(() => false);
+    if (!dialog.open || current !== attempt || pin.value !== submitted) return;
+    if (!valid) {
       feedback.textContent = 'קוד המדריכה אינו תואם.'; staffCode.hidden = true; pin.select(); return;
     }
     feedback.textContent = 'קוד המעבר לתחנה:';

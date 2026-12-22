@@ -1,4 +1,16 @@
 const {expect,test}=require('@playwright/test');
+const facilitatorPin = '7096';
+async function mockFacilitatorPin(page) {
+  await page.addInitScript(({pin, publishedDigest}) => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = (algorithm, bytes) => {
+      if (algorithm === 'SHA-256' && new TextDecoder().decode(bytes) === pin) {
+        return Promise.resolve(Uint8Array.from(publishedDigest.match(/../g), pair => parseInt(pair, 16)).buffer);
+      }
+      return digest(algorithm, bytes);
+    };
+  }, {pin: facilitatorPin, publishedDigest: '712dca40936b39ce670dc803736fe3735cf99311030a928de039a36f77926230'});
+}
 const {default:AxeBuilder}=require('@axe-core/playwright');
 const fs=require('node:fs/promises');
 const fixtures=require('../../data/python_challenges.json');
@@ -14,6 +26,8 @@ const axe=async (page, include) => {
 };
 test.beforeEach(async ({page})=>{
   errors=[];
+  await mockFacilitatorPin(page);
+  await page.route("**/*supabase.co/**", r=>r.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));
   page.on('console', msg=>{if(msg.type()==='error')errors.push(msg.text());});
   page.on('pageerror',err=>errors.push(err.message));
   await page.route('https://dqskpereaqhyyqgpgmkz.supabase.co/rest/v1/race_progress*', r=>r.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));
@@ -52,7 +66,7 @@ test('map, audio opt-in, PIN gate, and accessibility',async({page})=>{
   await page.locator('#staff-pin').fill('0000');await page.locator('#staff-form button[type=submit]').click();
   await expect(page.locator('#staff-feedback')).toContainText('אינו תואם');
   await expect(page.locator('#staff-code')).toBeHidden();
-  await page.locator('#staff-pin').fill('2912');await page.locator('#staff-form button[type=submit]').click();
+  await page.locator('#staff-pin').fill(facilitatorPin);await page.locator('#staff-form button[type=submit]').click();
   await expect(page.locator('#staff-code')).toHaveText('NIZ-6P8');
   expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
   await axe(page);
@@ -302,7 +316,7 @@ test('victory chime occurs once on confirmed completion, not on restored or demo
   await page.evaluate(()=>document.dispatchEvent(new CustomEvent('lab:phase',{detail:'finish'})));
   expect(await page.evaluate(()=>window.victoryTones)).toEqual([]);
   await page.locator('#badge').press('Enter');
-  await page.locator('#staff-pin').fill('2912');
+  await page.locator('#staff-pin').fill(facilitatorPin);
   await page.locator('#staff-form button[type=submit]').click();
   await page.locator('#staff-release').click();
   await expect(page.locator('#finish-title')).toBeVisible();
