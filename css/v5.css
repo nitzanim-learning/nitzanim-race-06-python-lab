@@ -1,5 +1,5 @@
-@font-face{font-family:"Secular One";src:url("../assets/secular-one-hebrew.woff2") format("woff2");font-display:swap;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
-@font-face{font-family:"Secular One";src:url("../assets/secular-one-latin.woff2") format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Secular One";src:url("../assets/secular-one-hebrew.woff2") format("woff2");font-display:optional;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:"Secular One";src:url("../assets/secular-one-latin.woff2") format("woff2");font-display:optional;unicode-range:U+0000-00FF,U+2000-206F}
 :root{--station-06:#4DD0E1}
 h1,h2,h3,#v5-splash strong{font-family:"Secular One",var(--he,Arial),sans-serif;font-weight:400}
 .wrap{isolation:isolate;position:relative}.brand,.brand-actions{flex-wrap:wrap}.v5-timer{padding:5px 8px;border:1px solid var(--line);border-radius:100px;background:#171a2d;color:var(--text);font-size:.84rem}.v5-timer bdi{font:600 .85rem var(--mono);color:var(--cyan)}
