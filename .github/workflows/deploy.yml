@@ -22,6 +22,7 @@ jobs:
         run: |
           node --check js/gatekeeper.js
           node --check js/runner.js
+          node --check sw.js
           python - <<'PY'
           import json, re, pathlib
           read = lambda path: pathlib.Path(path).read_text(encoding='utf-8')
@@ -33,12 +34,20 @@ jobs:
           questions = json.loads(read('data/python-lab.json'))
           assert offline and json.loads(offline[1]) == questions
           assert [q['id'] for q in questions] == list(range(1, 9))
+          v3 = re.search(r'<script type="application/json" id="challenges-v3">(.*?)</script>', page, re.S)
+          if v3:
+              challenges = json.loads(read('data/python_challenges.json'))
+              assert json.loads(v3[1]) == challenges
+              assert [q['id'] for q in challenges['checks']] == list(range(1, 8))
+              for q in challenges['checks']:
+                  assert len(q['hints']) == 3
+                  assert 0 <= q['answer'] < len(q['options']) if 'options' in q else q['grid']['steps'] == 6
           PY
       - uses: actions/configure-pages@v5
       - name: Stage public site
         run: |
           mkdir _site
-          cp index.html _site/
+          cp index.html sw.js _site/
           cp -r data js _site/
       - uses: actions/upload-pages-artifact@v3
         with:
