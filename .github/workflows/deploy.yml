@@ -1,0 +1,47 @@
+name: Deploy Station 06
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify bundled assets
+        run: |
+          node --check js/gatekeeper.js
+          node --check js/runner.js
+          python - <<'PY'
+          import json, re, pathlib
+          read = lambda path: pathlib.Path(path).read_text(encoding='utf-8')
+          page = read('index.html')
+          for stem in ('gatekeeper', 'runner'):
+              embedded = re.search(fr'<script id="{stem}-bundle">\n(.*?)</script>', page, re.S)
+              assert embedded and embedded[1] == read(f'js/{stem}.js'), stem
+          offline = re.search(r'<script type="application/json" id="offline-questions">(.*?)</script>', page, re.S)
+          questions = json.loads(read('data/questions.json'))
+          assert offline and json.loads(offline[1]) == questions
+          assert [q['id'] for q in questions] == list(range(1, 9))
+          PY
+      - uses: actions/configure-pages@v5
+      - name: Stage public site
+        run: |
+          mkdir _site
+          cp index.html _site/
+          cp -r data js _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - uses: actions/deploy-pages@v4
+        id: deployment
