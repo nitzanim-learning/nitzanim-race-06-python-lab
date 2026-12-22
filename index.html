@@ -292,17 +292,16 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.1">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.1">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.2">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.2">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
  .activity header .ux-now{color:var(--text)}
  .ux-now strong{display:block;color:var(--cyan);font-size:.95rem}
- .ux-more,.ux-offline,.ux-lock,.ux-steps,.activity .legend,.finish-note,.hint-wait,.race-map-body p{font-size:1rem;color:var(--text);line-height:1.45}
+ .ux-more,.ux-lock,.ux-steps,.activity .legend,.finish-note,.hint-wait,.race-map-body p{font-size:1rem;color:var(--text);line-height:1.45}
  .ux-more{margin-block:.35rem}.ux-more summary,.race-map summary{display:list-item;align-content:center;min-block-size:44px;cursor:pointer;color:var(--cyan);font-weight:700}
  .ux-more p,.ux-steps{margin:.3rem 0 .55rem}.ux-steps{padding-inline-start:1.5rem}
- .ux-offline{margin:.55rem 0 .8rem;color:var(--text);overflow-wrap:anywhere}.ux-offline strong{color:var(--mint)}
  .ux-staff{margin:0;font-size:.94rem;line-height:1.25;color:var(--text);font-weight:650;max-inline-size:13ch}
  .brand-actions{flex-wrap:wrap;justify-content:flex-end}.brand-name{min-inline-size:8ch}
  .ux-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-block:.5rem;max-inline-size:39rem}
@@ -337,14 +336,12 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 <main>
  <aside id="demo-banner" class="v5-demo" hidden><strong>מצב הדגמה</strong><span>הפעולות לא נשמרות ולא מדווחות ללוח המרוץ.</span><button id="demo-exit" class="secondary" type="button">צאו מהדגמה</button></aside>
  <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><details class="ux-more"><summary>עוד על התחנה</summary><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p><div class="v5-greeting"><img class="nitzi-bob" src="./assets/nitzi.svg" width="49" height="49" alt=""><p id="team-welcome" dir="auto">ניצי כאן איתכן בתחנת הסיום.</p></div><p id="race-global" class="finish-note" hidden></p></details></div>
- <p id="local-note" class="load-note" role="status" hidden></p>
  <section id="view-arcade" class="panel activity" aria-labelledby="arcade-title">
   <header><p class="eyebrow">שלב 1</p><h2 id="arcade-title" tabindex="-1">אספו יהלומים</h2><p class="ux-now"><strong>מה עושים עכשיו</strong>בחרו איך להתחיל.</p></header>
   <div class="ux-ways" role="group" aria-label="בחרו עם שעון או בלי שעון">
    <button id="arcade-play" class="secondary" type="button" aria-pressed="false">עם שעון</button><button id="arcade-step" class="secondary" type="button" aria-pressed="false" aria-describedby="arcade-lock">בלי שעון</button>
   </div>
   <p id="arcade-lock" class="ux-lock" hidden>כדי לעבור לבלי שעון, עצרו את השעון קודם.</p>
-  <p class="ux-offline"><strong>אין קליטה?</strong> אם הדף פתוח, המשיכו כאן כרגיל. אם הוא לא נפתח, בקשו את גיבוי הנייר והראו למדריכה את הדף שמילאתן.</p>
   <ol class="ux-steps"><li>בחרו נתיב עם יהלום.</li><li>עם שעון: הסיבוב מתקדם לבד. בלי שעון: לחצו על הכפתור כדי להתקדם סיבוב אחד.</li></ol>
   <div class="arcade-layout">
    <div class="arcade-board" dir="ltr" role="group" aria-label="שלושת נתיבי החללית">
@@ -421,7 +418,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  <canvas id="confetti" aria-hidden="true" hidden></canvas>
  <div id="v4-toast" class="toast" role="status" aria-live="polite"></div>
 </main>
-<footer class="footer"><span>התמונה, המניפסט והתעודה נשארים במכשיר. בחיבור לרשת, שם הקבוצה ומספר התחנה נשלחים ללוח המרוץ בסיום.</span> <button class="secondary" id="paper-print" type="button">הדפיסו גיבוי נייר</button></footer>
+<footer class="footer"><span>התמונה, המניפסט והתעודה נשארים במכשיר. בסיום, שם הקבוצה ומספר התחנה נשלחים ללוח המרוץ.</span> <button class="secondary" id="paper-print" type="button">הדפיסו גיבוי נייר</button></footer>
 </div>
 <section id="v5-paper" aria-label="גיבוי נייר"><h1>תחנה 06 · מעבדת Python</h1><p>שם הקבוצה: ____________________</p><ol><li><strong>יירוט:</strong> ציירו שלושה נתיבים. בכל תור אחת מסמנת יהלום ומכשול, והאחרת בוחרת נתיב לפני החשיפה. יהלום +10, מכשול −10 (לא יורדות מתחת ל־0), שלושה יהלומים רצופים +5. היעד: <span id="paper-goal"></span> נקודות.</li><li><strong>שבע בדיקות:</strong> כתבו תשובה ונימוק קצר. איפה שנדרש, בחרו יחד תיקון.</li></ol><div id="paper-checks"></div><ol start="3"><li><strong>הדיבאגר:</strong> חלקו את השורות. רק בעלת שורת הבאג פותחת דיון. למה מתקבל 4 ולא 10?<pre dir="ltr">battery = 7
 battery = battery - 3
@@ -934,8 +931,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.1"></script>
-<script src="./js/v5.js?v=5.0.1"></script>
+<script src="./js/v5-core.js?v=5.0.2"></script>
+<script src="./js/v5.js?v=5.0.2"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -973,18 +970,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   let legacy = null, arcadeTimer = 0, pulseStart = 0, pulseClock = 0, pulseLast = -1, hintClock = 0;
   const save = () => { if (demo) return; try { localStorage.setItem(stateKey,JSON.stringify(state)); } catch { /* app still works */ } };
   const phaseNames = all('[data-phase]');
-  function updateNotice() {
-    const local = location.protocol === 'file:';
-    $('local-note').textContent = local || !navigator.onLine ? 'אתן במצב לא מקוון. הפעילות ממשיכה כרגיל.' : '';
-    $('local-note').hidden = !local && navigator.onLine;
-  }
-  addEventListener('online',updateNotice); addEventListener('offline',updateNotice); updateNotice();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {
-    if (navigator.onLine) {
-      $('local-note').textContent = 'הדף עובד. שמירה לטעינה מחדש במצב טיסה אינה זמינה כרגע.';
-      $('local-note').hidden = false;
-    }
-  });
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {});
   function view(focus = true) {
     stopArcade(); stopPulse(); clearInterval(hintClock);
     const which = legacy ? 'python' : state.phase;
