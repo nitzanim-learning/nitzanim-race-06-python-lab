@@ -326,6 +326,28 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  #staff .ux-lock{font-weight:650}
 }
 </style>
+
+<style>
+  .race-finish-link {
+    display: inline-flex;
+    max-inline-size: 100%;
+    min-block-size: 44px;
+    align-items: center;
+    margin-inline-start: .5rem;
+    padding-inline: .35rem;
+    color: var(--mint);
+    text-decoration: underline;
+    text-underline-offset: .22em;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .race-finish-link { display: none; }
+  body:has(#finish-code:not([hidden]):not(:empty)) .race-finish-link { display: inline-flex; }
+  body:has(#demo-banner:not([hidden])) .race-finish-link { display: none; }
+  .race-finish-burst { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+  .race-finish-burst span { position: absolute; width: 7px; height: 7px; clip-path: inset(0); }
+  @media (prefers-reduced-motion: reduce) { .race-finish-burst { display: none; } }
+</style>
 </head>
 <body>
 <div class="v5-ambient" aria-hidden="true"></div><button id="v5-splash" type="button" aria-label="פתחו את מעבדת Python" hidden><img class="nitzi-bob" src="./assets/nitzi.svg" width="84" height="84" alt=""><strong>מעבדת <bdi dir="ltr">Python</bdi></strong><span>נגיעה לדילוג</span></button><div class="wrap">
@@ -387,7 +409,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  </section>
  <section id="finish" class="panel activity finale" aria-labelledby="finish-title" hidden>
   <header class="v5-finish-heading"><img class="nitzi-bob" src="./assets/nitzi.svg" width="67" height="67" alt=""><p class="eyebrow">המרוץ הושלם</p><h2 id="finish-title" tabindex="-1">סיימתן!</h2></header>
-  <section class="v5-card ux-finish" aria-label="מה עושים בסוף"><p class="ux-now"><strong>מה עושים עכשיו</strong>לחצו על ״הציגו קוד סיום״ והראו את הקוד למדריכה.</p><ol class="ux-steps"><li><strong>הראו למדריכה:</strong> <button type="button" class="secondary" id="next-station">הציגו קוד סיום</button><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output></li><li><strong>שמרו את האות לסוף:</strong> האות בכרטיס של ניצי למטה. היא פותחת את ההפתעה יחד עם שאר האותיות, והיא לא קוד הסיום.</li></ol></section>
+  <section class="v5-card ux-finish" aria-label="מה עושים בסוף"><p class="ux-now"><strong>מה עושים עכשיו</strong>לחצו על ״הציגו קוד סיום״ והראו את הקוד למדריכה.</p><ol class="ux-steps"><li><strong>הראו למדריכה:</strong> <button type="button" class="secondary" id="next-station">הציגו קוד סיום</button><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output> <a class="race-finish-link" href="https://nitzanim-learning.github.io/nitzanim-race-hub/">למסך הסיום במפת המרוץ</a></li><li><strong>שמרו את האות לסוף:</strong> האות בכרטיס של ניצי למטה. היא פותחת את ההפתעה יחד עם שאר האותיות, והיא לא קוד הסיום.</li></ol></section>
   <div class="certificate" aria-label="פרטי התעודה"><span id="cert-stamp" class="v5-stamp">הושלם</span>
    <p class="eyebrow">תעודת סיום</p><h3>מרוץ יום הנערה - ניצנים</h3><strong id="cert-team" dir="auto"></strong>
    <div id="cert-name-row" hidden><label for="cert-name">שם הצוות (אם תרצו להוסיף)</label><input id="cert-name" class="input" autocomplete="off" maxlength="60" dir="auto" placeholder="שם הצוות"></div>
@@ -1390,6 +1412,59 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     requestAnimationFrame(frame);
   }
   view(false);
+})();
+</script>
+
+<script>
+(() => {
+  const codeId = 'finish-code';
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const colors = ['#bcb3ff', '#84f5db', '#ffda8a'];
+  const codeAlreadyVisible = code => code && code.textContent.trim() && code.getClientRects().length;
+  function watch() {
+    // Restoring an already-visible result should not replay the burst.
+    if (codeAlreadyVisible(document.getElementById(codeId)) || motion.matches) return;
+    const observer = new MutationObserver(() => {
+      const code = document.getElementById(codeId);
+      if (!codeAlreadyVisible(code) || !document.getElementById('demo-banner').hidden || document.querySelector('dialog[open]')) return;
+      observer.disconnect();
+      if (motion.matches || document.hidden || !Element.prototype.animate) return;
+      requestAnimationFrame(() => burst(code));
+    });
+    observer.observe(document.body, {
+      childList: true, subtree: true, characterData: true, attributes: true,
+      attributeFilter: ['hidden', 'class', 'style', 'open']
+    });
+  }
+  function burst(code) {
+    if (motion.matches || !codeAlreadyVisible(code)) return;
+    const rect = code.getBoundingClientRect();
+    const x = Math.max(48, Math.min(innerWidth - 48, rect.left + rect.width / 2));
+    const y = Math.max(72, Math.min(innerHeight - 56, rect.top + rect.height / 2));
+    const layer = document.createElement('div');
+    layer.className = 'race-finish-burst';
+    layer.setAttribute('aria-hidden', 'true');
+    document.body.append(layer);
+    const spread = Math.min(118, 50 + rect.width / 3);
+    for (let i = 0; i < 14; i++) {
+      const particle = document.createElement('span');
+      const angle = (i + .25) * Math.PI / 7;
+      const dx = Math.cos(angle) * (spread + i % 3 * 13);
+      const dy = Math.sin(angle) * (47 + i % 3 * 12);
+      particle.style.left = `${x}px`;
+      particle.style.top = `${y}px`;
+      particle.style.background = colors[i % colors.length];
+      layer.append(particle);
+      particle.animate([
+        { transform: 'translate(0, 0) scale(.25)', opacity: 0 },
+        { transform: `translate(${dx * .72}px, ${dy * .8}px) rotate(40deg)`, opacity: 1, offset: .38 },
+        { transform: `translate(${dx}px, ${dy + 24}px) rotate(125deg) scale(.6)`, opacity: 0 }
+      ], { duration: 980, delay: i % 4 * 19, easing: 'ease-out', fill: 'both' });
+    }
+    setTimeout(() => layer.remove(), 1080);
+  }
+  // Defer first inspection until the station's own startup scripts have run.
+  document.addEventListener('DOMContentLoaded', () => setTimeout(watch, 0), { once: true });
 })();
 </script>
 </body>
