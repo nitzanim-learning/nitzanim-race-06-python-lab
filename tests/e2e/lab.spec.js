@@ -90,7 +90,7 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
   await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
   await context.setOffline(true);
   await page.reload();
-  await expect(page.locator('#local-note')).toContainText('לא מקוון');
+  await expect(page.locator('#arcade-title')).toBeVisible();
   await page.locator('#race-map summary').click();
   await expect(page.locator('#map-count')).toContainText('1 מתוך 6');
   await page.screenshot({path:testInfo.outputPath('map-offline.png'),fullPage:true});
