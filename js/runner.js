@@ -19,18 +19,19 @@
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch {
-      if (persistence) get('footer').textContent = 'הדפדפן לא שומר התקדמות. השאירו את הדף פתוח עד הסיום.';
+      if (persistence) get('storage-note').textContent = 'הדפדפן לא שומר התקדמות. השאירו את הדף פתוח עד הסיום.';
       persistence = false;
     }
   }
   function valid(list) {
     return Array.isArray(list) && list.length === TOTAL && list.every((q,i) => q && q.id === i+1 &&
+      (q.answerLabel === undefined || (typeof q.answerLabel === 'string' && q.answerLabel.trim())) &&
       ['topic','title','prompt','code','answer','explanation'].every(k => typeof q[k] === 'string' && q[k].trim()) &&
       ['text','choice'].includes(q.type) && Array.isArray(q.options) && q.options.every(x => typeof x === 'string') &&
       (q.type !== 'choice' || (new Set(q.options).size === q.options.length && q.options.length > 1 && q.options.includes(q.answer))) &&
       Array.isArray(q.hints) && q.hints.length === 2 && q.hints.every(x => typeof x === 'string' && x.trim()));
   }
-  const tokens = /(f?"[^"\n]*"|f?'[^'\n]*'|\b(?:if|elif|else|not|and|for|in|def|return|True|False)\b|\b(?:print|enumerate|append|copy|get|strip|lower)\b|\b\d+\b)/g;
+  const tokens = /(f?"[^"\n]*"|f?'[^'\n]*'|\b(?:if|elif|else|not|and|or|for|in|def|return|True|False)\b|\b(?:print|enumerate|append|copy|get|strip|lower)\b|\b\d+\b)/g;
   function codeView(source) {
     const list = get('code'); list.replaceChildren(); list.scrollLeft = 0;
     source.split('\n').forEach((line,i) => {
@@ -81,7 +82,7 @@
     const summary = document.createElement('strong'); summary.textContent = '✓ נכון!';
     const detail = document.createElement('span'); detail.textContent = question.explanation;
     const consoleView = document.createElement('pre'); consoleView.dir = 'ltr'; consoleView.textContent = question.answer;
-    consoleView.setAttribute('aria-label', question.id === 6 ? 'תיקון נכון' : 'תשובה נכונה');
+    consoleView.setAttribute('aria-label', question.answerLabel || 'תשובה נכונה');
     feedback.replaceChildren(summary,detail,consoleView);
   }
   function go(focus=false) {
@@ -141,10 +142,11 @@
     const timer = new AbortController();
     const timeout = setTimeout(() => timer.abort(), 2200);
     try {
-      // XHR suppresses misleading console resource errors on degraded connections.
+      // A downloaded copy and a browser already offline need no network request.
+      if (location.protocol === 'file:' || !navigator.onLine) throw new Error('Use bundled questions');
       questions = await new Promise((resolve,reject) => {
         const req = new XMLHttpRequest();
-        req.open('GET','data/questions.json'); req.responseType = 'json';
+        req.open('GET','data/python-lab.json'); req.responseType = 'json';
         req.addEventListener('load', () => req.status === 200 && valid(req.response) ? resolve(req.response) : reject());
         req.addEventListener('error',reject); req.addEventListener('abort',reject);
         timer.signal.addEventListener('abort', () => req.abort(), {once:true});
