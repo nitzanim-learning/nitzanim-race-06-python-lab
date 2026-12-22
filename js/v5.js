@@ -28,7 +28,7 @@
       $('race-time').textContent = `${mins}:${String(sec%60).padStart(2,'0')}`;
     }
     const team = teamName();
-    const greeting = team ? `צוות ${team}, ניצי כאן איתכן בתחנת הסיום.` : 'ניצי כאן איתכן בתחנת הסיום.';
+    const greeting = team ? `ברוכות הבאות, ${team}. ניצי כאן איתכן בתחנת הסיום.` : 'ניצי כאן איתכן בתחנת הסיום.';
     if ($('team-welcome').textContent !== greeting) $('team-welcome').textContent = greeting;
   }
   refreshHeader(); setInterval(refreshHeader,1000);
@@ -160,7 +160,7 @@
     }
     $('secret-status').textContent='';
     const team=teamName();
-    $('surprise-message').textContent = team ? `כל הכבוד, צוות ${team}! שש תחנות, שש אותיות, מסע אחד שעשיתן יחד.` : 'שש תחנות, שש אותיות, מסע אחד שעשיתן יחד. כל הכבוד!';
+    $('surprise-message').textContent = team ? `כל הכבוד, ${team}! שש תחנות, שש אותיות, מסע אחד שעשיתן יחד.` : 'שש תחנות, שש אותיות, מסע אחד שעשיתן יחד. כל הכבוד!';
     $('v5-surprise').showModal(); buzz();beep(880);
     if (!reduce.matches) $('v5-surprise').animate([{opacity:.4,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:350});
   });
@@ -248,7 +248,12 @@
   const progressKey = "sb_publishable_a5njpQB-JT1mu4XW_8jHSw_cD2bUQ7f";
   const deadline=()=> typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(4500) : undefined;
   const headers={apikey:progressKey, 'Content-Type':'application/json'};
-  let countRevision=0, sent=false;
+  let countRevision=0, sent=false, pendingBadge=false;
+  const stampMap=()=>{
+    const node=document.querySelector('.map-node[aria-current=step][data-done=true]');
+    if (pendingBadge && $('race-map').open && node) {pendingBadge=false;node.classList.add('v5-map-stamp');}
+  };
+  $('race-map').addEventListener('toggle',stampMap);
   async function countTeams() {
     const current=++countRevision;
     $('race-global').hidden=true;
@@ -273,9 +278,7 @@
     } catch { /* optional: the race remains playable */ }
   }
   document.addEventListener('lab:confirmed-completion',event=>{
-    for (const node of [$('cert-stamp'),document.querySelector('.map-node[aria-current=step]')]) {
-      if (node) node.classList.add(node.id==='cert-stamp'?'v5-slam':'v5-map-stamp');
-    }
+    $('cert-stamp').classList.add('v5-slam'); pendingBadge=true; stampMap();
     buzz();
     if (sent || demo || !navigator.onLine || location.protocol==='file:') return;
     sent=true;
