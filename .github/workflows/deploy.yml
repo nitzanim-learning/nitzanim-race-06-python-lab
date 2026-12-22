@@ -30,7 +30,7 @@ jobs:
               embedded = re.search(fr'<script id="{stem}-bundle">\n(.*?)</script>', page, re.S)
               assert embedded and embedded[1] == read(f'js/{stem}.js'), stem
           offline = re.search(r'<script type="application/json" id="offline-questions">(.*?)</script>', page, re.S)
-          questions = json.loads(read('data/questions.json'))
+          questions = json.loads(read('data/python-lab.json'))
           assert offline and json.loads(offline[1]) == questions
           assert [q['id'] for q in questions] == list(range(1, 9))
           PY
