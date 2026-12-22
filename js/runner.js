@@ -13,7 +13,7 @@
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
     if (saved && Number.isInteger(saved.index) && saved.index >= 0 && saved.index <= TOTAL) {
-      state = {index:saved.index, solved:saved.solved === true, hints:[0,1,2].includes(saved.hints) ? saved.hints : 0};
+      state = {index:saved.index, solved:saved.solved === true, hints:[0,1,2,3].includes(saved.hints) ? saved.hints : 0};
     }
   } catch { /* Unavailable or old state; writes are checked below. */ }
   function save() {
@@ -29,7 +29,7 @@
       ['topic','title','prompt','code','answer','explanation'].every(k => typeof q[k] === 'string' && q[k].trim()) &&
       ['text','choice'].includes(q.type) && Array.isArray(q.options) && q.options.every(x => typeof x === 'string') &&
       (q.type !== 'choice' || (new Set(q.options).size === q.options.length && q.options.length > 1 && q.options.includes(q.answer))) &&
-      Array.isArray(q.hints) && q.hints.length === 2 && q.hints.every(x => typeof x === 'string' && x.trim()));
+      Array.isArray(q.hints) && q.hints.length === 2 && q.hints.every(x => typeof x === 'string' && x.trim()) && q.hints[1].includes('___'));
   }
   const tokens = /(f?"[^"\n]*"|f?'[^'\n]*'|\b(?:if|elif|else|not|and|or|for|in|def|return|True|False)\b|\b(?:print|enumerate|append|copy|get|strip|lower)\b|\b\d+\b)/g;
   function codeView(source) {
@@ -62,13 +62,29 @@
     });
     label.textContent = state.index >= TOTAL ? 'הושלמו כל 8 השלבים' : `שלב ${state.index+1} מתוך ${TOTAL}`;
   }
+  const levels = ['כיוון חשיבה', 'תבנית קוד להשלמה', 'הפתרון המלא'];
+  function solutionCode() {
+    const code = document.createElement('pre'); code.dir = 'ltr'; code.textContent = question.answer;
+    code.setAttribute('aria-label', question.answerLabel || 'תשובה נכונה');
+    return code;
+  }
   function renderHints() {
     hints.hidden = !state.hints;
-    hints.replaceChildren(...question.hints.slice(0,state.hints).map(value => {
-      const li = document.createElement('li'); li.textContent = value; return li;
+    hints.replaceChildren(...levels.slice(0,state.hints).map((level,i) => {
+      const li = document.createElement('li');
+      const title = li.appendChild(document.createElement('strong')); title.textContent = level;
+      if (i === 0) {
+        const detail = li.appendChild(document.createElement('p')); detail.textContent = question.hints[0];
+      } else if (i === 1) {
+        const template = li.appendChild(document.createElement('pre')); template.dir = 'ltr'; template.textContent = question.hints[1];
+      } else {
+        li.appendChild(solutionCode());
+        const detail = li.appendChild(document.createElement('p')); detail.textContent = 'למה זה עובד? ' + question.explanation;
+      }
+      return li;
     }));
-    hint.textContent = state.hints >= 2 ? 'שני הרמזים פתוחים' : `רמז ${state.hints+1}`;
-    hint.disabled = state.solved || state.hints >= 2;
+    hint.textContent = state.hints >= 3 ? 'כל הרמזים פתוחים' : `רמז ${state.hints+1}`;
+    hint.disabled = state.solved || state.hints >= 3;
   }
   function showSolved(animate) {
     check.hidden = true; hint.hidden = true; advance.hidden = false;
@@ -81,9 +97,7 @@
     feedback.className = animate ? 'feedback good pop' : 'feedback good';
     const summary = document.createElement('strong'); summary.textContent = '✓ נכון!';
     const detail = document.createElement('span'); detail.textContent = question.explanation;
-    const consoleView = document.createElement('pre'); consoleView.dir = 'ltr'; consoleView.textContent = question.answer;
-    consoleView.setAttribute('aria-label', question.answerLabel || 'תשובה נכונה');
-    feedback.replaceChildren(summary,detail,consoleView);
+    feedback.replaceChildren(summary,detail,solutionCode());
   }
   function go(focus=false) {
     progress();
@@ -93,6 +107,7 @@
       if (focus) get('finish-title').focus();
       return;
     }
+    get('finish').hidden = true;
     stage.hidden = false; question = questions[state.index]; chosen = '';
     get('topic').textContent = question.topic;
     get('filename').textContent = `lab_${String(question.id).padStart(2,'0')}.py`;
@@ -117,7 +132,7 @@
     if (focus) title.focus();
   }
   hint.addEventListener('click', () => {
-    if (state.solved || state.hints >= 2) return;
+    if (state.solved || state.hints >= 3) return;
     state.hints++; save(); renderHints();
     if (hint.disabled) check.focus();
   });
@@ -136,32 +151,21 @@
     if (!state.solved) return;
     state = {index:state.index+1, solved:false, hints:0}; save(); go(true);
   });
-  async function start() {
-    loading.hidden = false; retry.hidden = true; note.hidden = true;
-    // Embedded copy is generated from the same canonical data, not a smaller demo.
-    const timer = new AbortController();
-    const timeout = setTimeout(() => timer.abort(), 2200);
-    try {
-      // A downloaded copy and a browser already offline need no network request.
-      if (location.protocol === 'file:' || !navigator.onLine) throw new Error('Use bundled questions');
-      questions = await new Promise((resolve,reject) => {
-        const req = new XMLHttpRequest();
-        req.open('GET','data/python-lab.json'); req.responseType = 'json';
-        req.addEventListener('load', () => req.status === 200 && valid(req.response) ? resolve(req.response) : reject());
-        req.addEventListener('error',reject); req.addEventListener('abort',reject);
-        timer.signal.addEventListener('abort', () => req.abort(), {once:true});
-        req.send();
-      });
-    } catch {
-      try { questions = JSON.parse(get('offline-questions').textContent); } catch { questions = []; }
-      if (valid(questions)) {
-        note.textContent = 'קובץ השאלות לא נטען מהרשת. אפשר להמשיך עם כל השלבים מהעותק שבדף.';
-        note.hidden = false;
-      }
-    } finally { clearTimeout(timeout); loading.hidden = true; }
+  function networkNotice() {
+    const downloaded = location.protocol === 'file:';
+    note.hidden = !downloaded && navigator.onLine;
+    note.textContent = downloaded ? 'אתן בעותק המקומי. כל שלבי המעבדה זמינים בלי חיבור לרשת.' : 'אין חיבור לרשת. כל שלבי המעבדה כבר זמינים בדף.';
+  }
+  function start() {
+    loading.hidden = false; retry.hidden = true;
+    // GitHub Actions verifies this bundled copy against data/python-lab.json.
+    try { questions = JSON.parse(get('offline-questions').textContent); } catch { questions = []; }
+    loading.hidden = true; networkNotice();
     if (!valid(questions)) { retry.hidden = false; return; }
     get('progress').hidden = false; save(); go();
   }
+  window.addEventListener('offline', networkNotice);
+  window.addEventListener('online', networkNotice);
   get('retry-button').addEventListener('click', start);
   start();
 })();
