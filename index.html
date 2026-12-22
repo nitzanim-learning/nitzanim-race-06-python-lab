@@ -292,8 +292,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.2">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.2">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.3">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.3">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -337,18 +337,18 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  <aside id="demo-banner" class="v5-demo" hidden><strong>מצב הדגמה</strong><span>הפעולות לא נשמרות ולא מדווחות ללוח המרוץ.</span><button id="demo-exit" class="secondary" type="button">צאו מהדגמה</button></aside>
  <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><details class="ux-more"><summary>עוד על התחנה</summary><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p><div class="v5-greeting"><img class="nitzi-bob" src="./assets/nitzi.svg" width="49" height="49" alt=""><p id="team-welcome" dir="auto">ניצי כאן איתכן בתחנת הסיום.</p></div><p id="race-global" class="finish-note" hidden></p></details></div>
  <section id="view-arcade" class="panel activity" aria-labelledby="arcade-title">
-  <header><p class="eyebrow">שלב 1</p><h2 id="arcade-title" tabindex="-1">אספו יהלומים</h2><p class="ux-now"><strong>מה עושים עכשיו</strong>בחרו איך להתחיל.</p></header>
-  <div class="ux-ways" role="group" aria-label="בחרו עם שעון או בלי שעון">
-   <button id="arcade-play" class="secondary" type="button" aria-pressed="false">עם שעון</button><button id="arcade-step" class="secondary" type="button" aria-pressed="false" aria-describedby="arcade-lock">בלי שעון</button>
-  </div>
-  <p id="arcade-lock" class="ux-lock" hidden>כדי לעבור לבלי שעון, עצרו את השעון קודם.</p>
-  <ol class="ux-steps"><li>בחרו נתיב עם יהלום.</li><li>עם שעון: הסיבוב מתקדם לבד. בלי שעון: לחצו על הכפתור כדי להתקדם סיבוב אחד.</li></ol>
+  <header><p class="eyebrow">שלב 1</p><h2 id="arcade-title" tabindex="-1">אספו יהלומים</h2><p class="ux-now"><strong>מה עושים עכשיו</strong><span id="arcade-action">בחרו את הנתיב עם היהלום. אחר כך לחצו על ״בלי שעון: סיבוב אחד״.</span></p></header>
+  <p class="ux-steps">בכל סיבוב בחרו שוב איפה היהלום. ב־120 נקודות עוברים לבדיקה הראשונה. אם תבחרו ״עם שעון״, הסיבובים יתקדמו לבד.</p>
   <div class="arcade-layout">
    <div class="arcade-board" dir="ltr" role="group" aria-label="שלושת נתיבי החללית">
     <div class="lane-screen" aria-hidden="true"><div class="lane"><span></span></div><div class="lane"><span></span></div><div class="lane"><span></span></div></div>
     <div class="arcade-lanes"><button type="button" class="lane-button" data-lane="0" aria-label="נתיב שמאל">שמאל</button><button type="button" class="lane-button" data-lane="1" aria-label="נתיב אמצע">אמצע</button><button type="button" class="lane-button" data-lane="2" aria-label="נתיב ימין">ימין</button></div>
    </div>
    <div class="arcade-controls">
+  <div class="ux-ways" role="group" aria-label="בחרו עם שעון או בלי שעון">
+   <button id="arcade-play" class="secondary" type="button" aria-pressed="false">עם שעון</button><button id="arcade-step" class="secondary" type="button" aria-pressed="false" aria-describedby="arcade-lock">בלי שעון: סיבוב אחד</button>
+  </div>
+  <p id="arcade-lock" class="ux-lock" hidden>רוצות סיבוב אחד בכל פעם? לחצו על ״עצרו את השעון״.</p>
     <div class="score"><span>נקודות מיהלומים</span><strong id="score-label"></strong></div><progress id="arcade-meter" aria-label="אנרגיית יירוט"></progress>
     <p id="arcade-preview" class="forecast"></p><p id="arcade-status" class="activity-status" role="status">בחרו נתיב והתחילו.</p>
     <details class="ux-more"><summary>עוד: ניקוד וחלוקת תפקידים</summary><p class="legend"><b>◆</b> יהלום: ‎+10 · <b>✕</b> מכשול: ‎−10 · שלושה יהלומים רצופים: ‎+5. הניקוד שייך למשחק הזה בלבד.</p><p>אחת מכוונת את החללית והשנייה מאתרת את היהלום הבא. החליפו תפקידים תוך כדי.</p></details>
@@ -375,11 +375,11 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  </section>
  <section id="view-team" class="panel activity" aria-labelledby="team-title" hidden>
  <header><p class="eyebrow">שלב 3</p><h2 id="team-title" tabindex="-1">בדקו את הקוד יחד</h2></header>
- <section class="v5-card" aria-labelledby="debug-title"><h3 id="debug-title">מצאו את השורה השגויה</h3><p class="ux-now"><strong>מה עושים עכשיו</strong>חלקו ביניכן את שלוש שורות הקוד.</p><ol class="ux-steps"><li>סמנו מי קוראת כל שורה.</li><li>הקוד אמור להדפיס 10, אבל מדפיס 4. בחרו את השורה שצריך לשנות.</li></ol><details class="ux-more"><summary>עוד על חלוקת תפקידים</summary><p>אם אתן פחות משלוש, קראו יחד את השורה הנוספת. אם אתן יותר, החליפו תפקידים בסיבוב הבא.</p></details><ol class="v5-lines" id="debug-lines"><li><code dir="ltr">battery = 7</code><button type="button" class="secondary debug-claim" data-line="1" aria-pressed="false">אני על שורה 1</button></li><li><code dir="ltr">battery = battery - 3</code><button type="button" class="secondary debug-claim" data-line="2" aria-pressed="false">אני על שורה 2</button></li><li><code dir="ltr">print(battery)</code><button type="button" class="secondary debug-claim" data-line="3" aria-pressed="false">אני על שורה 3</button></li></ol><p id="debug-lock" class="ux-lock" role="status">לפני הבחירה סמנו את שורות 1, 2 ו־3.</p><fieldset id="debug-choice" disabled aria-describedby="debug-lock"><legend>איזו שורה תשנו? מי שקראה אותה פותחת את הדיון.</legend><div class="controls"><button type="button" class="secondary debug-pick">שורה 1</button><button type="button" class="secondary debug-pick">שורה 2</button><button type="button" class="secondary debug-pick">שורה 3</button></div></fieldset><p id="debug-status" role="status"></p></section>
- <section id="predict-card" class="v5-card" aria-labelledby="predict-title" hidden><h3 id="predict-title">נבאו מה יודפס</h3><p class="ux-now"><strong>מה עושים עכשיו</strong>בחרו שינוי בקוד.</p><ol class="ux-steps"><li>כתבו איזה מספר לדעתכן יודפס.</li><li>לחצו על ״הריצו את הדוגמה״ ובדקו מה קרה.</li></ol><div id="predict-main"></div><div class="ux-predict-lock"><p class="ux-lock ux-change">בחרו שינוי כדי לפתוח את שדה התשובה וכפתור ההרצה.</p><p class="ux-lock ux-guess">כתבו מספר שלם כדי לפתוח את כפתור ההרצה.</p></div></section><button id="team-next" class="primary" type="button" hidden>להקשה בקצב</button><p id="team-lock" class="ux-lock">מצאו את השורה השגויה כדי לפתוח את משימת הניבוי.</p>
+ <section class="v5-card" aria-labelledby="debug-title"><h3 id="debug-title">מצאו את השורה השגויה</h3><p class="ux-now"><strong>מה עושים עכשיו</strong><span id="debug-action">לחצו על כפתור ליד כל אחת משלוש השורות כדי לסמן מי קוראת אותה.</span></p><ol class="ux-steps"><li>אפשר לסמן יותר משורה אחת לכל משתתפת.</li><li>הקוד מציג 4 במקום 10. אחרי שסימנתן את שלוש השורות, בחרו את השורה שצריך לתקן.</li></ol><details class="ux-more"><summary>עוד על חלוקת תפקידים</summary><p>אם אתן פחות משלוש, קראו יחד את השורה הנוספת. אם אתן יותר, החליפו תפקידים בסיבוב הבא.</p></details><ol class="v5-lines" id="debug-lines"><li><code dir="ltr">battery = 7</code><button type="button" class="secondary debug-claim" data-line="1" aria-pressed="false">אני על שורה 1</button></li><li><code dir="ltr">battery = battery - 3</code><button type="button" class="secondary debug-claim" data-line="2" aria-pressed="false">אני על שורה 2</button></li><li><code dir="ltr">print(battery)</code><button type="button" class="secondary debug-claim" data-line="3" aria-pressed="false">אני על שורה 3</button></li></ol><p id="debug-lock" class="ux-lock" role="status">לפני הבחירה סמנו את שורות 1, 2 ו־3.</p><fieldset id="debug-choice" disabled aria-describedby="debug-lock"><legend>איזו שורה תשנו? מי שקראה אותה פותחת את הדיון.</legend><div class="controls"><button type="button" class="secondary debug-pick">שורה 1</button><button type="button" class="secondary debug-pick">שורה 2</button><button type="button" class="secondary debug-pick">שורה 3</button></div></fieldset><p id="debug-status" role="status"></p></section>
+ <section id="predict-card" class="v5-card" aria-labelledby="predict-title" hidden><h3 id="predict-title">נבאו מה יודפס</h3><p class="ux-now"><strong>מה עושים עכשיו</strong>בחרו מספר במקום 3.</p><ol class="ux-steps"><li>כתבו איזו תוצאה לדעתכן תופיע על המסך.</li><li>לחצו על ״הריצו את הדוגמה״. אפשר להמשיך גם אם הניחוש לא היה נכון.</li></ol><div id="predict-main"></div><div class="ux-predict-lock"><p class="ux-lock ux-change">בחרו שינוי כדי לפתוח את שדה התשובה וכפתור ההרצה.</p><p class="ux-lock ux-guess">כתבו מספר שלם כדי לפתוח את כפתור ההרצה.</p></div></section><button id="team-next" class="primary" type="button" hidden>להקשה בקצב</button><p id="team-lock" class="ux-lock">מצאו את השורה השגויה כדי לפתוח את משימת הניבוי.</p>
  </section>
  <section id="view-pulse" class="panel activity finale" aria-labelledby="pulse-title" hidden>
-  <header><p class="eyebrow">שלב 4</p><h2 id="pulse-title" tabindex="-1">הקישו יחד בקצב</h2><p class="ux-now"><strong>מה עושים עכשיו</strong>הקישו על העיגול.</p><ol class="ux-steps"><li>בקצב מתוזמן, הקישו כשהעיגול אומר ״עכשיו!״. בקצב חופשי, הקישו מתי שנוח לכן.</li><li>אחת מקישה והשאר מתופפות איתה עד שמגיעים ל־100%.</li></ol></header>
+  <header><p class="eyebrow">שלב 4</p><h2 id="pulse-title" tabindex="-1">הקישו יחד בקצב</h2><p class="ux-now"><strong>מה עושים עכשיו</strong>בחרו אחת שתלחץ על העיגול. השאר מתופפות איתה על השולחן.</p><ol class="ux-steps"><li>לחצו פעם אחת כדי להתחיל, ואז לחצו בכל פעם שכתוב ״עכשיו!״.</li><li>רוצות בלי תזמון? לחצו על ״קצב חופשי״. ממשיכות עד 100%.</li></ol></header>
   <div class="pulse-pad"><div class="score"><span>אנרגיית הצוות</span><strong id="pulse-label"></strong></div><progress id="pulse-meter" max="100" aria-label="אנרגיית הצוות"></progress>
    <button id="pulse-tap" class="pulse-tap" type="button">הקישו להתחיל</button><p id="pulse-status" role="status" class="activity-status"></p>
    <button id="pulse-mode" class="secondary" type="button" aria-pressed="false">קצב חופשי</button>
@@ -387,7 +387,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  </section>
  <section id="finish" class="panel activity finale" aria-labelledby="finish-title" hidden>
   <header class="v5-finish-heading"><img class="nitzi-bob" src="./assets/nitzi.svg" width="67" height="67" alt=""><p class="eyebrow">המרוץ הושלם</p><h2 id="finish-title" tabindex="-1">סיימתן!</h2></header>
-  <section class="v5-card ux-finish" aria-label="מה עושים בסוף"><p class="ux-now"><strong>מה עושים עכשיו</strong>הראו למדריכה את קוד הסיום.</p><ol class="ux-steps"><li><strong>הראו למדריכה:</strong> <button type="button" class="secondary" id="next-station">הציגו קוד סיום</button><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output></li><li><strong>שמרו את האות לסוף:</strong> האות בכרטיס של ניצי למטה. היא פותחת את ההפתעה יחד עם שאר האותיות, והיא לא קוד הסיום.</li><li><strong>לתחנה הבאה:</strong> זו התחנה האחרונה. אין תחנה נוספת.</li></ol></section>
+  <section class="v5-card ux-finish" aria-label="מה עושים בסוף"><p class="ux-now"><strong>מה עושים עכשיו</strong>לחצו על ״הציגו קוד סיום״ והראו את הקוד למדריכה.</p><ol class="ux-steps"><li><strong>הראו למדריכה:</strong> <button type="button" class="secondary" id="next-station">הציגו קוד סיום</button><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output></li><li><strong>שמרו את האות לסוף:</strong> האות בכרטיס של ניצי למטה. היא פותחת את ההפתעה יחד עם שאר האותיות, והיא לא קוד הסיום.</li></ol></section>
   <div class="certificate" aria-label="פרטי התעודה"><span id="cert-stamp" class="v5-stamp">הושלם</span>
    <p class="eyebrow">תעודת סיום</p><h3>מרוץ יום הנערה - ניצנים</h3><strong id="cert-team" dir="auto"></strong>
    <div id="cert-name-row" hidden><label for="cert-name">שם הצוות (אם תרצו להוסיף)</label><input id="cert-name" class="input" autocomplete="off" maxlength="60" dir="auto" placeholder="שם הצוות"></div>
@@ -423,7 +423,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 <section id="v5-paper" aria-label="גיבוי נייר"><h1>תחנה 06 · מעבדת Python</h1><p>שם הקבוצה: ____________________</p><ol><li><strong>יירוט:</strong> ציירו שלושה נתיבים. בכל תור אחת מסמנת יהלום ומכשול, והאחרת בוחרת נתיב לפני החשיפה. יהלום +10, מכשול −10 (לא יורדות מתחת ל־0), שלושה יהלומים רצופים +5. היעד: <span id="paper-goal"></span> נקודות.</li><li><strong>שבע בדיקות:</strong> כתבו תשובה ונימוק קצר. איפה שנדרש, בחרו יחד תיקון.</li></ol><div id="paper-checks"></div><ol start="3"><li><strong>הדיבאגר:</strong> חלקו את השורות. רק בעלת שורת הבאג פותחת דיון. למה מתקבל 4 ולא 10?<pre dir="ltr">battery = 7
 battery = battery - 3
 print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יודפס ב־<code dir="ltr">print(5 * 3)</code> אם תחליפו את 3 ב־2 או ב־4? בחרו שינוי וכתבו ניבוי, ורק אז חשבו.</li><li><strong>פולס:</strong> תופפו יחד עשר פעימות (10% לפעימה). אחר כך בקשו אישור סיום מהמדריכה.</li></ol><p>שאלת שיח: באיזה שלב שיניתן כיוון אחרי ששמעתן מישהי אחרת?</p><p>תעודת סיום לקבוצה: ____________________  אישור מדריכה: ____________________</p></section>
-<dialog id="v5-trivia" aria-labelledby="trivia-title"><h2 id="trivia-title">טריוויה של קו הסיום</h2><p id="trivia-question"></p><p id="trivia-clock"></p><div id="trivia-choices" class="controls"></div><p id="trivia-status" role="status"></p><button id="trivia-skip" class="secondary" type="button">דלגו וחזרו לתעודה</button></dialog>
+<dialog id="v5-trivia" aria-labelledby="trivia-title"><h2 id="trivia-title">שאלת בונוס</h2><p>לא חובה לענות. לחצו על ״דלגו וחזרו לתעודה״ כדי לראות מיד את הקוד.</p><p id="trivia-question"></p><p id="trivia-clock"></p><div id="trivia-choices" class="controls"></div><p id="trivia-status" role="status"></p><button id="trivia-skip" class="secondary" type="button">דלגו וחזרו לתעודה</button></dialog>
 <dialog id="v5-bonus" aria-labelledby="bonus-title"><h2 id="bonus-title">בונוס: ניבוי למתקדמות</h2><p>בכל סיבוב הסכום משתנה. האם גם סדר הרשימה משנה את התוצאה?</p><div id="predict-bonus"></div><div class="ux-predict-lock"><p class="ux-lock ux-change">בחרו שינוי כדי לפתוח את שדה התשובה וכפתור ההרצה.</p><p class="ux-lock ux-guess">כתבו מספר שלם כדי לפתוח את כפתור ההרצה.</p></div><button id="bonus-close" class="secondary" type="button">חזרה לתעודה</button></dialog>
 <dialog id="v5-surprise" aria-labelledby="surprise-title"><img class="nitzi-bob" src="./assets/nitzi.svg" width="81" height="81" alt=""><h2 id="surprise-title">כל האותיות התחברו!</h2><p id="surprise-message" dir="auto"></p><button id="surprise-close" class="primary" type="button">חזרה לקו הסיום</button></dialog>
 <dialog id="v5-journey" aria-labelledby="journey-title"><article id="journey-sheet"><header><img class="nitzi-static" src="./assets/nitzi.svg" width="58" height="58" alt=""><div><p class="eyebrow">06 / סוף המסלול</p><h2 id="journey-title">המסע שלי</h2></div></header><h3>תעודת סיום · מרוץ יום הנערה</h3><p id="journey-team" dir="auto"></p><p id="journey-duration"></p><h3>המניפסט שלנו</h3><blockquote id="journey-manifesto" dir="auto"></blockquote><h3>תגי המרוץ במכשיר הזה</h3><ul id="journey-badges" class="v5-journey-badges"></ul><img id="journey-photo" alt="הכרטיס הקבוצתי מתחנה 02" hidden></article><div class="v5-journey-controls"><label for="journey-file">תמונת הכרטיס מתחנה 02 (לא חובה)</label><input id="journey-file" type="file" accept="image/png,image/jpeg,image/webp"><p id="journey-file-status" role="status"></p><p class="finish-note">קובץ שבחרתן ידנית מוצג כאן בלבד ולא נשמר.</p><div class="controls"><button id="journey-print" class="primary" type="button">הדפסה או שמירה כ־PDF</button><button id="journey-close" class="secondary" type="button">חזרה לתעודה</button></div></div></dialog>
@@ -931,8 +931,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.2"></script>
-<script src="./js/v5.js?v=5.0.2"></script>
+<script src="./js/v5-core.js?v=5.0.3"></script>
+<script src="./js/v5.js?v=5.0.3"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -1051,6 +1051,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   const claims = all('.debug-claim');
   const updateClaims = () => {
     const missing=claims.filter(b=>b.getAttribute('aria-pressed')!=='true').map(b=>b.dataset.line);
+    $('debug-action').textContent=state.teamDebug?'עברו למשימה הבאה: נבאו מה יודפס.':missing.length?'לחצו על כפתור ליד כל אחת משלוש השורות כדי לסמן מי קוראת אותה.':'עכשיו בחרו איזו שורה צריך לשנות כדי שיופיע 10 במקום 4.';
     $('debug-lock').hidden=!missing.length || state.teamDebug;
     $('debug-lock').textContent=missing.length?`לפני הבחירה סמנו ${missing.length===1?'את שורה':'את השורות'} ${missing.join(', ')}.`:'';
   };
@@ -1086,6 +1087,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   function stopArcade() {
     clearTimeout(arcadeTimer); arcadeTimer = 0;
     track.classList.remove('running','v5-slow');
+    $('arcade-action').textContent = 'בחרו את הנתיב עם היהלום. אחר כך לחצו על ״בלי שעון: סיבוב אחד״.';
     $('arcade-play').textContent = 'עם שעון';
     $('arcade-play').setAttribute('aria-pressed','false');
     $('arcade-step').disabled = false;
@@ -1132,14 +1134,14 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   }
   $('arcade-play').addEventListener('click',() => {
     if (arcadeTimer) { stopArcade(); $('arcade-status').textContent = 'היירוט מושהה.'; return; }
-    $('arcade-play').textContent = 'עם שעון: עצרו'; $('arcade-play').setAttribute('aria-pressed','true');
-    $('arcade-step').textContent = 'בלי שעון'; $('arcade-step').setAttribute('aria-pressed','false');
+    $('arcade-action').textContent = 'בחרו את הנתיב עם היהלום לפני שהסיבוב מסתיים. סיבוב חדש מתחיל אוטומטית.';
+    $('arcade-play').textContent = 'עצרו את השעון'; $('arcade-play').setAttribute('aria-pressed','true');
+    $('arcade-step').textContent = 'בלי שעון: סיבוב אחד'; $('arcade-step').setAttribute('aria-pressed','false');
     $('arcade-step').disabled = true; $('arcade-lock').hidden = false;
     $('arcade-status').textContent = 'השעון פועל. בחרו נתיב לפני שהסיבוב מסתיים.';
     scheduleArcade();
   });
   $('arcade-step').addEventListener('click',() => {
-    $('arcade-step').textContent = 'בלי שעון: הסיבוב הבא';
     $('arcade-step').setAttribute('aria-pressed','true');
     tickArcade(false);
   });
@@ -1191,13 +1193,13 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     all('#check-options button').forEach(b=>b.disabled=true);
     if (question().grid) renderRobot();
     showAnswer(true,`הושלם! ${question().explanation}`);
-    $('check-action').textContent='עברו לבדיקה הבאה.';
+    $('check-action').textContent=`לחצו על ״${$('check-next').textContent}״ כדי להמשיך.`;
     $('check-lock').hidden=true; $('check-next').disabled=false; $('check-next').focus();
   }
   function renderCheck() {
     const q = question(), a = active();
     $('check-counter').textContent = legacy ? `תרגול נוסף · ${q.id} מתוך ${legacyData.length}` : `שלב 2 · בדיקה ${q.id} מתוך ${data.checks.length}`;
-    $('check-action').textContent = a.solved ? 'לחצו על הכפתור כדי להמשיך.' : q.grid ? 'הזיזו את הרובוט בעזרת החיצים.' : 'קראו את הקוד ובחרו תשובה אחת.';
+    $('check-action').textContent = q.grid ? 'השתמשו בחיצים: קודם לסוללה, אחר כך ליהלום, ובסוף למטרה.' : 'קראו את השאלה ולחצו על אחת התשובות. אין צורך להקליד קוד.';
     $('check-title').textContent=q.title; $('check-prompt').textContent=legacy ? q.prompt.replace(/כתבו את/g,'בחרו את') : q.prompt;
     $('code-area').hidden=Boolean(q.grid); $('grid-area').hidden=!q.grid;
     $('check-code').textContent=q.code || '';
@@ -1214,6 +1216,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     }));
     showAnswer(a.solved,a.solved?`הושלם! ${q.explanation}`:'');
     $('check-next').textContent=legacy && a.index===legacyData.length-1?'חזרה לתעודה':!legacy && a.index===data.checks.length-1?'לאתגרי הצוות':'לבדיקה הבאה';
+    if (a.solved) $('check-action').textContent=`לחצו על ״${$('check-next').textContent}״ כדי להמשיך.`;
     $('check-next').disabled=!a.solved;
     $('check-lock').hidden=a.solved;
     $('check-lock').textContent=q.grid?'הגיעו למטרה בשישה צעדים כדי להמשיך.':'בחרו את התשובה הנכונה כדי להמשיך.';
