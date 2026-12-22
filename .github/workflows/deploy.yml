@@ -48,7 +48,7 @@ jobs:
         run: |
           mkdir _site
           cp index.html sw.js _site/
-          cp -r data js _site/
+          cp -r data js assets css _site/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
