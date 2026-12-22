@@ -1,0 +1,100 @@
+[
+  {
+    "id": 1,
+    "topic": "print · sep · end",
+    "title": "אות פתיחה",
+    "prompt": "שני חיישנים שולחים פרטים למסך. איזו שורה שלמה תופיע במסוף?",
+    "code": "print(\"LAB\", \"06\", sep=\"-\", end=\" > \")\nprint(\"READY\")",
+    "type": "choice",
+    "options": ["LAB 06 > READY", "LAB-06 > READY", "LAB-06>READY", "LAB-06\nREADY"],
+    "answer": "LAB-06 > READY",
+    "hints": ["עקבו קודם אחרי הערכים בסוגריים של ה־print הראשון. מה מפריד ביניהם?", "end מחליף את ירידת השורה. יש רווח משני הצדדים של הסימן >."],
+    "explanation": "sep מכניס מקף בין LAB ל־06. במקום לרדת שורה, ה־print הראשון מוסיף רווח, את הסימן > ועוד רווח. לכן READY ממשיך באותה שורה."
+  },
+  {
+    "id": 2,
+    "topic": "slicing · negative indices",
+    "title": "שלפו את מקטע האות",
+    "prompt": "החיישן שלח חמש אותיות. כתבו בדיוק את שתי האותיות שהקוד מדפיס, בלי מירכאות.",
+    "code": "signal = \"QKLTP\"\nprint(signal[-3:-1])",
+    "type": "text",
+    "options": [],
+    "answer": "LT",
+    "caseSensitive": true,
+    "hints": ["ספרו מהסוף: האות האחרונה היא באינדקס ‎-1, ולפניה ‎-2.", "החיתוך מתחיל באינדקס ‎-3 ועוצר לפני ‎-1. האות האחרונה לא נכנסת."],
+    "explanation": "האינדקסים ‎-3 ו־‎-2 מצביעים על L ו־T. נקודת הסיום של חיתוך אינה נכללת, ולכן P נשארת בחוץ."
+  },
+  {
+    "id": 3,
+    "topic": "dict · .get()",
+    "title": "רשומת גיבוי",
+    "prompt": "אחת המידות עדיין לא הגיעה. כתבו את המספר שמופיע במסוף.",
+    "code": "readings = {\"light\": 3, \"heat\": 0}\nheat = readings.get(\"heat\", 5)\nwind = readings.get(\"wind\", 5)\nprint(heat + wind)",
+    "type": "text",
+    "options": [],
+    "answer": "5",
+    "hints": ["בדקו אילו מפתחות באמת מופיעים במילון. אפס יכול להיות ערך שמור.", "heat קיים, לכן הוא נשאר 0. wind חסר, ולכן .get() מחזירה את ברירת המחדל 5."],
+    "explanation": "ברירת המחדל נכנסת לשימוש רק כשהמפתח חסר. heat קיים וערכו 0, ו־wind לא קיים וערכו יהיה 5. לכן יודפס 5."
+  },
+  {
+    "id": 4,
+    "topic": "if / elif / else · not · and",
+    "title": "החלטה בחדר הבקרה",
+    "prompt": "תג המעבדה בתוקף, אבל החיישן מכובה. איזה מסר יודפס?",
+    "code": "badge_ok = True\nsensor_on = False\n\nif badge_ok and sensor_on:\n    print(\"ENTER\")\nelif badge_ok and not sensor_on:\n    print(\"WAIT\")\nelse:\n    print(\"STOP\")",
+    "type": "choice",
+    "options": ["ENTER", "WAIT", "STOP", "WAIT\nSTOP"],
+    "answer": "WAIT",
+    "hints": ["בביטוי עם and שני הצדדים צריכים להיות אמת. האם התנאי הראשון עובר?", "כשהחיישן מכובה, not sensor_on הוא True. רק הסעיף הראשון שעובר מתבצע."],
+    "explanation": "התנאי הראשון נכשל כי החיישן מכובה. not הופך את False ל־True, כך ששני החלקים של ה־elif נכונים. יודפס WAIT בלבד."
+  },
+  {
+    "id": 5,
+    "topic": "for · enumerate",
+    "title": "זהו את החיישן התקול",
+    "prompt": "רק חיישנים שמחזירים OFF נכנסים ללוג. איזה מזהה יופיע?",
+    "code": "status = [\"OK\", \"OFF\", \"OK\"]\nfor i, value in enumerate(status, start=1):\n    if value == \"OFF\":\n        print(i)",
+    "type": "choice",
+    "options": ["0", "1", "2", "3"],
+    "answer": "2",
+    "hints": ["בכל סיבוב i מקבל מספר ו־value מקבל את הערך ברשימה.", "start=1 נותן לחיישן הראשון מזהה 1. איפה נמצא OFF?"],
+    "explanation": "enumerate מתחילה כאן מהמספר 1, לא 0. החיישן השני הוא היחיד שמחזיר OFF, ולכן יודפס 2."
+  },
+  {
+    "id": 6,
+    "topic": "list mutation · alias",
+    "title": "עותק שלא הועתק",
+    "prompt": "רציתן שרשימת המקור תישאר בלי C. איזו שורה צריכה להחליף את שורה 2, כדי ששורה 3 תשנה רק את העותק?",
+    "code": "original = [\"A\", \"B\"]\nbackup = original\nbackup.append(\"C\")\nprint(original)",
+    "type": "choice",
+    "options": ["backup = original", "backup = original.copy()", "backup = [original]", "backup = original.append(\"C\")"],
+    "answer": "backup = original.copy()",
+    "hints": ["השמה רגילה לא יוצרת רשימה חדשה. שני השמות מצביעים על אותה רשימה.", "חפשו שורה שנותנת ל־backup רשימה חדשה עם אותם איברים, בלי להכניס את המקור כרשימה פנימית."],
+    "explanation": "בשורה המקורית יש שני שמות לאותה רשימה. copy() מחזירה רשימה חדשה עם A ו־B, ולכן הוספת C לעותק לא תשנה את המקור."
+  },
+  {
+    "id": 7,
+    "topic": "default parameter · return · print",
+    "title": "לאן הלך הערך?",
+    "prompt": "הפונקציה נקראת בלי ארגומנט. מה יופיע במסך, ובאיזה סדר?",
+    "code": "def check(name=\"LAB\"):\n    print(name)\n    return \"OK\"\n\nresult = check()\nprint(result)",
+    "type": "choice",
+    "options": ["OK", "LAB", "OK\nLAB", "LAB\nOK"],
+    "answer": "LAB\nOK",
+    "hints": ["לא נשלח ערך ל־name, ולכן הוא יקבל את ערך ברירת המחדל.", "print בתוך הפונקציה פועל מיד. return מעביר ערך למי שקרא לה, בלי להדפיס אותו בעצמו."],
+    "explanation": "ראשית check משתמשת ב־LAB כברירת המחדל ומדפיסה אותו. היא מחזירה OK אל result, וה־print האחרון מדפיס אותו בשורה השנייה."
+  },
+  {
+    "id": 8,
+    "topic": "f-string · strip() · lower()",
+    "title": "פענחו את לוג הצוות",
+    "prompt": "כדי לסגור את המעבדה, כתבו את השורה שהצוות יראה בלוג. כתבו בלי מירכאות ושימו לב לאותיות קטנות.",
+    "code": "raw_team = \"  ORION   \"\nteam = raw_team.strip().lower()\nroom = 6\nprint(f\"{team}:{room}\")",
+    "type": "text",
+    "options": [],
+    "answer": "orion:6",
+    "caseSensitive": true,
+    "hints": ["strip() מסירה רווחים מקצוות הטקסט. מה lower() עושה לתוצאה?", "ה־f-string מכניס את שם הצוות ואת מספר החדר משני צדי הנקודתיים, בלי רווחים."],
+    "explanation": "strip() מורידה את הרווחים מהקצוות ו־lower() הופכת את ORION ל־orion. אחרי ההצבה ב־f-string מתקבלת השורה orion:6."
+  }
+]
