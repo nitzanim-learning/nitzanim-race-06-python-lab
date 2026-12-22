@@ -84,6 +84,7 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
   await page.evaluate(([p])=>{
     localStorage.setItem(p,'true');
     localStorage.setItem('nitzanim_v1_team_name','צוות בדיקה');
+    localStorage.setItem('nitzanim_v1_hub_registered_team','צוות בדיקה');
     localStorage.setItem('nitzanim_v1_start_time',String(Date.now()-151000));
     localStorage.setItem('nitzanim_v1_station03_manifesto','לומדות יחד בהקשבה.');
   },[previous]);
@@ -95,16 +96,20 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
   await expect(page.locator('#map-count')).toContainText('1 מתוך 6');
   await page.screenshot({path:testInfo.outputPath('map-offline.png'),fullPage:true});
   await page.locator('#race-map summary').click();
-  for(let i=0;i<fixtures.arcade.patterns.length*2;i++){
-    if(!await page.locator('#view-arcade').isVisible())break;
-    const gem=fixtures.arcade.patterns[i%fixtures.arcade.patterns.length].indexOf('gem');
-    if(gem>=0)await page.locator(`[data-lane="${gem}"]`).click();
-    await page.locator('#arcade-step').click();
-    if(i===1){
-      const score=await page.locator('#score-label').textContent();
-      await page.reload();await expect(page.locator('#score-label')).toHaveText(score);
-    }
-  }
+  await page.locator('#flight-op').selectOption('==');
+  await page.locator('#flight-value').selectOption('rock');
+  await page.locator('#flight-cmd').selectOption('append');
+  await page.locator('#arcade-play').click();
+  await expect(page.locator('#arcade-status')).toContainText('3 סלעים');
+  await expect(page.locator('#flight-next')).toBeHidden();
+  await page.locator('#flight-value').selectOption('diamond');
+  await page.locator('#arcade-play').click();
+  await expect(page.locator('#flight-route [data-visit=collected]')).toHaveCount(3);
+  await expect(page.locator('#flight-route [data-active]')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#flight-value')).toHaveValue('diamond');
+  await expect(page.locator('#flight-next')).toBeVisible();
+  await page.locator('#flight-next').click();
   await expect(page.locator('#check-title')).toBeVisible();
   await page.clock.install();
   for(const q of fixtures.checks){
@@ -126,7 +131,19 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
     if(q.grid){
       const path=pathFor(q.grid);expect(path).toHaveLength(6);
       for(const direction of path) await page.locator(`[data-dir=${direction}]`).click();
-    }else await page.locator('#check-options button').nth(q.answer).click();
+    } else if (q.tests) {
+      const incorrect = (q.answer + 1) % q.options.length;
+      await page.locator('#check-token').selectOption(String(incorrect));
+      await page.locator('#check-run').click();
+      await expect(page.locator('#check-test-results li')).toHaveCount(q.tests.length);
+      await expect(page.locator('#check-test-results [data-pass=false]').first()).toBeVisible();
+      await expect(page.locator('#check-next')).toBeDisabled();
+      await page.reload();
+      await expect(page.locator('#check-test-results [data-pass=false]').first()).toBeVisible();
+      await page.locator('#check-token').selectOption(String(q.answer));
+      await page.locator('#check-run').click();
+      await expect(page.locator('#check-test-results [data-pass=true]')).toHaveCount(q.tests.length);
+    } else await page.locator('#check-options button').nth(q.answer).click();
     await page.locator('#check-next').click();
   }
   if (await page.locator('#view-team').count()) {
@@ -153,7 +170,7 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
   for(let i=0;i<10;i++)await page.locator('#pulse-tap').click();
   await expect(page.locator('#finish-title')).toBeVisible();
   await expect(page.locator('#cert-team')).toHaveText('צוות בדיקה');
-  await expect(page.locator('#cert-duration')).toContainText('משך המרוץ:');
+  await expect(page.locator('#cert-duration')).toContainText('זמן מתחילת המרוץ עד לסיום תחנה 06:');
   await expect(page.locator('#cert-manifesto')).toHaveText('לומדות יחד בהקשבה.');
   await expect(page.locator('#map-count')).toContainText('2 מתוך 6');
   expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe('true');
@@ -242,8 +259,11 @@ test('blocked storage does not prevent play and reports an unavailable map',asyn
   await page.locator('#race-map summary').click();
   await expect(page.locator('#map-count')).toHaveText('שמירה לא זמינה');
   await expect(page.locator('#map-detail')).toContainText('אינו זמין');
-  await page.locator('#arcade-step').click();
-  await expect(page.locator('#arcade-status')).not.toHaveText('בחרו נתיב והתחילו.');
+  await page.locator('#flight-op').selectOption('!=');
+  await page.locator('#flight-value').selectOption('rock');
+  await page.locator('#flight-cmd').selectOption('append');
+  await page.locator('#arcade-play').click();
+  await expect(page.locator('#flight-next')).toBeVisible();
 });
 
 test('keyboard facilitator access and two inactivity clues for the arcade', async ({page}) => {
@@ -263,7 +283,7 @@ test('keyboard facilitator access and two inactivity clues for the arcade', asyn
   await hint.locator('button').click();
   await expect(hint.locator('[role=status]')).toContainText('המסלול');
   await hint.locator('button').click();
-  await expect(hint.locator('[role=status]')).toContainText('ההודעה');
+  await expect(hint.locator('[role=status]')).toContainText('בהודעה');
 });
 
 test('victory chime occurs once on confirmed completion, not on restored or demo state', async ({page}) => {

@@ -20,7 +20,7 @@
     return typeof raw === 'string' ? raw.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,60) : '';
   }
   function refreshHeader() {
-    const start = Number(get('start_time')), now = Date.now();
+    const raw = get('team_name'), start = raw && raw === get('hub_registered_team') ? Number(get('start_time')) : NaN, now = Date.now();
     const valid = Number.isSafeInteger(start) && start >= 946684800000 && start <= now;
     $('race-timer').hidden = !valid;
     if (valid) {
@@ -28,10 +28,11 @@
       $('race-time').textContent = `${mins}:${String(sec%60).padStart(2,'0')}`;
     }
     const team = teamName();
-    const greeting = team ? `ברוכות הבאות, ${team}. ניצי כאן איתכן בתחנת הסיום.` : 'ניצי כאן איתכן בתחנת הסיום.';
+    const greeting = team ? `ברוכות הבאות, ${team}. ניצי כאן איתכן במעבדת Python.` : 'ניצי כאן איתכן במעבדת Python.';
     if ($('team-welcome').textContent !== greeting) $('team-welcome').textContent = greeting;
   }
   refreshHeader(); setInterval(refreshHeader,1000);
+  window.addEventListener('race:registration', refreshHeader);
   const splash = $('v5-splash');
   try {
     if (!sessionStorage.getItem('nitzanim_v5_station06_splash')) {
@@ -102,24 +103,6 @@
   });
   $('bonus-open').addEventListener('click', () => { resetBonus(); $('v5-bonus').showModal(); });
   $('bonus-close').addEventListener('click', () => $('v5-bonus').close());
-
-  const screen = document.querySelector('.lane-screen');
-  const flareHost = element('div','','v5-intercept'); screen.append(flareHost);
-  document.addEventListener('lab:intercept', event => {
-    if (reduce.matches) return;
-    const {lane} = event.detail, parts = [];
-    const target = all('.lane',screen)[lane];
-    target.classList.remove('v5-intercept-hit'); void target.offsetWidth; target.classList.add('v5-intercept-hit');
-    for (let i=0;i<12;i++) {
-      const a = i * Math.PI / 6, distance = 21 + i % 4 * 10;
-      const flare = element('i','','v5-flare');
-      flare.style.left = `${(lane+.5)/3*100}%`; flare.style.top='58%';
-      flare.style.setProperty('--dx',`${Math.cos(a)*distance}px`); flare.style.setProperty('--dy',`${Math.sin(a)*distance}px`);
-      parts.push(flare);
-    }
-    flareHost.replaceChildren(...parts);
-    setTimeout(()=> { for (const part of parts) part.remove(); target.classList.remove('v5-intercept-hit'); },490);
-  });
 
   const trivia = [
     ['מאיזה אינדקס מתחילה רשימה בפייתון?', ['0','1','תלוי באורך'],0],
@@ -225,11 +208,11 @@
   $('journey-print').addEventListener('click',()=>print('journey'));
   $('paper-print').addEventListener('click',()=>print('paper'));
   const data=JSON.parse($('challenges-v3').textContent);
-  $('paper-goal').textContent=data.arcade.target;
   $('paper-checks').replaceChildren(...data.checks.map((check,i)=>{
     const node=element('article'), pre=element('pre',check.code);pre.dir='ltr';
     node.append(element('strong',`${i+1}. ${check.title}`),element('p',check.prompt),pre);
     if (Array.isArray(check.options)) node.append(element('p',check.options.join(' · ')));
+    if (check.tests) for (const [args, expected] of check.tests) node.append(element('p',`קלט: ${JSON.stringify(args)} | צפוי: ${JSON.stringify(expected)}`));
     if (check.grid) {
       const g=check.grid, map=element('pre');map.dir='ltr';
       const same=(point,r,c)=>point[0]===r&&point[1]===c;
@@ -266,7 +249,7 @@
         if (!response.ok) return;
         const rows=await response.json();
         if (!Array.isArray(rows)) return;
-        for (const row of rows) if (typeof row.team_name==='string' && Number.isInteger(row.station) && row.station>=1 && row.station<=6) {
+        for (const row of rows) if (typeof row.team_name==='string' && row.team_name !== 'קבוצה' && Number.isInteger(row.station) && row.station>=1 && row.station<=6) {
           teams.set(row.team_name,(teams.get(row.team_name)||0) | (1 << (row.station-1)));
         }
         if (rows.length<500) {finished=true;break;}
@@ -277,12 +260,13 @@
       $('race-global').textContent=`${count} קבוצות כבר סיימו את המרוץ`; $('race-global').hidden=false;
     } catch { /* optional: the race remains playable */ }
   }
-  document.addEventListener('lab:confirmed-completion',event=>{
+  document.addEventListener('lab:confirmed-completion',()=>{
+    window.dispatchEvent(new Event('race:station-complete'));
     $('cert-stamp').classList.add('v5-slam'); pendingBadge=true; stampMap();
     buzz();
     if (sent || demo || !navigator.onLine || location.protocol==='file:') return;
     sent=true;
-    fetch(progressURL,{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify({team_name:event.detail.team||'קבוצה',station:6}),keepalive:true,signal:deadline()})
+    fetch(progressURL,{method:'POST',headers:{...headers,Prefer:'return=minimal'},body:JSON.stringify({team_name:window.RaceFreeEntry?.progressTeam() || 'קבוצה',station:6}),keepalive:true,signal:deadline()})
       .then(response=>{if(response.ok) void countTeams();}).catch(()=>{});
   });
   countTeams(); addEventListener('online', countTeams); addEventListener('offline', countTeams);
@@ -316,8 +300,8 @@
   {
     "selector": "#view-arcade",
     "hints": [
-      "עקבו אחרי המסלול שנדלק לפני שבוחרות נתיב.",
-      "התמקדו בנתיב מסומן אחד. אחרי כל בחירה עצרו לרגע ובדקו את ההודעה על המסך."
+      "המסלול כבר נתון. בדקו מה התנאי צריך להגיד כדי לבחור רק יהלומים.",
+      "בדקו בהודעה אחרי הרצה מה נכנס לרשימה. מה צריך לקרות כש־tile הוא יהלום?"
     ]
   }
 ];

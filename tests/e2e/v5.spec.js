@@ -18,7 +18,7 @@ test('demo makes no writes, explicit authorization reports only one nickname and
   });
   await page.emulateMedia({reducedMotion:'reduce'}); await page.goto('./');
   test.skip(!await page.locator('#race-global').count(),'Compatible with pre-activation V4');
-  await page.evaluate(t=>{localStorage.setItem('nitzanim_v1_team_name',t);localStorage.setItem('nitzanim_v1_start_time',String(Date.now()-93000));},team);
+  await page.evaluate(t=>{localStorage.setItem('nitzanim_v1_team_name',t);localStorage.setItem('nitzanim_v1_hub_registered_team',t);localStorage.setItem('nitzanim_v1_start_time',String(Date.now()-93000));},team);
   await expect(page.locator('#race-global')).toHaveText('1 קבוצות כבר סיימו את המרוץ');
   await expect(page.locator('#race-timer')).toBeVisible();
   await pin(page); expect(posts).toEqual([]);
