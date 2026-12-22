@@ -1,11 +1,27 @@
 const {test,expect}=require('@playwright/test');
+const facilitatorPin = '7096';
+async function mockFacilitatorPin(page) {
+  await page.addInitScript(({pin, publishedDigest}) => {
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = (algorithm, bytes) => {
+      if (algorithm === 'SHA-256' && new TextDecoder().decode(bytes) === pin) {
+        return Promise.resolve(Uint8Array.from(publishedDigest.match(/../g), pair => parseInt(pair, 16)).buffer);
+      }
+      return digest(algorithm, bytes);
+    };
+  }, {pin: facilitatorPin, publishedDigest: '712dca40936b39ce670dc803736fe3735cf99311030a928de039a36f77926230'});
+}
 const endpoint='https://dqskpereaqhyyqgpgmkz.supabase.co/rest/v1/race_progress*';
+test.beforeEach(async ({page}) => {
+  await mockFacilitatorPin(page);
+  await page.route("**/*supabase.co/**", r=>r.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));
+});
 const team='בדיקה בדיונית';
 const progress='nitzanim_v1_station06_complete';
 async function pin(page){
   await page.locator('#badge').focus(); await page.keyboard.down('Enter');
   await expect(page.locator('#staff')).toBeVisible(); await page.keyboard.up('Enter');
-  await page.locator('#staff-pin').fill('2912'); await page.locator('#staff-form button[type=submit]').click();
+  await page.locator('#staff-pin').fill(facilitatorPin); await page.locator('#staff-form button[type=submit]').click();
 }
 test('demo makes no writes, explicit authorization reports only one nickname and station',async({page})=>{
   const posts=[], errors=[];
@@ -26,6 +42,7 @@ test('demo makes no writes, explicit authorization reports only one nickname and
   await expect(page.locator('#demo-banner')).toBeVisible();
   for(let i=0;i<10;i++)await page.locator('#pulse-tap').click();
   await expect(page.locator('#finish-title')).toBeVisible();
+  await expect(page.locator('#practice-06')).toBeHidden();
   expect(posts).toEqual([]);
   expect(await page.evaluate(k=>localStorage.getItem(k),progress)).toBeNull();
   await page.locator('#demo-exit').click(); await expect(page.locator('#arcade-title')).toBeVisible();
@@ -67,4 +84,58 @@ test('journey reads the offline opt-in photo for the current nickname only and p
   await page.emulateMedia({media:'print'}); await expect(page.locator('#v5-paper')).toBeVisible();
   await expect(page.locator('#paper-checks article')).toHaveCount(7);
   if(info.project.name==='desktop-1440') await page.pdf({path:info.outputPath('paper.pdf'),printBackground:false,preferCSSPageSize:true});
+});
+
+test('one shared PIN advances one phase; code reveal is not completion or practice', async ({page}) => {
+  const posts = [];
+  await page.route(endpoint, route => {
+    const headers = {'access-control-allow-origin':'*'};
+    if (route.request().method() === 'POST') {
+      posts.push(route.request().postDataJSON());
+      return route.fulfill({status:201,headers});
+    }
+    return route.fulfill({json:[],headers});
+  });
+  await page.addInitScript(name => {
+    localStorage.setItem('nitzanim_v1_team_name',name);
+    localStorage.setItem('nitzanim_v1_hub_registered_team',name);
+    localStorage.setItem('nitzanim_v1_start_time','1700000000000');
+  }, team);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('./');
+  const practice = page.locator('#practice-06');
+  await expect(practice).toBeHidden();
+  await page.locator('#view-arcade .race-assist-button').click();
+  const assist = page.locator('.race-assist-dialog');
+  await assist.locator('input').fill('0000');
+  await assist.locator('button[type=submit]').click();
+  await expect(assist.getByRole('status')).toContainText('הקוד לא מתאים');
+  await expect(page.locator('#view-python')).toBeHidden();
+  await assist.locator('input').fill(facilitatorPin);
+  await assist.locator('button[type=submit]').click();
+  await expect(page.locator('#view-python')).toBeVisible();
+  await expect(page.locator('#view-team')).toBeHidden();
+  await expect(practice).toBeHidden();
+  expect(await page.evaluate(key => localStorage.getItem(key),progress)).toBeNull();
+  expect(posts).toEqual([]);
+  await pin(page);
+  await expect(page.locator('#staff-code')).toHaveText('NIZ-6P8');
+  await expect(practice).toBeHidden();
+  expect(await page.evaluate(key => localStorage.getItem(key),progress)).toBeNull();
+  expect(posts).toEqual([]);
+  await page.locator('#staff-release').click();
+  await expect(practice).toBeVisible();
+  await expect.poll(() => posts).toEqual([{team_name:team,station:6}]);
+  const before = await page.evaluate(() => JSON.stringify(localStorage));
+  await practice.locator('summary').click();
+  await practice.locator('[data-practice-answer=false]').first().click();
+  await expect(practice.locator('[data-practice-feedback]')).not.toBeEmpty();
+  await practice.locator('[data-practice-answer=true]').click();
+  await expect(practice.locator('[data-practice-feedback]')).toContainText('IndexError');
+  await practice.locator('[data-practice-skip]').click();
+  await expect(practice).not.toHaveAttribute('open','');
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(before);
+  await page.reload();
+  await expect(practice).toBeVisible();
+  expect(posts).toHaveLength(1);
 });
