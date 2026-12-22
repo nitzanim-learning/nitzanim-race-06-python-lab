@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0a12">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; font-src data:; img-src data:; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; font-src data: 'self'; img-src data: 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>מעבדת Python | תחנה 06 · מרוץ יום הנערה</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2327293c'/%3E%3Cpath d='M13 10l-6 6 6 6m6-12 6 6-6 6' fill='none' stroke='%23cba6f7' stroke-width='2.5'/%3E%3C/svg%3E">
 <style>
@@ -292,16 +292,34 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
+<link rel="stylesheet" href="./css/tokens.css?v=4.0.0">
 </head>
 <body>
 <div class="wrap">
 <header class="brand">
  <div class="brand-name"><b>מרוץ יום הנערה</b><small>ניצנים · תחנה 06</small></div>
- <button id="badge" class="mark" dir="ltr" type="button" aria-label="סמל המעבדה. לחיצה ארוכה לפתיחת תפריט מדריכה" title="מעבדת Python">&lt;/&gt;</button>
+ <div class="brand-actions"><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="false">צליל: כבוי</button><button id="badge" class="mark" dir="ltr" type="button" aria-label="סמל המעבדה. לחיצה ארוכה לפתיחת תפריט מדריכה" title="מעבדת Python">&lt;/&gt;</button></div>
 </header>
 <main>
  <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p></div>
  <ol class="phase-track" aria-label="שלבי התחנה"><li data-phase="arcade">1. יירוט</li><li data-phase="python">2. חילוץ</li><li data-phase="pulse">3. טקס סיום</li></ol>
+ <details id="race-map" class="race-map">
+  <summary><strong>מפת המרוץ</strong> <span id="map-count">בודקות התקדמות…</span></summary>
+  <div class="race-map-body">
+   <div id="map-skeleton" class="map-skeleton" aria-hidden="true"></div>
+   <img class="map-path" src="./assets/race-track.svg" width="720" height="90" loading="lazy" alt="">
+   <ol id="map-list" class="map-list" aria-label="שש תחנות המרוץ" hidden>
+    <li><button class="map-node" type="button" aria-pressed="false"><span dir="ltr">01</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path class="map-icon" d="M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg></button></li>
+    <li><button class="map-node" type="button" aria-pressed="false"><span dir="ltr">02</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path class="map-icon" d="M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg></button></li>
+    <li><button class="map-node" type="button" aria-pressed="false"><span dir="ltr">03</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path class="map-icon" d="M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg></button></li>
+    <li><button class="map-node" type="button" aria-pressed="false"><span dir="ltr">04</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path class="map-icon" d="M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg></button></li>
+    <li><button class="map-node" type="button" aria-pressed="false"><span dir="ltr">05</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path class="map-icon" d="M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg></button></li>
+    <li><button class="map-node" type="button" aria-pressed="false" aria-current="step"><span dir="ltr">06</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path class="map-icon" d="M8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z"/></svg></button></li>
+   </ol>
+   <p id="map-detail" role="status"></p><p id="map-status">בודקות התקדמות שנשמרה בדפדפן.</p>
+   <noscript>כדי לראות את ההתקדמות, הפעילו JavaScript בדפדפן.</noscript>
+  </div>
+ </details>
  <p id="local-note" class="load-note" role="status" hidden></p>
  <section id="view-arcade" class="panel activity" aria-labelledby="arcade-title">
   <header><p class="eyebrow">01 / ארקייד</p><h2 id="arcade-title" tabindex="-1">יירוט על המסלול</h2><p>אחת מכוונת את החללית, אחת קוראת את שלושת הנתיבים ומכריזה איפה היהלום הבא. החליפו ביניכן תוך כדי.</p></header>
@@ -350,14 +368,20 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
    <p id="cert-duration" hidden></p><p class="cert-caption">המניפסט שלנו</p><blockquote id="cert-manifesto" dir="auto"></blockquote>
    <button id="save-certificate" class="primary" type="button">הורידו תעודה · PNG</button><p id="cert-status" role="status"></p>
   </div>
-  <div class="discuss"><strong>שאלת שיח לצוות</strong><p>באיזה שלב שיניתן כיוון אחרי ששמעתן מישהי אחרת, ומה תרצו לקחת מהעבודה המשותפת לפרויקט הבא?</p></div>
+  <div class="discuss"><button id="discussion-open" class="secondary" type="button" aria-haspopup="dialog">פתחו שאלת שיח לצוות</button></div>
   <button type="button" class="secondary" id="next-station">עברו לתחנה הבאה</button><p class="finish-note">זו תחנת הסיום. לחצו כדי להציג למדריכה את קוד הסיום.</p><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output>
   <button type="button" class="secondary" id="legacy-start">תרגול נוסף: מעבדת 8 השלבים</button>
  </section>
  <canvas id="confetti" aria-hidden="true" hidden></canvas>
+ <div id="v4-toast" class="toast" role="status" aria-live="polite"></div>
 </main>
 <footer class="footer"><span>הפעילות נשמרת במכשיר הזה בלבד. התעודה נבנית במכשיר, בלי להעלות נתונים.</span></footer>
 </div>
+<dialog id="discussion" aria-labelledby="discussion-title" aria-describedby="discussion-question">
+ <h2 id="discussion-title">שאלת שיח לצוות</h2>
+ <p id="discussion-question">באיזה שלב שיניתן כיוון אחרי ששמעתן מישהי אחרת, ומה תרצו לקחת מהעבודה המשותפת לפרויקט הבא?</p>
+ <button id="discussion-close" class="secondary" type="button">חזרה לתעודה</button>
+</dialog>
 <dialog id="staff" aria-labelledby="staff-title">
  <h2 id="staff-title">שער מדריכה</h2>
  <form id="staff-form" class="staff-body" novalidate>
@@ -777,6 +801,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   ]
 }
 </script>
+<script src="./js/v4.js?v=4.0.0"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -786,6 +811,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   const rules = data.arcade;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const stateKey = 'nitzanim_v1_station06_v3';
+  const completionKey = 'nitzanim_v1_station06_complete';
   const get = k => { try { return localStorage.getItem(`nitzanim_v1_${k}`); } catch { return null; } };
   const bound = (n, lo, hi, fallback = lo) => Number.isInteger(n) && n >= lo && n <= hi ? n : fallback;
   const equal = (a, b) => a[0] === b[0] && a[1] === b[1];
@@ -806,6 +832,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     pulse:bound(raw.pulse,0,100), free:typeof raw.free === 'boolean' ? raw.free : defaults.free, finishedAt:bound(raw.finishedAt,0,Date.now()),
     certName:typeof raw.certName === 'string' ? raw.certName.slice(0,60) : ''
   };
+  const feedbackSound = pitch => document.dispatchEvent(new CustomEvent('lab:feedback', {detail:pitch}));
   let legacy = null, arcadeTimer = 0, pulseStart = 0, pulseClock = 0, pulseLast = -1, hintClock = 0;
   const save = () => { try { localStorage.setItem(stateKey,JSON.stringify(state)); } catch { /* app still works */ } };
   const phaseNames = all('[data-phase]');
@@ -834,11 +861,31 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     else if (which === 'pulse') renderPulse();
     else {
       renderCertificate();
-      document.dispatchEvent(new Event('lab:completed'));
+      if (state.pulse === 100 && state.finishedAt > 0) {
+        try { localStorage.setItem(completionKey, 'true'); } catch { /* the session still works */ }
+        document.dispatchEvent(new Event('lab:completed'));
+      }
     }
     if (focus) $({arcade:'arcade-title',python:'check-title',pulse:'pulse-title',finish:'finish-title'}[which]).focus();
   }
-  function advancePhase(phase) { state.phase = phase; save(); view(); }
+  function advancePhase(phase) {
+    state.phase = phase; save();
+    const update = () => {
+      view();
+      document.dispatchEvent(new CustomEvent('lab:phase', {detail:phase}));
+      if (phase === 'finish') celebrate();
+    };
+    if (!reduced.matches && typeof document.startViewTransition === 'function') {
+      document.startViewTransition(update);
+    } else {
+      update();
+      if (!reduced.matches) {
+        const panel = $(phase === 'finish' ? phase : `view-${phase}`);
+        panel.classList.add('lab-enter');
+        setTimeout(() => panel.classList.remove('lab-enter'), 220);
+      }
+    }
+  }
 
   // Arcade: fixed, readable lane patterns; timed and untimed controls use the same scoring.
   const tokens = {gem:['◆','יהלום'],wall:['✕','מכשול'],clear:['·','פנוי']};
@@ -887,6 +934,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     state.score = Math.max(0,Math.min(rules.target,state.score+delta)); state.round++;
     if (state.score >= rules.target) { advancePhase('python'); return; }
     $('arcade-status').textContent = message;
+    if (delta) feedbackSound(delta > 0 ? 600 : 230);
     save(); renderArcade();
     if (timed) scheduleArcade();
     else $('arcade-play').textContent = 'המשיכו יירוט';
@@ -948,7 +996,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     const note=$('check-feedback'); note.classList.toggle('good',success); note.textContent=text;
   }
   function solve() {
-    active().solved=true;save();
+    active().solved=true;save();feedbackSound(660);
     all('#check-options button').forEach(b=>b.disabled=true);
     if (question().grid) renderRobot();
     showAnswer(true,question().explanation);
@@ -1008,6 +1056,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     a.hints++;a.hintUntil=Date.now()+15000;save();renderHints();
   });
   $('check-next').addEventListener('click',()=>{
+    if (!legacy && state.phase !== 'python') return;
     const a=active();if(!a.solved)return;
     if (!legacy && a.index===data.checks.length-1) { advancePhase('pulse');return; }
     if (legacy && a.index===legacyData.length-1) { legacy=null;view();return; }
@@ -1028,8 +1077,10 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     if (!pulseStart) $('pulse-tap').textContent=state.free?'הקישו יחד':'הקישו להתחיל';
   }
   function earnPulse() {
+    if (state.phase !== 'pulse') return;
     state.pulse=Math.min(100,state.pulse+10);
-    if (state.pulse===100) { state.finishedAt ||= Date.now();advancePhase('finish');celebrate();return; }
+    if (state.pulse===100) { state.finishedAt ||= Date.now();advancePhase('finish');return; }
+    feedbackSound(435 + state.pulse * 3);
     save();renderPulse();$('pulse-status').textContent=`יפה! ${state.pulse}% אנרגיה.`;
   }
   function drawBeat() {
@@ -1131,7 +1182,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     const t0=performance.now();let previous=t0;
     function frame(now) {
       const dt=Math.min(2,(now-previous)/16.7);previous=now;ctx.clearRect(0,0,canvas.width,canvas.height);
-      if(now-t0>1700){canvas.hidden=true;return;}
+      if(reduced.matches || now-t0>1700){canvas.hidden=true;return;}
       ctx.globalAlpha=Math.min(1,(1700-(now-t0))/600);
       for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.28*dt;p.a+=.16*dt;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(0,0,p.w,6);ctx.restore();}
       requestAnimationFrame(frame);
