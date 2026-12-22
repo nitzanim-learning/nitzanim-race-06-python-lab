@@ -38,10 +38,10 @@
     soundButton.textContent = enabled ? 'צליל: פועל' : 'צליל: כבוי';
   };
   const mute = () => { enabled = false; updateAudio(); if (audio?.state === 'running') void audio.suspend().catch(() => {}); };
-  const beep = (pitch = 520) => {
+  const beep = (pitch = 520, offset = 0, victory = false) => {
     if (!enabled || reduce.matches || audio?.state !== 'running') return;
-    const tone = audio.createOscillator(), volume = audio.createGain(), t = audio.currentTime;
-    tone.type = 'square'; tone.frequency.value = pitch;
+    const tone = audio.createOscillator(), volume = audio.createGain(), t = audio.currentTime + offset;
+    tone.type = victory ? 'sine' : 'square'; tone.frequency.value = pitch;
     volume.gain.setValueAtTime(.0001, t);
     volume.gain.exponentialRampToValueAtTime(.035, t + .009);
     volume.gain.exponentialRampToValueAtTime(.0001, t + .125);
@@ -65,11 +65,17 @@
     toastTimer = setTimeout(() => { $('v4-toast').textContent = ''; }, 4500);
   }
   document.addEventListener('lab:phase', event => {
-    if (event.detail === 'finish') { beep(760); toast('הפולס הושלם. התעודה מוכנה להורדה.'); }
+    if (event.detail === 'finish') { toast('הפולס הושלם. התעודה מוכנה להורדה.'); }
     else beep(630);
   });
   document.addEventListener('lab:feedback', event => beep(event.detail));
   document.addEventListener('lab:completed', renderMap);
+  let won = false;
+  document.addEventListener('lab:confirmed-completion', () => {
+    if (won) return;
+    won = true;
+    [587.33, 739.99, 880, 1174.66].forEach((pitch, i) => beep(pitch, i * .09, true));
+  });
   $('discussion-open').addEventListener('click', () => $('discussion').showModal());
   $('discussion-close').addEventListener('click', () => $('discussion').close());
   renderMap();

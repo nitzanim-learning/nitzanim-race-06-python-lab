@@ -287,3 +287,84 @@
   });
   countTeams(); addEventListener('online', countTeams); addEventListener('offline', countTeams);
 })();
+
+// A quiet, contextual two-step hint. Delayed until a team stays on a task.
+(function timedHints() {
+  'use strict';
+  const phases = [
+  {
+    "selector": "#view-pulse",
+    "hints": [
+      "הסתכלו על הסימון שזז. חכו שיגיע לאזור המסומן לפני הלחיצה.",
+      "ספרו בקול בקצב קבוע, ואז נסו שוב. לא צריך ללחוץ בכל רגע."
+    ]
+  },
+  {
+    "selector": "#view-team",
+    "hints": [
+      "קראו שורה אחת בכל פעם. כל אחת יכולה להסביר מה השורה שלה עושה.",
+      "עקבו אחרי שינוי אחד בערך והעריכו מה יודפס לפני שמריצים."
+    ]
+  },
+  {
+    "selector": "#view-python",
+    "hints": [
+      "מצאו מה השאלה מבקשת לדעת: מה יודפס, מה משתנה, או איזו שורה מתקנת את הבעיה.",
+      "רשמו לעצמכן את ערך המשתנה אחרי כל שורה. אל תבחרו תשובה לפני שבדקתן את הפעולה האחרונה."
+    ]
+  },
+  {
+    "selector": "#view-arcade",
+    "hints": [
+      "עקבו אחרי המסלול שנדלק לפני שבוחרות נתיב.",
+      "התמקדו בנתיב מסומן אחד. אחרי כל בחירה עצרו לרגע ובדקו את ההודעה על המסך."
+    ]
+  }
+];
+  const main = document.querySelector('main');
+  if (!main) return;
+  const block = document.createElement('div');
+  block.id = 'station-hint'; block.hidden = true;
+  const button = document.createElement('button');
+  button.className = 'secondary'; button.type = 'button'; button.setAttribute('aria-controls', 'station-hint-copy');
+  const text = document.createElement('p');
+  text.id = 'station-hint-copy'; text.setAttribute('role', 'status');
+  block.append(button, text);
+  let current, host, index, timer, syncPending = false;
+  function visible(selector) {
+    const element = document.querySelector(selector);
+    return element && !element.closest('[hidden], [inert]') && element.getClientRects().length ? element : null;
+  }
+  function arm() {
+    clearTimeout(timer);
+    if (!current || !block.hidden) return;
+    timer = setTimeout(() => { if (current && host?.isConnected) block.hidden = false; }, 180000);
+  }
+  function sync() {
+    const paused = Boolean(visible('#finish') || visible('#demo-banner'));
+    const candidate = paused ? null : phases.find(({ selector }) => visible(selector));
+    const nextHost = candidate && visible(candidate.host || candidate.selector);
+    if (candidate === current && nextHost === host) return;
+    current = candidate; host = nextHost; index = 0;
+    block.hidden = true; button.textContent = 'צריכות רמז?'; text.textContent = '';
+    button.removeAttribute('aria-disabled');
+    if (host) host.append(block);
+    arm();
+  }
+  button.addEventListener('click', () => {
+    if (!current || index >= current.hints.length) return;
+    text.textContent = current.hints[index++];
+    if (index === current.hints.length) {
+      button.setAttribute('aria-disabled', 'true'); button.textContent = 'קיבלתן שני רמזים';
+    } else button.textContent = 'רמז נוסף';
+  });
+  for (const kind of ['click','input']) main.addEventListener(kind, event => {
+    if (!block.contains(event.target)) arm();
+  });
+  new MutationObserver(() => {
+    if (syncPending) return;
+    syncPending = true;
+    requestAnimationFrame(() => { syncPending = false; sync(); });
+  }).observe(main, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden', 'inert'] });
+  sync();
+})();
