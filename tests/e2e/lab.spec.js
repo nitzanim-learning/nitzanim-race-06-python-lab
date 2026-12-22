@@ -16,6 +16,7 @@ test.beforeEach(async ({page})=>{
   errors=[];
   page.on('console', msg=>{if(msg.type()==='error')errors.push(msg.text());});
   page.on('pageerror',err=>errors.push(err.message));
+  await page.route('https://dqskpereaqhyyqgpgmkz.supabase.co/rest/v1/race_progress*', r=>r.fulfill({json:[],headers:{'access-control-allow-origin':'*'}}));
   await page.goto('./');
   await expect(page.locator('#arcade-title')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('dir','rtl');
@@ -128,6 +129,24 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
     }else await page.locator('#check-options button').nth(q.answer).click();
     await page.locator('#check-next').click();
   }
+  if (await page.locator('#view-team').count()) {
+    await expect(page.locator('#team-title')).toBeVisible();
+    await expect(page.locator('.debug-pick').first()).toBeDisabled();
+    for (const claim of await page.locator('.debug-claim').all()) await claim.click();
+    await page.locator('.debug-pick').first().click();
+    await expect(page.locator('#predict-card')).toBeHidden();
+    await page.locator('.debug-pick').nth(1).click();
+    await expect(page.locator('#predict-main-run')).toBeDisabled();
+    await page.locator('#predict-main-change').selectOption('1');
+    await expect(page.locator('#predict-main-run')).toBeDisabled();
+    await page.locator('#predict-main-guess').fill('20');
+    await page.screenshot({path:testInfo.outputPath('team-offline.png'),fullPage:true});
+    await page.locator('#predict-main-run').click();
+    await expect(page.locator('#predict-main-result')).toContainText('הפלט: 20');
+    await axe(page);
+    await page.reload();
+    await page.locator('#team-next').click();
+  }
   await expect(page.locator('#pulse-title')).toBeVisible();
   expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
   if((await page.locator('#pulse-mode').getAttribute('aria-pressed'))==='false')await page.locator('#pulse-mode').click();
@@ -145,6 +164,35 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
   await page.locator('#discussion-close').click();
   await page.locator('#next-station').click();
   await expect(page.locator('#finish-code')).toHaveText('NIZ-6P8');
+  if (await page.locator('#v5-trivia').count()) {
+    await expect(page.locator('#v5-trivia')).toBeVisible();
+    await page.locator('#trivia-skip').click();
+    await page.locator('#secret-word').fill('אבגדהו');
+    await page.locator('#secret-form button').click();
+    await expect(page.locator('#secret-status')).toContainText('זה עוד לא התחבר');
+    await page.locator('#secret-word').fill('ניצנים');
+    await page.locator('#secret-form button').click();
+    await expect(page.locator('#v5-surprise')).toBeVisible();
+    await axe(page);
+    await page.screenshot({path:testInfo.outputPath('surprise-offline.png')});
+    await page.locator('#surprise-close').click();
+    await page.locator('#journey-open').click();
+    await expect(page.locator('#journey-team')).toHaveText('צוות בדיקה');
+    await expect(page.locator('#journey-manifesto')).toHaveText('לומדות יחד בהקשבה.');
+    await expect(page.locator('.v5-journey-badges [data-done=true]')).toHaveCount(2);
+    const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP1sAAAAASUVORK5CYII=','base64');
+    await page.locator('#journey-file').setInputFiles({name:'station02.png',mimeType:'image/png',buffer:png});
+    await expect(page.locator('#journey-photo')).toBeVisible();
+    await axe(page);
+    await page.screenshot({path:testInfo.outputPath('journey-offline.png')});
+    await page.locator('#journey-close').click();
+    await page.locator('#bonus-open').click();
+    await page.locator('#predict-bonus-change').selectOption('1');
+    await page.locator('#predict-bonus-guess').fill('29');
+    await page.locator('#predict-bonus-run').click();
+    await expect(page.locator('#predict-bonus-result')).toContainText('הפלט: 29');
+    await page.locator('#bonus-close').click();
+  }
   const download=page.waitForEvent('download'); await page.locator('#save-certificate').click();
   const file=await download;
   await file.saveAs(testInfo.outputPath('certificate.png'));
