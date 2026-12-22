@@ -18,7 +18,9 @@ function report(file, issues) {
 }
 report('index.html', HTMLHint.verify(page,htmlRules));
 const cssBlocks = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)].map((m,i)=>[`inline-${i+1}.css`,m[1]]);
-cssBlocks.push(['css/tokens.css',await readFile('css/tokens.css','utf8')]);
+for(const file of (await readdir('css')).filter(f=>f.endsWith('.css'))) {
+  cssBlocks.push([`css/${file}`,await readFile(`css/${file}`,'utf8')]);
+}
 for(const [name,code] of cssBlocks){
   const result=await stylelint.lint({code,codeFilename:name,config:{rules:cssRules}});
   for(const item of result.results)report(name,[...item.parseErrors,...item.warnings]);
