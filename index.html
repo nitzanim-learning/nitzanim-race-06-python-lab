@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#0a0a12">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; font-src data: 'self'; img-src data: blob: 'self'; worker-src 'self'; connect-src 'self' https://dqskpereaqhyyqgpgmkz.supabase.co; form-action 'none'; base-uri 'none'">
 <title>מעבדת Python | תחנה 06 · מרוץ יום הנערה</title>
+<link rel="preload" href="./assets/assistant-hebrew-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/assistant-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="./assets/secular-one-hebrew.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2327293c'/%3E%3Cpath d='M13 10l-6 6 6 6m6-12 6 6-6 6' fill='none' stroke='%23cba6f7' stroke-width='2.5'/%3E%3C/svg%3E">
 <style>
 /* Embedded font licenses (SIL OFL)
@@ -292,8 +295,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.3">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.3">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.4">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.4">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -318,6 +321,12 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  #check-options .option[aria-pressed=true]::after{content:'נבחר';display:block;color:var(--mint);font:750 .88rem/1.3 var(--he);direction:rtl}
  .map-list .map-node[data-done=true]::after{content:'הושלם';font:750 .83rem/1.05 var(--he)}
  @media(max-width:500px){.map-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ @media(max-width:460px){
+  .brand {display:grid;grid-template-columns:minmax(0,1fr);gap:.35rem;}
+  .brand-actions {justify-content:flex-start;min-block-size:44px;}
+ }
+ #station-hint {margin-block-start:1rem;}
+ #station-hint > p:empty {display:none;}
  .ux-finish{margin:0 0 .8rem;border-color:var(--mint)}.ux-finish ol{display:grid;gap:.5rem}.ux-finish ol li>*{vertical-align:middle}
  .ux-finish .pass{display:block;max-inline-size:max-content;margin:.45rem 0}
  main button,.brand button,.footer button,dialog button,main input,dialog input,main select{min-inline-size:44px;min-block-size:44px}
@@ -353,7 +362,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 <div class="v5-ambient" aria-hidden="true"></div><button id="v5-splash" type="button" aria-label="פתחו את מעבדת Python" hidden><img class="nitzi-bob" src="./assets/nitzi.svg" width="84" height="84" alt=""><strong>מעבדת <bdi dir="ltr">Python</bdi></strong><span>נגיעה לדילוג</span></button><div class="wrap">
 <header class="brand">
  <div class="brand-name"><b>מרוץ יום הנערה</b><small>ניצנים · תחנה 06</small></div>
- <div class="brand-actions"><span id="race-timer" class="v5-timer" hidden>זמן המרוץ <bdi id="race-time" dir="ltr"></bdi></span><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="false">צליל: כבוי</button><p class="ux-staff" id="staff-hint">למדריכות: לחיצה ארוכה על הסמל</p><button id="badge" class="mark" dir="ltr" type="button" aria-label="פתיחת תפריט מדריכות" aria-describedby="staff-hint" title="מעבדת Python">&lt;/&gt;</button></div>
+ <div class="brand-actions"><span id="race-timer" class="v5-timer" hidden>זמן המרוץ <bdi id="race-time" dir="ltr"></bdi></span><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="false">צליל: כבוי</button><p class="ux-staff" id="staff-hint">למדריכות: לחיצה ארוכה על הסמל</p><button id="badge" class="mark" dir="ltr" type="button" aria-haspopup="dialog" aria-label="פתיחת תפריט מדריכות: לחיצה ארוכה או Enter או רווח במקלדת" aria-describedby="staff-hint" title="מעבדת Python">&lt;/&gt;</button></div>
 </header>
 <main>
  <aside id="demo-banner" class="v5-demo" hidden><strong>מצב הדגמה</strong><span>הפעולות לא נשמרות ולא מדווחות ללוח המרוץ.</span><button id="demo-exit" class="secondary" type="button">צאו מהדגמה</button></aside>
@@ -639,7 +648,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     clearTimeout(timer); pressed = false; badge.classList.remove('holding');
   }
   function open() {
-    if (!pressed || dialog.open) return;
+    if (dialog.open) return;
     cancel(); form.reset(); staffCode.hidden = true; tools.hidden = true; authorized = false; feedback.textContent = '';
     dialog.showModal(); pin.focus();
   }
@@ -658,7 +667,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   window.addEventListener('blur', cancel);
   badge.addEventListener('contextmenu', e => e.preventDefault());
   const isHoldKey = e => e.key === ' ' || e.key === 'Enter';
-  badge.addEventListener('keydown', e => { if (isHoldKey(e)) { e.preventDefault(); if (!e.repeat) arm(); } });
+  badge.addEventListener('keydown', e => { if (isHoldKey(e)) { e.preventDefault(); if (!e.repeat) open(); } });
   badge.addEventListener('keyup', e => { if (isHoldKey(e)) { e.preventDefault(); cancel(); } });
   get('staff-close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => { form.reset(); staffCode.hidden = true; staffCode.textContent = ''; });
@@ -953,8 +962,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.3"></script>
-<script src="./js/v5.js?v=5.0.3"></script>
+<script src="./js/v5-core.js?v=5.0.4"></script>
+<script src="./js/v5.js?v=5.0.4"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
