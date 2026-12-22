@@ -1,0 +1,199 @@
+const {expect,test}=require('@playwright/test');
+const {default:AxeBuilder}=require('@axe-core/playwright');
+const fs=require('node:fs/promises');
+const fixtures=require('../../data/python_challenges.json');
+const key='nitzanim_v1_station06_complete';
+const previous='nitzanim_v1_station05_complete';
+const stateKey='nitzanim_v1_station06_v3';
+let errors;
+const axe=async (page, include) => {
+  const builder=new AxeBuilder({page});
+  if(include)builder.include(include);
+  const results=await builder.analyze();
+  expect(results.violations.map(v=>({id:v.id,targets:v.nodes.map(n=>n.target)}))).toEqual([]);
+};
+test.beforeEach(async ({page})=>{
+  errors=[];
+  page.on('console', msg=>{if(msg.type()==='error')errors.push(msg.text());});
+  page.on('pageerror',err=>errors.push(err.message));
+  await page.goto('./');
+  await expect(page.locator('#arcade-title')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('dir','rtl');
+});
+test.afterEach(async()=>{expect(errors).toEqual([]);});
+
+test('map, audio opt-in, PIN gate, and accessibility',async({page})=>{
+  await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','false');
+  await page.locator('#sound-toggle').click();
+  await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','true');
+  await page.locator('#sound-toggle').click();
+  await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','false');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('#sound-toggle').click();
+  await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','false');
+  await expect(page.locator('#v4-toast')).toContainText('תנועה מופחתת');
+  await page.locator('#race-map summary').click();
+  await expect(page.locator('#map-count')).toContainText('0 מתוך 6');
+  await page.evaluate(([flag])=>localStorage.setItem(flag,'true'),[previous]);
+  await page.reload();
+  if(!await page.locator('#race-map').evaluate(d=>d.open))await page.locator('#race-map summary').click();
+  await expect(page.locator('#map-count')).toContainText('1 מתוך 6');
+  await page.locator('.map-node').nth(4).click();
+  await expect(page.locator('#map-detail')).toContainText('הושלמה');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>innerWidth));
+  await axe(page);
+  const badge=page.locator('#badge');
+  await badge.click();
+  await expect(page.locator('#staff')).not.toBeVisible();
+  await badge.focus();await page.keyboard.down('Enter');
+  await expect(page.locator('#staff')).toBeVisible({timeout:3000});
+  await page.keyboard.up('Enter');
+  await page.locator('#staff-pin').fill('0000');await page.locator('#staff-form button[type=submit]').click();
+  await expect(page.locator('#staff-feedback')).toContainText('אינו תואם');
+  await expect(page.locator('#staff-code')).toBeHidden();
+  await page.locator('#staff-pin').fill('2912');await page.locator('#staff-form button[type=submit]').click();
+  await expect(page.locator('#staff-code')).toHaveText('NIZ-6P8');
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
+  await axe(page);
+  await page.locator('#staff-close').click();
+  await expect(badge).toBeFocused();
+});
+
+function pathFor(g){
+  const dirs={left:[0,-1],up:[-1,0],down:[1,0],right:[0,1]};
+  const equal=(a,b)=>a[0]===b[0]&&a[1]===b[1];
+  function steps(at,path,heard){
+    if(path.length===g.steps)return heard===3&&equal(at,g.target)?path:null;
+    for(const [k,ds] of Object.entries(dirs)){
+      const target=at.map((v,i)=>v+ds[i]);
+      if(target.some((v,i)=>v<0||v>=[g.rows,g.cols][i])||g.blocked.some(w=>equal(target,w)))continue;
+      const index=[g.charge,g.collect,g.target].findIndex(w=>equal(target,w));
+      if(index>heard)continue;
+      const next=steps(target,[...path,k],heard+(index===heard?1:0));
+      if(next)return next;
+    }
+    return null;
+  }
+  return steps(g.start,[],0);
+}
+
+test('offline full activity, timed hints, seven checks, finale and certificate',async({page,context},testInfo)=>{
+  test.setTimeout(90000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(([p])=>{
+    localStorage.setItem(p,'true');
+    localStorage.setItem('nitzanim_v1_team_name','צוות בדיקה');
+    localStorage.setItem('nitzanim_v1_start_time',String(Date.now()-151000));
+    localStorage.setItem('nitzanim_v1_station03_manifesto','לומדות יחד בהקשבה.');
+  },[previous]);
+  await page.waitForFunction(()=>Boolean(navigator.serviceWorker.controller));
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator('#local-note')).toContainText('לא מקוון');
+  await page.locator('#race-map summary').click();
+  await expect(page.locator('#map-count')).toContainText('1 מתוך 6');
+  await page.screenshot({path:testInfo.outputPath('map-offline.png'),fullPage:true});
+  await page.locator('#race-map summary').click();
+  for(let i=0;i<fixtures.arcade.patterns.length*2;i++){
+    if(!await page.locator('#view-arcade').isVisible())break;
+    const gem=fixtures.arcade.patterns[i%fixtures.arcade.patterns.length].indexOf('gem');
+    if(gem>=0)await page.locator(`[data-lane="${gem}"]`).click();
+    await page.locator('#arcade-step').click();
+    if(i===1){
+      const score=await page.locator('#score-label').textContent();
+      await page.reload();await expect(page.locator('#score-label')).toHaveText(score);
+    }
+  }
+  await expect(page.locator('#check-title')).toBeVisible();
+  await page.clock.install();
+  for(const q of fixtures.checks){
+    if(q.id===1){
+      await page.locator('#hint-next').click();
+      await expect(page.locator('#hint-log li')).toHaveCount(1);
+      await expect(page.locator('#hint-next')).toBeDisabled();
+      await page.reload();
+      await expect(page.locator('#hint-next')).toBeDisabled();
+      await page.clock.fastForward(15100);
+      await page.locator('#hint-next').click();
+      await expect(page.locator('#hint-log li')).toHaveCount(2);
+      await page.clock.fastForward(15100);
+      await page.locator('#hint-next').click();
+      await expect(page.locator('#hint-log li')).toHaveCount(3);
+      await axe(page);
+    }
+    await expect(page.locator('#check-title')).toHaveText(q.title);
+    if(q.grid){
+      const path=pathFor(q.grid);expect(path).toHaveLength(6);
+      for(const direction of path) await page.locator(`[data-dir=${direction}]`).click();
+    }else await page.locator('#check-options button').nth(q.answer).click();
+    await page.locator('#check-next').click();
+  }
+  await expect(page.locator('#pulse-title')).toBeVisible();
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBeNull();
+  if((await page.locator('#pulse-mode').getAttribute('aria-pressed'))==='false')await page.locator('#pulse-mode').click();
+  for(let i=0;i<10;i++)await page.locator('#pulse-tap').click();
+  await expect(page.locator('#finish-title')).toBeVisible();
+  await expect(page.locator('#cert-team')).toHaveText('צוות בדיקה');
+  await expect(page.locator('#cert-duration')).toContainText('משך המרוץ:');
+  await expect(page.locator('#cert-manifesto')).toHaveText('לומדות יחד בהקשבה.');
+  await expect(page.locator('#map-count')).toContainText('2 מתוך 6');
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe('true');
+  expect(await page.evaluate(k=>localStorage.getItem(k),previous)).toBe('true');
+  await page.locator('#discussion-open').click();
+  await expect(page.locator('#discussion-question')).toContainText('באיזה שלב');
+  await axe(page);
+  await page.locator('#discussion-close').click();
+  await page.locator('#next-station').click();
+  await expect(page.locator('#finish-code')).toHaveText('NIZ-6P8');
+  const download=page.waitForEvent('download'); await page.locator('#save-certificate').click();
+  const file=await download;
+  await file.saveAs(testInfo.outputPath('certificate.png'));
+  const png=await fs.readFile(testInfo.outputPath('certificate.png'));
+  expect(png.subarray(1,4).toString()).toBe('PNG');
+  expect(png.readUInt32BE(16)).toBe(1200);
+  await axe(page);
+  await page.screenshot({path:testInfo.outputPath('finish-offline.png'),fullPage:true});
+  await page.reload();
+  await expect(page.locator('#finish-code')).toHaveText('NIZ-6P8');
+  await page.locator('#legacy-start').click();
+  await expect(page.locator('#check-counter')).toContainText('1 מתוך 8');
+  await page.getByRole('button',{name:'חזרה לתעודה',exact:true}).click();
+  await expect(page.locator('#finish-title')).toBeVisible();
+  expect(await page.evaluate(k=>JSON.parse(localStorage.getItem(k)).pulse,stateKey)).toBe(100);
+});
+
+test('existing completed session upgrades without overwriting other stations and supports certificate fallback',async({page})=>{
+  await page.evaluate(([state,other])=>{
+    localStorage.setItem(state,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()}));
+    localStorage.setItem(other,'legacy-status');
+  },[stateKey,previous]);
+  await page.reload();
+  await expect(page.locator('#finish-title')).toBeVisible();
+  await expect(page.locator('#cert-name')).toBeVisible();
+  await expect(page.locator('#cert-duration')).toBeHidden();
+  await expect(page.locator('#cert-manifesto')).toContainText('אנחנו שואלות שאלות');
+  await page.locator('#cert-name').fill('צוות מקומי');
+  await page.reload();
+  await expect(page.locator('#cert-name')).toHaveValue('צוות מקומי');
+  expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe('true');
+  expect(await page.evaluate(k=>localStorage.getItem(k),previous)).toBe('legacy-status');
+  expect(await page.evaluate(()=>localStorage.getItem('nitzanim_v1_team_name'))).toBeNull();
+  await page.locator('#legacy-start').click();
+  const extra=require('../../data/python-lab.json');
+  for(const q of extra){
+    await expect(page.locator('#check-counter')).toContainText(`${q.id} מתוך 8`);
+    await page.locator('#check-options').getByRole('button',{name:q.answer,exact:true}).click();
+    await page.locator('#check-next').click();
+  }
+  await expect(page.locator('#finish-title')).toBeVisible();
+});
+
+test('blocked storage does not prevent play and reports an unavailable map',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Storage disabled','SecurityError');}}));
+  await page.reload();
+  await page.locator('#race-map summary').click();
+  await expect(page.locator('#map-count')).toHaveText('שמירה לא זמינה');
+  await expect(page.locator('#map-detail')).toContainText('אינו זמין');
+  await page.locator('#arcade-step').click();
+  await expect(page.locator('#arcade-status')).not.toHaveText('בחרו נתיב והתחילו.');
+});
