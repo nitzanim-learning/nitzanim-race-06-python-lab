@@ -292,19 +292,115 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.0">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.0">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.1">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.1">
+<style>
+@media screen {
+ .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
+ .activity header .ux-now{color:var(--text)}
+ .ux-now strong{display:block;color:var(--cyan);font-size:.95rem}
+ .ux-more,.ux-offline,.ux-lock,.ux-steps,.activity .legend,.finish-note,.hint-wait,.race-map-body p{font-size:1rem;color:var(--text);line-height:1.45}
+ .ux-more{margin-block:.35rem}.ux-more summary,.race-map summary{display:list-item;align-content:center;min-block-size:44px;cursor:pointer;color:var(--cyan);font-weight:700}
+ .ux-more p,.ux-steps{margin:.3rem 0 .55rem}.ux-steps{padding-inline-start:1.5rem}
+ .ux-offline{margin:.55rem 0 .8rem;color:var(--text);overflow-wrap:anywhere}.ux-offline strong{color:var(--mint)}
+ .ux-staff{margin:0;font-size:.94rem;line-height:1.25;color:var(--text);font-weight:650;max-inline-size:13ch}
+ .brand-actions{flex-wrap:wrap;justify-content:flex-end}.brand-name{min-inline-size:8ch}
+ .ux-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;margin-block:.5rem;max-inline-size:39rem}
+ .ux-ways button{inline-size:100%;min-block-size:48px;margin:0}.ux-ways button[aria-pressed=true]{border-color:var(--mint);box-shadow:inset 0 -3px var(--mint)}
+ .ux-ways .ux-selected{margin:0;color:var(--mint);font-weight:750}
+ #view-arcade .ux-steps{margin-block:.35rem .45rem}#view-arcade .ux-more{margin-block-start:.55rem}
+ .ux-phase{grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));margin-block:1rem .6rem}
+ .ux-phase li{color:var(--text);font-size:.95rem}.ux-phase small{display:block;font-size:inherit;font-weight:750;color:var(--mint)}
+ .ux-lock{margin:.35rem 0;color:var(--peach)}
+ .ux-predict-lock .ux-guess,.ux-predict-lock .ux-change{display:none}
+ #predict-card:has(input:disabled) .ux-change,#v5-bonus:has(input:disabled) .ux-change{display:block}
+ #predict-card:has(input:enabled):has(.v5-predict button:disabled) .ux-guess,#v5-bonus:has(input:enabled):has(.v5-predict button:disabled) .ux-guess{display:block}
+ .lane-button[aria-pressed=true]::after,.debug-claim[aria-pressed=true]::after{content:'נבחר';display:block;font:750 .84rem/1.3 var(--he);direction:rtl}
+ #check-options .option[aria-pressed=true]::after{content:'נבחר';display:block;color:var(--mint);font:750 .88rem/1.3 var(--he);direction:rtl}
+ .map-list .map-node[data-done=true]::after{content:'הושלם';font:750 .83rem/1.05 var(--he)}
+ @media(max-width:500px){.map-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+ .ux-finish{margin:0 0 .8rem;border-color:var(--mint)}.ux-finish ol{display:grid;gap:.5rem}.ux-finish ol li>*{vertical-align:middle}
+ .ux-finish .pass{display:block;max-inline-size:max-content;margin:.45rem 0}
+ main button,.brand button,.footer button,dialog button,main input,dialog input,main select{min-inline-size:44px;min-block-size:44px}
+ .ux-more summary:focus-visible,.race-map summary:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+ .feedback:empty,.hint-wait:empty{display:none}
+ #staff .ux-lock{font-weight:650}
+}
+</style>
 </head>
 <body>
 <div class="v5-ambient" aria-hidden="true"></div><button id="v5-splash" type="button" aria-label="פתחו את מעבדת Python" hidden><img class="nitzi-bob" src="./assets/nitzi.svg" width="84" height="84" alt=""><strong>מעבדת <bdi dir="ltr">Python</bdi></strong><span>נגיעה לדילוג</span></button><div class="wrap">
 <header class="brand">
  <div class="brand-name"><b>מרוץ יום הנערה</b><small>ניצנים · תחנה 06</small></div>
- <div class="brand-actions"><span id="race-timer" class="v5-timer" hidden>זמן המרוץ <bdi id="race-time" dir="ltr"></bdi></span><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="false">צליל: כבוי</button><button id="badge" class="mark" dir="ltr" type="button" aria-label="סמל המעבדה. לחיצה ארוכה לפתיחת תפריט מדריכה" title="מעבדת Python">&lt;/&gt;</button></div>
+ <div class="brand-actions"><span id="race-timer" class="v5-timer" hidden>זמן המרוץ <bdi id="race-time" dir="ltr"></bdi></span><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="false">צליל: כבוי</button><p class="ux-staff" id="staff-hint">למדריכות: לחיצה ארוכה על הסמל</p><button id="badge" class="mark" dir="ltr" type="button" aria-label="פתיחת תפריט מדריכות" aria-describedby="staff-hint" title="מעבדת Python">&lt;/&gt;</button></div>
 </header>
 <main>
  <aside id="demo-banner" class="v5-demo" hidden><strong>מצב הדגמה</strong><span>הפעולות לא נשמרות ולא מדווחות ללוח המרוץ.</span><button id="demo-exit" class="secondary" type="button">צאו מהדגמה</button></aside>
- <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p><div class="v5-greeting"><img class="nitzi-bob" src="./assets/nitzi.svg" width="49" height="49" alt=""><p id="team-welcome" dir="auto">ניצי כאן איתכן בתחנת הסיום.</p></div><p id="race-global" class="finish-note" hidden></p></div>
- <ol class="phase-track" aria-label="שלבי התחנה"><li data-phase="arcade">1. יירוט</li><li data-phase="python">2. חילוץ</li><li data-phase="team">3. אתגרי צוות</li><li data-phase="pulse">4. טקס סיום</li></ol>
+ <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><details class="ux-more"><summary>עוד על התחנה</summary><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p><div class="v5-greeting"><img class="nitzi-bob" src="./assets/nitzi.svg" width="49" height="49" alt=""><p id="team-welcome" dir="auto">ניצי כאן איתכן בתחנת הסיום.</p></div><p id="race-global" class="finish-note" hidden></p></details></div>
+ <p id="local-note" class="load-note" role="status" hidden></p>
+ <section id="view-arcade" class="panel activity" aria-labelledby="arcade-title">
+  <header><p class="eyebrow">שלב 1</p><h2 id="arcade-title" tabindex="-1">אספו יהלומים</h2><p class="ux-now"><strong>מה עושים עכשיו</strong>בחרו איך להתחיל.</p></header>
+  <div class="ux-ways" role="group" aria-label="בחרו עם שעון או בלי שעון">
+   <button id="arcade-play" class="secondary" type="button" aria-pressed="false">עם שעון</button><button id="arcade-step" class="secondary" type="button" aria-pressed="false" aria-describedby="arcade-lock">בלי שעון</button>
+  </div>
+  <p id="arcade-lock" class="ux-lock" hidden>כדי לעבור לבלי שעון, עצרו את השעון קודם.</p>
+  <p class="ux-offline"><strong>אין קליטה?</strong> אם הדף פתוח, המשיכו כאן כרגיל. אם הוא לא נפתח, בקשו את גיבוי הנייר והראו למדריכה את הדף שמילאתן.</p>
+  <ol class="ux-steps"><li>בחרו נתיב עם יהלום.</li><li>עם שעון: הסיבוב מתקדם לבד. בלי שעון: לחצו על הכפתור כדי להתקדם סיבוב אחד.</li></ol>
+  <div class="arcade-layout">
+   <div class="arcade-board" dir="ltr" role="group" aria-label="שלושת נתיבי החללית">
+    <div class="lane-screen" aria-hidden="true"><div class="lane"><span></span></div><div class="lane"><span></span></div><div class="lane"><span></span></div></div>
+    <div class="arcade-lanes"><button type="button" class="lane-button" data-lane="0" aria-label="נתיב שמאל">שמאל</button><button type="button" class="lane-button" data-lane="1" aria-label="נתיב אמצע">אמצע</button><button type="button" class="lane-button" data-lane="2" aria-label="נתיב ימין">ימין</button></div>
+   </div>
+   <div class="arcade-controls">
+    <div class="score"><span>נקודות מיהלומים</span><strong id="score-label"></strong></div><progress id="arcade-meter" aria-label="אנרגיית יירוט"></progress>
+    <p id="arcade-preview" class="forecast"></p><p id="arcade-status" class="activity-status" role="status">בחרו נתיב והתחילו.</p>
+    <details class="ux-more"><summary>עוד: ניקוד וחלוקת תפקידים</summary><p class="legend"><b>◆</b> יהלום: ‎+10 · <b>✕</b> מכשול: ‎−10 · שלושה יהלומים רצופים: ‎+5. הניקוד שייך למשחק הזה בלבד.</p><p>אחת מכוונת את החללית והשנייה מאתרת את היהלום הבא. החליפו תפקידים תוך כדי.</p></details>
+   </div>
+  </div>
+ </section>
+ <section id="view-python" class="panel activity" aria-labelledby="check-title" hidden>
+  <header><p id="check-counter" class="eyebrow"></p><h2 id="check-title" tabindex="-1"></h2><p class="ux-now"><strong>מה עושים עכשיו</strong><span id="check-action"></span></p><p id="check-prompt"></p></header>
+  <div class="python-layout">
+   <div id="code-area" class="code-shell" dir="ltr"><div class="code-title">robot.py · Python</div><pre id="check-code"></pre></div>
+   <div id="grid-area" hidden>
+    <div id="robot-grid" class="robot-grid" dir="ltr" role="img"></div>
+    <p class="legend">↗ התחלה · ⚡ טעינה · ◆ איסוף · ◎ מטרה · ✕ קיר</p>
+    <p id="robot-info" class="robot-info" role="status"></p>
+    <div id="robot-controls" class="directions" dir="ltr" role="group" aria-label="חיצי הניווט"><button class="secondary" data-dir="left" type="button" aria-label="שמאלה">←</button><button class="secondary" data-dir="up" type="button" aria-label="למעלה">↑</button><button class="secondary" data-dir="down" type="button" aria-label="למטה">↓</button><button class="secondary" data-dir="right" type="button" aria-label="ימינה">→</button></div>
+    <button id="grid-reset" class="secondary" type="button">איפוס המסלול</button>
+   </div>
+   <div class="check-actions"><div id="check-options" class="options" role="group" aria-label="אפשרויות תשובה"></div><div id="check-feedback" class="feedback" role="status"></div>
+    <div class="controls"><button id="hint-next" class="secondary" type="button">רמז קל</button><button id="check-next" class="primary" type="button" aria-describedby="check-lock" disabled>המשך</button></div>
+    <p id="check-lock" class="ux-lock"></p>
+    <p id="hint-wait" class="hint-wait"></p><ol id="hint-log" class="hints" aria-live="polite" hidden></ol>
+   </div>
+  </div>
+ </section>
+ <section id="view-team" class="panel activity" aria-labelledby="team-title" hidden>
+ <header><p class="eyebrow">שלב 3</p><h2 id="team-title" tabindex="-1">בדקו את הקוד יחד</h2></header>
+ <section class="v5-card" aria-labelledby="debug-title"><h3 id="debug-title">מצאו את השורה השגויה</h3><p class="ux-now"><strong>מה עושים עכשיו</strong>חלקו ביניכן את שלוש שורות הקוד.</p><ol class="ux-steps"><li>סמנו מי קוראת כל שורה.</li><li>הקוד אמור להדפיס 10, אבל מדפיס 4. בחרו את השורה שצריך לשנות.</li></ol><details class="ux-more"><summary>עוד על חלוקת תפקידים</summary><p>אם אתן פחות משלוש, קראו יחד את השורה הנוספת. אם אתן יותר, החליפו תפקידים בסיבוב הבא.</p></details><ol class="v5-lines" id="debug-lines"><li><code dir="ltr">battery = 7</code><button type="button" class="secondary debug-claim" data-line="1" aria-pressed="false">אני על שורה 1</button></li><li><code dir="ltr">battery = battery - 3</code><button type="button" class="secondary debug-claim" data-line="2" aria-pressed="false">אני על שורה 2</button></li><li><code dir="ltr">print(battery)</code><button type="button" class="secondary debug-claim" data-line="3" aria-pressed="false">אני על שורה 3</button></li></ol><p id="debug-lock" class="ux-lock" role="status">לפני הבחירה סמנו את שורות 1, 2 ו־3.</p><fieldset id="debug-choice" disabled aria-describedby="debug-lock"><legend>איזו שורה תשנו? מי שקראה אותה פותחת את הדיון.</legend><div class="controls"><button type="button" class="secondary debug-pick">שורה 1</button><button type="button" class="secondary debug-pick">שורה 2</button><button type="button" class="secondary debug-pick">שורה 3</button></div></fieldset><p id="debug-status" role="status"></p></section>
+ <section id="predict-card" class="v5-card" aria-labelledby="predict-title" hidden><h3 id="predict-title">נבאו מה יודפס</h3><p class="ux-now"><strong>מה עושים עכשיו</strong>בחרו שינוי בקוד.</p><ol class="ux-steps"><li>כתבו איזה מספר לדעתכן יודפס.</li><li>לחצו על ״הריצו את הדוגמה״ ובדקו מה קרה.</li></ol><div id="predict-main"></div><div class="ux-predict-lock"><p class="ux-lock ux-change">בחרו שינוי כדי לפתוח את שדה התשובה וכפתור ההרצה.</p><p class="ux-lock ux-guess">כתבו מספר שלם כדי לפתוח את כפתור ההרצה.</p></div></section><button id="team-next" class="primary" type="button" hidden>להקשה בקצב</button><p id="team-lock" class="ux-lock">מצאו את השורה השגויה כדי לפתוח את משימת הניבוי.</p>
+ </section>
+ <section id="view-pulse" class="panel activity finale" aria-labelledby="pulse-title" hidden>
+  <header><p class="eyebrow">שלב 4</p><h2 id="pulse-title" tabindex="-1">הקישו יחד בקצב</h2><p class="ux-now"><strong>מה עושים עכשיו</strong>הקישו על העיגול.</p><ol class="ux-steps"><li>בקצב מתוזמן, הקישו כשהעיגול אומר ״עכשיו!״. בקצב חופשי, הקישו מתי שנוח לכן.</li><li>אחת מקישה והשאר מתופפות איתה עד שמגיעים ל־100%.</li></ol></header>
+  <div class="pulse-pad"><div class="score"><span>אנרגיית הצוות</span><strong id="pulse-label"></strong></div><progress id="pulse-meter" max="100" aria-label="אנרגיית הצוות"></progress>
+   <button id="pulse-tap" class="pulse-tap" type="button">הקישו להתחיל</button><p id="pulse-status" role="status" class="activity-status"></p>
+   <button id="pulse-mode" class="secondary" type="button" aria-pressed="false">קצב חופשי</button>
+  </div>
+ </section>
+ <section id="finish" class="panel activity finale" aria-labelledby="finish-title" hidden>
+  <header class="v5-finish-heading"><img class="nitzi-bob" src="./assets/nitzi.svg" width="67" height="67" alt=""><p class="eyebrow">המרוץ הושלם</p><h2 id="finish-title" tabindex="-1">סיימתן!</h2></header>
+  <section class="v5-card ux-finish" aria-label="מה עושים בסוף"><p class="ux-now"><strong>מה עושים עכשיו</strong>הראו למדריכה את קוד הסיום.</p><ol class="ux-steps"><li><strong>הראו למדריכה:</strong> <button type="button" class="secondary" id="next-station">הציגו קוד סיום</button><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output></li><li><strong>שמרו את האות לסוף:</strong> האות בכרטיס של ניצי למטה. היא פותחת את ההפתעה יחד עם שאר האותיות, והיא לא קוד הסיום.</li><li><strong>לתחנה הבאה:</strong> זו התחנה האחרונה. אין תחנה נוספת.</li></ol></section>
+  <div class="certificate" aria-label="פרטי התעודה"><span id="cert-stamp" class="v5-stamp">הושלם</span>
+   <p class="eyebrow">תעודת סיום</p><h3>מרוץ יום הנערה - ניצנים</h3><strong id="cert-team" dir="auto"></strong>
+   <div id="cert-name-row" hidden><label for="cert-name">שם הצוות (אם תרצו להוסיף)</label><input id="cert-name" class="input" autocomplete="off" maxlength="60" dir="auto" placeholder="שם הצוות"></div>
+   <p id="cert-duration" hidden></p><p class="cert-caption">המניפסט שלנו</p><blockquote id="cert-manifesto" dir="auto"></blockquote>
+   <button id="save-certificate" class="primary" type="button">הורידו תעודה · PNG</button><p id="cert-status" role="status"></p>
+  </div>
+  <div class="discuss"><button id="discussion-open" class="secondary" type="button" aria-haspopup="dialog">פתחו שאלת שיח לצוות</button></div>
+  <div class="v5-finish-grid"><section class="v5-card v5-letter" aria-labelledby="letter-title"><h3 id="letter-title">ניצי השאירה לכן סימן</h3><p>בקצה הכרטיס מסתתרת האות האחרונה. אספו אות אחת מכל תחנה והקלידו לפי סדר המסלול.</p><span class="v5-hidden-letter" aria-label="אות התחנה: מם סופית">ם</span><form id="secret-form" novalidate><label for="secret-word">שש האותיות של המרוץ</label><div class="controls"><input id="secret-word" class="input" maxlength="6" autocomplete="off" spellcheck="false" dir="rtl"><button class="primary" type="submit">פתחו הפתעה</button></div><p id="secret-status" role="status"></p></form></section><section class="v5-card" aria-labelledby="finish-extra-title"><h3 id="finish-extra-title">לקחת איתכן הלאה</h3><div class="v5-extra"><button type="button" class="primary" id="journey-open">המסע שלי</button><button type="button" class="secondary" id="bonus-open">עוד: אתגר בונוס</button><button type="button" class="secondary" id="legacy-start">עוד: תרגול נוסף (8 שלבים)</button></div></section></div>
+ </section>
+ <ol class="phase-track ux-phase" aria-label="שלבי התחנה"><li data-phase="arcade">1. אספו יהלומים<small hidden></small></li><li data-phase="python">2. בדקו מה הקוד עושה<small hidden></small></li><li data-phase="team">3. מצאו את השורה השגויה ונבאו מה יודפס<small hidden></small></li><li data-phase="pulse">4. הקישו יחד בקצב<small hidden></small></li></ol>
  <details id="race-map" class="race-map">
   <summary><strong>מפת המרוץ</strong> <span id="map-count">בודקות התקדמות…</span></summary>
   <div class="race-map-body">
@@ -322,63 +418,6 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
    <noscript>כדי לראות את ההתקדמות, הפעילו JavaScript בדפדפן.</noscript>
   </div>
  </details>
- <p id="local-note" class="load-note" role="status" hidden></p>
- <section id="view-arcade" class="panel activity" aria-labelledby="arcade-title">
-  <header><p class="eyebrow">01 / ארקייד</p><h2 id="arcade-title" tabindex="-1">יירוט על המסלול</h2><p>אחת מכוונת את החללית, אחת קוראת את שלושת הנתיבים ומכריזה איפה היהלום הבא. החליפו ביניכן תוך כדי.</p></header>
-  <div class="arcade-layout">
-   <div class="arcade-board" dir="ltr" role="group" aria-label="שלושת נתיבי החללית">
-    <div class="lane-screen" aria-hidden="true"><div class="lane"><span></span></div><div class="lane"><span></span></div><div class="lane"><span></span></div></div>
-    <div class="arcade-lanes"><button type="button" class="lane-button" data-lane="0" aria-label="נתיב שמאל">שמאל</button><button type="button" class="lane-button" data-lane="1" aria-label="נתיב אמצע">אמצע</button><button type="button" class="lane-button" data-lane="2" aria-label="נתיב ימין">ימין</button></div>
-   </div>
-   <div class="arcade-controls">
-    <div class="score"><span>אנרגיית יירוט</span><strong id="score-label"></strong></div><progress id="arcade-meter" aria-label="אנרגיית יירוט"></progress>
-    <p id="arcade-preview" class="forecast"></p><p id="arcade-status" class="activity-status" role="status">בחרו נתיב והתחילו.</p>
-    <p class="legend"><b>◆</b> יהלום: ‎+10 · <b>✕</b> מכשול: ‎−10 · שלושה יהלומים רצופים: ‎+5. הניקוד שייך למשחק הזה בלבד.</p>
-    <div class="controls"><button id="arcade-play" class="primary" type="button">התחילו יירוט</button><button id="arcade-step" class="secondary" type="button">צעד ללא שעון</button></div>
-   </div>
-  </div>
- </section>
- <section id="view-python" class="panel activity" aria-labelledby="check-title" hidden>
-  <header><p id="check-counter" class="eyebrow"></p><h2 id="check-title" tabindex="-1"></h2><p id="check-prompt"></p></header>
-  <div class="python-layout">
-   <div id="code-area" class="code-shell" dir="ltr"><div class="code-title">robot.py · Python</div><pre id="check-code"></pre></div>
-   <div id="grid-area" hidden>
-    <div id="robot-grid" class="robot-grid" dir="ltr" role="img"></div>
-    <p class="legend">↗ התחלה · ⚡ טעינה · ◆ איסוף · ◎ מטרה · ✕ קיר</p>
-    <p id="robot-info" class="robot-info" role="status"></p>
-    <div id="robot-controls" class="directions" dir="ltr" role="group" aria-label="חיצי הניווט"><button class="secondary" data-dir="left" type="button" aria-label="שמאלה">←</button><button class="secondary" data-dir="up" type="button" aria-label="למעלה">↑</button><button class="secondary" data-dir="down" type="button" aria-label="למטה">↓</button><button class="secondary" data-dir="right" type="button" aria-label="ימינה">→</button></div>
-    <button id="grid-reset" class="secondary" type="button">איפוס המסלול</button>
-   </div>
-   <div class="check-actions"><div id="check-options" class="options" role="group" aria-label="אפשרויות תשובה"></div><div id="check-feedback" class="feedback" role="status"></div>
-    <div class="controls"><button id="hint-next" class="secondary" type="button">רמז קל</button><button id="check-next" class="primary" type="button" hidden>המשך</button></div>
-    <p id="hint-wait" class="hint-wait"></p><ol id="hint-log" class="hints" aria-live="polite" hidden></ol>
-   </div>
-  </div>
- </section>
- <section id="view-team" class="panel activity" aria-labelledby="team-title" hidden>
- <header><p class="eyebrow">03 / אתגרי צוות</p><h2 id="team-title" tabindex="-1">חושבות כמו מתכנתות</h2><p>קודם מאתרות באג יחד, ואז בודקות אם הפלט תואם לניבוי.</p></header>
- <section class="v5-card" aria-labelledby="debug-title"><h3 id="debug-title">דיבאגר קבוצתי</h3><p>הקוד אמור להגיע ל־10, אבל הוא מדפיס 4. כל אחת לוקחת אחריות על שורה אחת. אם אתן פחות משלוש, קראו יחד את השורה הנוספת. אם אתן יותר, החליפו בעלוּת בסיבוב הבא.</p><ol class="v5-lines" id="debug-lines"><li><code dir="ltr">battery = 7</code><button type="button" class="secondary debug-claim" data-line="1" aria-pressed="false">אני על שורה 1</button></li><li><code dir="ltr">battery = battery - 3</code><button type="button" class="secondary debug-claim" data-line="2" aria-pressed="false">אני על שורה 2</button></li><li><code dir="ltr">print(battery)</code><button type="button" class="secondary debug-claim" data-line="3" aria-pressed="false">אני על שורה 3</button></li></ol><fieldset id="debug-choice" disabled><legend>רק בעלת השורה שבה נמצא הבאג פותחת את הדיון: איזו שורה תשנו?</legend><div class="controls"><button type="button" class="secondary debug-pick">שורה 1</button><button type="button" class="secondary debug-pick">שורה 2</button><button type="button" class="secondary debug-pick">שורה 3</button></div></fieldset><p id="debug-status" role="status"></p></section>
- <section id="predict-card" class="v5-card" aria-labelledby="predict-title" hidden><h3 id="predict-title">נבאו את הפלט</h3><p>בחרו שינוי, כתבו את הניבוי ורק אז הריצו את הדוגמה.</p><div id="predict-main"></div></section><button id="team-next" class="primary" type="button" hidden>לטקס הסיום</button>
- </section>
- <section id="view-pulse" class="panel activity finale" aria-labelledby="pulse-title" hidden>
-  <header><p class="eyebrow">04 / טקס הסיום</p><h2 id="pulse-title" tabindex="-1">פולס קבוצתי</h2><p>כולן מצטרפות לקצב. אחת מקישה במסך והשאר מתופפות איתה: הקישו כשהעיגול מואר. אפשר גם לבחור קצב חופשי ולספור יחד.</p></header>
-  <div class="pulse-pad"><div class="score"><span>אנרגיית הצוות</span><strong id="pulse-label"></strong></div><progress id="pulse-meter" max="100" aria-label="אנרגיית הצוות"></progress>
-   <button id="pulse-tap" class="pulse-tap" type="button">הקישו להתחיל</button><p id="pulse-status" role="status" class="activity-status"></p>
-   <button id="pulse-mode" class="secondary" type="button" aria-pressed="false">קצב חופשי</button>
-  </div>
- </section>
- <section id="finish" class="panel activity finale" aria-labelledby="finish-title" hidden>
-  <header class="v5-finish-heading"><img class="nitzi-bob" src="./assets/nitzi.svg" width="67" height="67" alt=""><p class="eyebrow">המרוץ הושלם</p><h2 id="finish-title" tabindex="-1">הגעתן לקו הסיום!</h2><p>העברנו אנרגיה, חילצנו את הרובוט וסיימנו בקצב אחד.</p></header>
-  <div class="certificate" aria-label="פרטי התעודה"><span id="cert-stamp" class="v5-stamp">הושלם</span>
-   <p class="eyebrow">תעודת סיום</p><h3>מרוץ יום הנערה - ניצנים</h3><strong id="cert-team" dir="auto"></strong>
-   <div id="cert-name-row" hidden><label for="cert-name">שם הצוות (אם תרצו להוסיף)</label><input id="cert-name" class="input" autocomplete="off" maxlength="60" dir="auto" placeholder="שם הצוות"></div>
-   <p id="cert-duration" hidden></p><p class="cert-caption">המניפסט שלנו</p><blockquote id="cert-manifesto" dir="auto"></blockquote>
-   <button id="save-certificate" class="primary" type="button">הורידו תעודה · PNG</button><p id="cert-status" role="status"></p>
-  </div>
-  <div class="discuss"><button id="discussion-open" class="secondary" type="button" aria-haspopup="dialog">פתחו שאלת שיח לצוות</button></div>
-  <button type="button" class="secondary" id="next-station">הציגו קוד סיום</button><p class="finish-note">זו תחנת הסיום. לחצו כדי להציג למדריכה את קוד הסיום.</p><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output>
-  <div class="v5-finish-grid"><section class="v5-card v5-letter" aria-labelledby="letter-title"><h3 id="letter-title">ניצי השאירה לכן סימן</h3><p>בקצה הכרטיס מסתתרת האות האחרונה. אספו אות אחת מכל תחנה והקלידו לפי סדר המסלול.</p><span class="v5-hidden-letter" aria-label="אות התחנה: מם סופית">ם</span><form id="secret-form" novalidate><label for="secret-word">שש האותיות של המרוץ</label><div class="controls"><input id="secret-word" class="input" maxlength="6" autocomplete="off" spellcheck="false" dir="rtl"><button class="primary" type="submit">פתחו הפתעה</button></div><p id="secret-status" role="status"></p></form></section><section class="v5-card" aria-labelledby="finish-extra-title"><h3 id="finish-extra-title">לקחת איתכן הלאה</h3><div class="v5-extra"><button type="button" class="primary" id="journey-open">המסע שלי</button><button type="button" class="secondary" id="bonus-open">אתגר בונוס</button><button type="button" class="secondary" id="legacy-start">תרגול נוסף: מעבדת 8 השלבים</button></div></section></div>
- </section>
  <canvas id="confetti" aria-hidden="true" hidden></canvas>
  <div id="v4-toast" class="toast" role="status" aria-live="polite"></div>
 </main>
@@ -388,7 +427,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 battery = battery - 3
 print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יודפס ב־<code dir="ltr">print(5 * 3)</code> אם תחליפו את 3 ב־2 או ב־4? בחרו שינוי וכתבו ניבוי, ורק אז חשבו.</li><li><strong>פולס:</strong> תופפו יחד עשר פעימות (10% לפעימה). אחר כך בקשו אישור סיום מהמדריכה.</li></ol><p>שאלת שיח: באיזה שלב שיניתן כיוון אחרי ששמעתן מישהי אחרת?</p><p>תעודת סיום לקבוצה: ____________________  אישור מדריכה: ____________________</p></section>
 <dialog id="v5-trivia" aria-labelledby="trivia-title"><h2 id="trivia-title">טריוויה של קו הסיום</h2><p id="trivia-question"></p><p id="trivia-clock"></p><div id="trivia-choices" class="controls"></div><p id="trivia-status" role="status"></p><button id="trivia-skip" class="secondary" type="button">דלגו וחזרו לתעודה</button></dialog>
-<dialog id="v5-bonus" aria-labelledby="bonus-title"><h2 id="bonus-title">בונוס: ניבוי למתקדמות</h2><p>בכל סיבוב הסכום משתנה. האם גם סדר הרשימה משנה את התוצאה?</p><div id="predict-bonus"></div><button id="bonus-close" class="secondary" type="button">חזרה לתעודה</button></dialog>
+<dialog id="v5-bonus" aria-labelledby="bonus-title"><h2 id="bonus-title">בונוס: ניבוי למתקדמות</h2><p>בכל סיבוב הסכום משתנה. האם גם סדר הרשימה משנה את התוצאה?</p><div id="predict-bonus"></div><div class="ux-predict-lock"><p class="ux-lock ux-change">בחרו שינוי כדי לפתוח את שדה התשובה וכפתור ההרצה.</p><p class="ux-lock ux-guess">כתבו מספר שלם כדי לפתוח את כפתור ההרצה.</p></div><button id="bonus-close" class="secondary" type="button">חזרה לתעודה</button></dialog>
 <dialog id="v5-surprise" aria-labelledby="surprise-title"><img class="nitzi-bob" src="./assets/nitzi.svg" width="81" height="81" alt=""><h2 id="surprise-title">כל האותיות התחברו!</h2><p id="surprise-message" dir="auto"></p><button id="surprise-close" class="primary" type="button">חזרה לקו הסיום</button></dialog>
 <dialog id="v5-journey" aria-labelledby="journey-title"><article id="journey-sheet"><header><img class="nitzi-static" src="./assets/nitzi.svg" width="58" height="58" alt=""><div><p class="eyebrow">06 / סוף המסלול</p><h2 id="journey-title">המסע שלי</h2></div></header><h3>תעודת סיום · מרוץ יום הנערה</h3><p id="journey-team" dir="auto"></p><p id="journey-duration"></p><h3>המניפסט שלנו</h3><blockquote id="journey-manifesto" dir="auto"></blockquote><h3>תגי המרוץ במכשיר הזה</h3><ul id="journey-badges" class="v5-journey-badges"></ul><img id="journey-photo" alt="הכרטיס הקבוצתי מתחנה 02" hidden></article><div class="v5-journey-controls"><label for="journey-file">תמונת הכרטיס מתחנה 02 (לא חובה)</label><input id="journey-file" type="file" accept="image/png,image/jpeg,image/webp"><p id="journey-file-status" role="status"></p><p class="finish-note">קובץ שבחרתן ידנית מוצג כאן בלבד ולא נשמר.</p><div class="controls"><button id="journey-print" class="primary" type="button">הדפסה או שמירה כ־PDF</button><button id="journey-close" class="secondary" type="button">חזרה לתעודה</button></div></div></dialog>
 <dialog id="discussion" aria-labelledby="discussion-title" aria-describedby="discussion-question">
@@ -895,8 +934,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.0"></script>
-<script src="./js/v5.js?v=5.0.0"></script>
+<script src="./js/v5-core.js?v=5.0.1"></script>
+<script src="./js/v5.js?v=5.0.1"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -951,7 +990,11 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     const which = legacy ? 'python' : state.phase;
     for (const key of modes) $(key === 'finish' ? key : `view-${key}`).hidden = key !== which;
     for (const node of phaseNames) {
-      if (node.dataset.phase === (which === 'finish' ? 'pulse' : which)) node.setAttribute('aria-current','step');
+      const progress = modes.indexOf(state.phase) - modes.indexOf(node.dataset.phase);
+      const label = node.querySelector('small');
+      label.textContent = progress > 0 ? 'הושלם' : progress === 0 ? 'עכשיו' : '';
+      label.hidden = progress < 0;
+      if (progress === 0) node.setAttribute('aria-current','step');
       else node.removeAttribute('aria-current');
     }
     if (which === 'arcade') renderArcade();
@@ -1015,6 +1058,18 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     if (state.phase !== 'team' || !state.teamDebug) return;
     state.teamPredict=true; save(); notify('lab:team-state', {debug:true,prediction:true});
   });
+  document.addEventListener('lab:team-state', event => {
+    $('team-lock').hidden=event.detail.prediction;
+    $('team-lock').textContent=event.detail.debug?'הריצו את הדוגמה עם הניבוי כדי להמשיך.':'מצאו את השורה השגויה כדי לפתוח את משימת הניבוי.';
+  });
+  const claims = all('.debug-claim');
+  const updateClaims = () => {
+    const missing=claims.filter(b=>b.getAttribute('aria-pressed')!=='true').map(b=>b.dataset.line);
+    $('debug-lock').hidden=!missing.length || state.teamDebug;
+    $('debug-lock').textContent=missing.length?`לפני הבחירה סמנו ${missing.length===1?'את שורה':'את השורות'} ${missing.join(', ')}.`:'';
+  };
+  claims.forEach(button=>button.addEventListener('click',updateClaims));
+  document.addEventListener('lab:team-state',updateClaims);
   $('team-next').addEventListener('click', () => {
     if (state.phase === 'team' && state.teamDebug && state.teamPredict) advancePhase('pulse');
   });
@@ -1045,8 +1100,10 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   function stopArcade() {
     clearTimeout(arcadeTimer); arcadeTimer = 0;
     track.classList.remove('running','v5-slow');
-    $('arcade-play').textContent = state.round ? 'המשיכו יירוט' : 'התחילו יירוט';
+    $('arcade-play').textContent = 'עם שעון';
+    $('arcade-play').setAttribute('aria-pressed','false');
     $('arcade-step').disabled = false;
+    $('arcade-lock').hidden = true;
   }
   function tickArcade(timed) {
     if (state.phase !== 'arcade' || legacy) return;
@@ -1075,7 +1132,6 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
       if (state.score >= rules.target) { advancePhase('python'); return; }
       renderArcade();
       if (timed) scheduleArcade();
-      else $('arcade-play').textContent = 'המשיכו יירוט';
     };
     if (slowed) {
       track.classList.add('v5-slow');
@@ -1090,11 +1146,17 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   }
   $('arcade-play').addEventListener('click',() => {
     if (arcadeTimer) { stopArcade(); $('arcade-status').textContent = 'היירוט מושהה.'; return; }
-    $('arcade-play').textContent = 'השהו יירוט'; $('arcade-step').disabled = true;
-    $('arcade-status').textContent = 'היירוט פועל. בחרו נתיב לפני שהעצמים מגיעים.';
+    $('arcade-play').textContent = 'עם שעון: עצרו'; $('arcade-play').setAttribute('aria-pressed','true');
+    $('arcade-step').textContent = 'בלי שעון'; $('arcade-step').setAttribute('aria-pressed','false');
+    $('arcade-step').disabled = true; $('arcade-lock').hidden = false;
+    $('arcade-status').textContent = 'השעון פועל. בחרו נתיב לפני שהסיבוב מסתיים.';
     scheduleArcade();
   });
-  $('arcade-step').addEventListener('click',() => tickArcade(false));
+  $('arcade-step').addEventListener('click',() => {
+    $('arcade-step').textContent = 'בלי שעון: הסיבוב הבא';
+    $('arcade-step').setAttribute('aria-pressed','true');
+    tickArcade(false);
+  });
   laneButtons.forEach((b,i) => b.addEventListener('click',() => { state.lane=i;showLane();save(); }));
 
   // Python: no keyboard input. Navigation checks replay the stored moves against the same rules on refresh.
@@ -1142,12 +1204,14 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     active().solved=true;save();feedbackSound(660);
     all('#check-options button').forEach(b=>b.disabled=true);
     if (question().grid) renderRobot();
-    showAnswer(true,question().explanation);
-    $('check-next').hidden=false; $('check-next').focus();
+    showAnswer(true,`הושלם! ${question().explanation}`);
+    $('check-action').textContent='עברו לבדיקה הבאה.';
+    $('check-lock').hidden=true; $('check-next').disabled=false; $('check-next').focus();
   }
   function renderCheck() {
     const q = question(), a = active();
-    $('check-counter').textContent = legacy ? `תרגול נוסף · ${q.id} מתוך ${legacyData.length}` : `02 / חילוץ הרובוט · בדיקה ${q.id} מתוך ${data.checks.length}`;
+    $('check-counter').textContent = legacy ? `תרגול נוסף · ${q.id} מתוך ${legacyData.length}` : `שלב 2 · בדיקה ${q.id} מתוך ${data.checks.length}`;
+    $('check-action').textContent = a.solved ? 'לחצו על הכפתור כדי להמשיך.' : q.grid ? 'הזיזו את הרובוט בעזרת החיצים.' : 'קראו את הקוד ובחרו תשובה אחת.';
     $('check-title').textContent=q.title; $('check-prompt').textContent=legacy ? q.prompt.replace(/כתבו את/g,'בחרו את') : q.prompt;
     $('code-area').hidden=Boolean(q.grid); $('grid-area').hidden=!q.grid;
     $('check-code').textContent=q.code || '';
@@ -1162,9 +1226,11 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
         else showAnswer(false,'עוד לא. בדקו שוב את השורות או פתחו רמז.');
       });return button;
     }));
-    showAnswer(a.solved,a.solved?q.explanation:'');
+    showAnswer(a.solved,a.solved?`הושלם! ${q.explanation}`:'');
     $('check-next').textContent=legacy && a.index===legacyData.length-1?'חזרה לתעודה':!legacy && a.index===data.checks.length-1?'לאתגרי הצוות':'לבדיקה הבאה';
-    $('check-next').hidden=!a.solved;
+    $('check-next').disabled=!a.solved;
+    $('check-lock').hidden=a.solved;
+    $('check-lock').textContent=q.grid?'הגיעו למטרה בשישה צעדים כדי להמשיך.':'בחרו את התשובה הנכונה כדי להמשיך.';
     if (q.grid) renderRobot(a.route.length>=q.grid.steps && !a.solved ? 'המסלול הסתיים לפני המטרה. אפסו ונסו מסלול אחר.' : '');
     renderHints();
     clearInterval(hintClock); hintClock=setInterval(renderHintClock,250);
