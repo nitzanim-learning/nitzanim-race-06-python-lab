@@ -245,3 +245,49 @@ test('blocked storage does not prevent play and reports an unavailable map',asyn
   await page.locator('#arcade-step').click();
   await expect(page.locator('#arcade-status')).not.toHaveText('בחרו נתיב והתחילו.');
 });
+
+test('keyboard facilitator access and two inactivity clues for the arcade', async ({page}) => {
+  if (await page.locator('#v5-splash').isVisible()) await page.locator('#v5-splash').click();
+  for (const key of ['Enter','Space']) {
+    await page.locator('#badge').press(key);
+    await expect(page.locator('#staff')).toBeVisible({timeout:600});
+    await expect(page.locator('#staff-pin')).toBeFocused();
+    await page.locator('#staff-close').click();
+  }
+  await page.clock.install();
+  const hint = page.locator('#view-arcade #station-hint');
+  await expect(hint).toBeHidden();
+  // Create ordinary team activity after the fake clock is installed.
+  await page.locator('#arcade-title').click();
+  await page.clock.fastForward(181000);
+  await hint.locator('button').click();
+  await expect(hint.locator('[role=status]')).toContainText('המסלול');
+  await hint.locator('button').click();
+  await expect(hint.locator('[role=status]')).toContainText('ההודעה');
+});
+
+test('victory chime occurs once on confirmed completion, not on restored or demo state', async ({page}) => {
+  await page.addInitScript(() => {
+    window.victoryTones = [];
+    const original = AudioContext.prototype.createOscillator;
+    AudioContext.prototype.createOscillator = function() {
+      const tone=original.call(this), start=tone.start;
+      tone.start=(...args)=>{ if (tone.type==='sine') window.victoryTones.push(Math.round(tone.frequency.value)); start.apply(tone,args); };
+      return tone;
+    };
+  });
+  await page.reload();
+  await page.locator('#sound-toggle').click();
+  await expect(page.locator('#sound-toggle')).toHaveAttribute('aria-pressed','true');
+  await page.evaluate(()=>document.dispatchEvent(new CustomEvent('lab:phase',{detail:'finish'})));
+  expect(await page.evaluate(()=>window.victoryTones)).toEqual([]);
+  await page.locator('#badge').press('Enter');
+  await page.locator('#staff-pin').fill('2912');
+  await page.locator('#staff-form button[type=submit]').click();
+  await page.locator('#staff-release').click();
+  await expect(page.locator('#finish-title')).toBeVisible();
+  expect(await page.evaluate(()=>window.victoryTones)).toEqual([587,740,880,1175]);
+  await page.reload();
+  await expect(page.locator('#finish-title')).toBeVisible();
+  expect(await page.evaluate(()=>window.victoryTones)).toEqual([]);
+});
