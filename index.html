@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0a0a12">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; font-src data: 'self'; img-src data: 'self'; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline' 'self'; font-src data: 'self'; img-src data: blob: 'self'; worker-src 'self'; connect-src 'self' https://dqskpereaqhyyqgpgmkz.supabase.co; form-action 'none'; base-uri 'none'">
 <title>מעבדת Python | תחנה 06 · מרוץ יום הנערה</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2327293c'/%3E%3Cpath d='M13 10l-6 6 6 6m6-12 6 6-6 6' fill='none' stroke='%23cba6f7' stroke-width='2.5'/%3E%3C/svg%3E">
 <style>
@@ -292,17 +292,19 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=4.0.0">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.0">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.0">
 </head>
 <body>
-<div class="wrap">
+<div class="v5-ambient" aria-hidden="true"></div><button id="v5-splash" type="button" aria-label="פתחו את מעבדת Python" hidden><img class="nitzi-bob" src="./assets/nitzi.svg" width="84" height="84" alt=""><strong>מעבדת <bdi dir="ltr">Python</bdi></strong><span>נגיעה לדילוג</span></button><div class="wrap">
 <header class="brand">
  <div class="brand-name"><b>מרוץ יום הנערה</b><small>ניצנים · תחנה 06</small></div>
- <div class="brand-actions"><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="false">צליל: כבוי</button><button id="badge" class="mark" dir="ltr" type="button" aria-label="סמל המעבדה. לחיצה ארוכה לפתיחת תפריט מדריכה" title="מעבדת Python">&lt;/&gt;</button></div>
+ <div class="brand-actions"><span id="race-timer" class="v5-timer" hidden>זמן המרוץ <bdi id="race-time" dir="ltr"></bdi></span><button id="sound-toggle" class="secondary sound-toggle" type="button" aria-pressed="false">צליל: כבוי</button><button id="badge" class="mark" dir="ltr" type="button" aria-label="סמל המעבדה. לחיצה ארוכה לפתיחת תפריט מדריכה" title="מעבדת Python">&lt;/&gt;</button></div>
 </header>
 <main>
- <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p></div>
- <ol class="phase-track" aria-label="שלבי התחנה"><li data-phase="arcade">1. יירוט</li><li data-phase="python">2. חילוץ</li><li data-phase="pulse">3. טקס סיום</li></ol>
+ <aside id="demo-banner" class="v5-demo" hidden><strong>מצב הדגמה</strong><span>הפעולות לא נשמרות ולא מדווחות ללוח המרוץ.</span><button id="demo-exit" class="secondary" type="button">צאו מהדגמה</button></aside>
+ <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p><div class="v5-greeting"><img class="nitzi-bob" src="./assets/nitzi.svg" width="49" height="49" alt=""><p id="team-welcome" dir="auto">ניצי כאן איתכן בתחנת הסיום.</p></div><p id="race-global" class="finish-note" hidden></p></div>
+ <ol class="phase-track" aria-label="שלבי התחנה"><li data-phase="arcade">1. יירוט</li><li data-phase="python">2. חילוץ</li><li data-phase="team">3. אתגרי צוות</li><li data-phase="pulse">4. טקס סיום</li></ol>
  <details id="race-map" class="race-map">
   <summary><strong>מפת המרוץ</strong> <span id="map-count">בודקות התקדמות…</span></summary>
   <div class="race-map-body">
@@ -353,30 +355,42 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
    </div>
   </div>
  </section>
+ <section id="view-team" class="panel activity" aria-labelledby="team-title" hidden>
+ <header><p class="eyebrow">03 / אתגרי צוות</p><h2 id="team-title" tabindex="-1">חושבות כמו מתכנתות</h2><p>קודם מאתרות באג יחד, ואז בודקות אם הפלט תואם לניבוי.</p></header>
+ <section class="v5-card" aria-labelledby="debug-title"><h3 id="debug-title">דיבאגר קבוצתי</h3><p>הקוד אמור להגיע ל־10, אבל הוא מדפיס 4. כל אחת לוקחת אחריות על שורה אחת. אם אתן פחות משלוש, קראו יחד את השורה הנוספת. אם אתן יותר, החליפו בעלוּת בסיבוב הבא.</p><ol class="v5-lines" id="debug-lines"><li><code dir="ltr">battery = 7</code><button type="button" class="secondary debug-claim" data-line="1" aria-pressed="false">אני על שורה 1</button></li><li><code dir="ltr">battery = battery - 3</code><button type="button" class="secondary debug-claim" data-line="2" aria-pressed="false">אני על שורה 2</button></li><li><code dir="ltr">print(battery)</code><button type="button" class="secondary debug-claim" data-line="3" aria-pressed="false">אני על שורה 3</button></li></ol><fieldset id="debug-choice" disabled><legend>רק בעלת השורה שבה נמצא הבאג פותחת את הדיון: איזו שורה תשנו?</legend><div class="controls"><button type="button" class="secondary debug-pick">שורה 1</button><button type="button" class="secondary debug-pick">שורה 2</button><button type="button" class="secondary debug-pick">שורה 3</button></div></fieldset><p id="debug-status" role="status"></p></section>
+ <section id="predict-card" class="v5-card" aria-labelledby="predict-title" hidden><h3 id="predict-title">נבאו את הפלט</h3><p>בחרו שינוי, כתבו את הניבוי ורק אז הריצו את הדוגמה.</p><div id="predict-main"></div></section><button id="team-next" class="primary" type="button" hidden>לטקס הסיום</button>
+ </section>
  <section id="view-pulse" class="panel activity finale" aria-labelledby="pulse-title" hidden>
-  <header><p class="eyebrow">03 / טקס הסיום</p><h2 id="pulse-title" tabindex="-1">פולס קבוצתי</h2><p>כולן מצטרפות לקצב. אחת מקישה במסך והשאר מתופפות איתה: הקישו כשהעיגול מואר. אפשר גם לבחור קצב חופשי ולספור יחד.</p></header>
+  <header><p class="eyebrow">04 / טקס הסיום</p><h2 id="pulse-title" tabindex="-1">פולס קבוצתי</h2><p>כולן מצטרפות לקצב. אחת מקישה במסך והשאר מתופפות איתה: הקישו כשהעיגול מואר. אפשר גם לבחור קצב חופשי ולספור יחד.</p></header>
   <div class="pulse-pad"><div class="score"><span>אנרגיית הצוות</span><strong id="pulse-label"></strong></div><progress id="pulse-meter" max="100" aria-label="אנרגיית הצוות"></progress>
    <button id="pulse-tap" class="pulse-tap" type="button">הקישו להתחיל</button><p id="pulse-status" role="status" class="activity-status"></p>
    <button id="pulse-mode" class="secondary" type="button" aria-pressed="false">קצב חופשי</button>
   </div>
  </section>
  <section id="finish" class="panel activity finale" aria-labelledby="finish-title" hidden>
-  <header><p class="eyebrow">המרוץ הושלם</p><h2 id="finish-title" tabindex="-1">הגעתן לקו הסיום!</h2><p>העברנו אנרגיה, חילצנו את הרובוט וסיימנו בקצב אחד.</p></header>
-  <div class="certificate" aria-label="פרטי התעודה">
+  <header class="v5-finish-heading"><img class="nitzi-bob" src="./assets/nitzi.svg" width="67" height="67" alt=""><p class="eyebrow">המרוץ הושלם</p><h2 id="finish-title" tabindex="-1">הגעתן לקו הסיום!</h2><p>העברנו אנרגיה, חילצנו את הרובוט וסיימנו בקצב אחד.</p></header>
+  <div class="certificate" aria-label="פרטי התעודה"><span id="cert-stamp" class="v5-stamp">הושלם</span>
    <p class="eyebrow">תעודת סיום</p><h3>מרוץ יום הנערה - ניצנים</h3><strong id="cert-team" dir="auto"></strong>
    <div id="cert-name-row" hidden><label for="cert-name">שם הצוות (אם תרצו להוסיף)</label><input id="cert-name" class="input" autocomplete="off" maxlength="60" dir="auto" placeholder="שם הצוות"></div>
    <p id="cert-duration" hidden></p><p class="cert-caption">המניפסט שלנו</p><blockquote id="cert-manifesto" dir="auto"></blockquote>
    <button id="save-certificate" class="primary" type="button">הורידו תעודה · PNG</button><p id="cert-status" role="status"></p>
   </div>
   <div class="discuss"><button id="discussion-open" class="secondary" type="button" aria-haspopup="dialog">פתחו שאלת שיח לצוות</button></div>
-  <button type="button" class="secondary" id="next-station">עברו לתחנה הבאה</button><p class="finish-note">זו תחנת הסיום. לחצו כדי להציג למדריכה את קוד הסיום.</p><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output>
-  <button type="button" class="secondary" id="legacy-start">תרגול נוסף: מעבדת 8 השלבים</button>
+  <button type="button" class="secondary" id="next-station">הציגו קוד סיום</button><p class="finish-note">זו תחנת הסיום. לחצו כדי להציג למדריכה את קוד הסיום.</p><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output>
+  <div class="v5-finish-grid"><section class="v5-card v5-letter" aria-labelledby="letter-title"><h3 id="letter-title">ניצי השאירה לכן סימן</h3><p>בקצה הכרטיס מסתתרת האות האחרונה. אספו אות אחת מכל תחנה והקלידו לפי סדר המסלול.</p><span class="v5-hidden-letter" aria-label="אות התחנה: מם סופית">ם</span><form id="secret-form" novalidate><label for="secret-word">שש האותיות של המרוץ</label><div class="controls"><input id="secret-word" class="input" maxlength="6" autocomplete="off" spellcheck="false" dir="rtl"><button class="primary" type="submit">פתחו הפתעה</button></div><p id="secret-status" role="status"></p></form></section><section class="v5-card" aria-labelledby="finish-extra-title"><h3 id="finish-extra-title">לקחת איתכן הלאה</h3><div class="v5-extra"><button type="button" class="primary" id="journey-open">המסע שלי</button><button type="button" class="secondary" id="bonus-open">אתגר בונוס</button><button type="button" class="secondary" id="legacy-start">תרגול נוסף: מעבדת 8 השלבים</button></div></section></div>
  </section>
  <canvas id="confetti" aria-hidden="true" hidden></canvas>
  <div id="v4-toast" class="toast" role="status" aria-live="polite"></div>
 </main>
-<footer class="footer"><span>הפעילות נשמרת במכשיר הזה בלבד. התעודה נבנית במכשיר, בלי להעלות נתונים.</span></footer>
+<footer class="footer"><span>התמונה, המניפסט והתעודה נשארים במכשיר. בחיבור לרשת, שם הקבוצה ומספר התחנה נשלחים ללוח המרוץ בסיום.</span> <button class="secondary" id="paper-print" type="button">הדפיסו גיבוי נייר</button></footer>
 </div>
+<section id="v5-paper" aria-label="גיבוי נייר"><h1>תחנה 06 · מעבדת Python</h1><p>שם הקבוצה: ____________________</p><ol><li><strong>יירוט:</strong> ציירו שלושה נתיבים. בכל תור אחת מסמנת יהלום ומכשול, והאחרת בוחרת נתיב לפני החשיפה. יהלום +10, מכשול −10 (לא יורדות מתחת ל־0), שלושה יהלומים רצופים +5. היעד: <span id="paper-goal"></span> נקודות.</li><li><strong>שבע בדיקות:</strong> כתבו תשובה ונימוק קצר. איפה שנדרש, בחרו יחד תיקון.</li></ol><div id="paper-checks"></div><ol start="3"><li><strong>הדיבאגר:</strong> חלקו את השורות. רק בעלת שורת הבאג פותחת דיון. למה מתקבל 4 ולא 10?<pre dir="ltr">battery = 7
+battery = battery - 3
+print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יודפס ב־<code dir="ltr">print(5 * 3)</code> אם תחליפו את 3 ב־2 או ב־4? בחרו שינוי וכתבו ניבוי, ורק אז חשבו.</li><li><strong>פולס:</strong> תופפו יחד עשר פעימות (10% לפעימה). אחר כך בקשו אישור סיום מהמדריכה.</li></ol><p>שאלת שיח: באיזה שלב שיניתן כיוון אחרי ששמעתן מישהי אחרת?</p><p>תעודת סיום לקבוצה: ____________________  אישור מדריכה: ____________________</p></section>
+<dialog id="v5-trivia" aria-labelledby="trivia-title"><h2 id="trivia-title">טריוויה של קו הסיום</h2><p id="trivia-question"></p><p id="trivia-clock"></p><div id="trivia-choices" class="controls"></div><p id="trivia-status" role="status"></p><button id="trivia-skip" class="secondary" type="button">דלגו וחזרו לתעודה</button></dialog>
+<dialog id="v5-bonus" aria-labelledby="bonus-title"><h2 id="bonus-title">בונוס: ניבוי למתקדמות</h2><p>בכל סיבוב הסכום משתנה. האם גם סדר הרשימה משנה את התוצאה?</p><div id="predict-bonus"></div><button id="bonus-close" class="secondary" type="button">חזרה לתעודה</button></dialog>
+<dialog id="v5-surprise" aria-labelledby="surprise-title"><img class="nitzi-bob" src="./assets/nitzi.svg" width="81" height="81" alt=""><h2 id="surprise-title">כל האותיות התחברו!</h2><p id="surprise-message" dir="auto"></p><button id="surprise-close" class="primary" type="button">חזרה לקו הסיום</button></dialog>
+<dialog id="v5-journey" aria-labelledby="journey-title"><article id="journey-sheet"><header><img class="nitzi-static" src="./assets/nitzi.svg" width="58" height="58" alt=""><div><p class="eyebrow">06 / סוף המסלול</p><h2 id="journey-title">המסע שלי</h2></div></header><h3>תעודת סיום · מרוץ יום הנערה</h3><p id="journey-team" dir="auto"></p><p id="journey-duration"></p><h3>המניפסט שלנו</h3><blockquote id="journey-manifesto" dir="auto"></blockquote><h3>תגי המרוץ במכשיר הזה</h3><ul id="journey-badges" class="v5-journey-badges"></ul><img id="journey-photo" alt="הכרטיס הקבוצתי מתחנה 02" hidden></article><div class="v5-journey-controls"><label for="journey-file">תמונת הכרטיס מתחנה 02 (לא חובה)</label><input id="journey-file" type="file" accept="image/png,image/jpeg,image/webp"><p id="journey-file-status" role="status"></p><p class="finish-note">קובץ שבחרתן ידנית מוצג כאן בלבד ולא נשמר.</p><div class="controls"><button id="journey-print" class="primary" type="button">הדפסה או שמירה כ־PDF</button><button id="journey-close" class="secondary" type="button">חזרה לתעודה</button></div></div></dialog>
 <dialog id="discussion" aria-labelledby="discussion-title" aria-describedby="discussion-question">
  <h2 id="discussion-title">שאלת שיח לצוות</h2>
  <p id="discussion-question">באיזה שלב שיניתן כיוון אחרי ששמעתן מישהי אחרת, ומה תרצו לקחת מהעבודה המשותפת לפרויקט הבא?</p>
@@ -389,7 +403,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   <label for="staff-pin">קוד מדריכה</label><input id="staff-pin" class="input" dir="ltr" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
   <div class="controls"><button class="primary" type="submit">הציגו קוד מעבר</button><button class="secondary" id="staff-close" type="button">סגרו</button></div>
   <p id="staff-feedback" role="status"></p><output id="staff-code" class="pass" dir="ltr" aria-live="polite" hidden></output>
- </form>
+ </form><div id="v5-staff-tools" class="v5-staff-tools" hidden><h3>חזרה למדריכות</h3><p>בחירה בשלב תפתח הדגמה בלי לשנות את המשחק השמור.</p><div class="controls"><button class="secondary demo-jump" data-demo="arcade" type="button">יירוט</button><button class="secondary demo-jump" data-demo="python" type="button">חילוץ</button><button class="secondary demo-jump" data-demo="team" type="button">אתגרי צוות</button><button class="secondary demo-jump" data-demo="pulse" type="button">פולס</button><button class="secondary demo-jump" data-demo="finish" type="button">תעודה</button></div><div id="staff-release-row"><p>רק אם הקבוצה באמת סיימה, למשל בעזרת גיבוי הנייר:</p><button class="secondary" type="button" id="staff-release">אשרו סיום לקבוצה</button></div></div>
 </dialog>
 <script type="application/json" id="offline-questions">
 [
@@ -548,6 +562,87 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   }
 ]
 </script>
+<script id="gatekeeper-v5">
+'use strict';
+(() => {
+  // Printed event convenience. This is not authentication or a protected secret.
+  const STAFF_PIN = '2912';
+  const NEXT_CODE = 'NIZ-6P8';
+  const key = 'nitzanim_v1_station06_gate';
+  const get = id => document.getElementById(id);
+  const badge = get('badge'), dialog = get('staff'), form = get('staff-form');
+  const pin = get('staff-pin'), feedback = get('staff-feedback'), staffCode = get('staff-code');
+  const next = get('next-station'), finishCode = get('finish-code');
+  let timer, x, y, pressed = false, completed = false, revealed = false, authorized = false, demo = false;
+  const tools = get('v5-staff-tools');
+  const notify = (name, detail) => document.dispatchEvent(new CustomEvent(name,{detail}));
+  try { revealed = localStorage.getItem(key) === 'revealed'; } catch { /* private browser */ }
+  function cancel() {
+    clearTimeout(timer); pressed = false; badge.classList.remove('holding');
+  }
+  function open() {
+    if (!pressed || dialog.open) return;
+    cancel(); form.reset(); staffCode.hidden = true; tools.hidden = true; authorized = false; feedback.textContent = '';
+    dialog.showModal(); pin.focus();
+  }
+  function arm() {
+    if (pressed || dialog.open) return;
+    pressed = true; badge.classList.add('holding'); timer = setTimeout(open, 1500);
+  }
+  badge.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    x = e.clientX; y = e.clientY; arm();
+  });
+  badge.addEventListener('pointermove', e => {
+    if (pressed && Math.hypot(e.clientX - x, e.clientY - y) > 13) cancel();
+  });
+  for (const event of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) badge.addEventListener(event, cancel);
+  window.addEventListener('blur', cancel);
+  badge.addEventListener('contextmenu', e => e.preventDefault());
+  const isHoldKey = e => e.key === ' ' || e.key === 'Enter';
+  badge.addEventListener('keydown', e => { if (isHoldKey(e)) { e.preventDefault(); if (!e.repeat) arm(); } });
+  badge.addEventListener('keyup', e => { if (isHoldKey(e)) { e.preventDefault(); cancel(); } });
+  get('staff-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => { form.reset(); staffCode.hidden = true; staffCode.textContent = ''; });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (pin.value.trim() !== STAFF_PIN) {
+      feedback.textContent = 'קוד המדריכה אינו תואם.'; staffCode.hidden = true; tools.hidden = true; authorized = false; pin.select(); return;
+    }
+    feedback.textContent = 'קוד המעבר לתחנה:';
+    staffCode.hidden = false; staffCode.textContent = NEXT_CODE; pin.value = ''; authorized = true; tools.hidden = false;
+    get('staff-release-row').hidden = demo || completed;
+  });
+  function showFinishCode() { finishCode.hidden = false; finishCode.textContent = NEXT_CODE; }
+  next.addEventListener('click', () => {
+    if (!completed && !demo) return;
+    const first = !revealed || demo || finishCode.hidden;
+    if (!demo) {
+      revealed = true;
+      try { localStorage.setItem(key, 'revealed'); } catch { /* private browser */ }
+    }
+    showFinishCode();
+    if (first) notify('lab:pass-code', {demo});
+  });
+  for (const button of tools.querySelectorAll('.demo-jump')) button.addEventListener('click', () => {
+    if (!authorized || !dialog.open) return;
+    dialog.close(); notify('lab:demo-jump', button.dataset.demo);
+  });
+  get('staff-release').addEventListener('click', () => {
+    if (!authorized || !dialog.open || demo || completed) return;
+    dialog.close(); notify('lab:staff-release');
+  });
+  document.addEventListener('lab:demo-state', event => {
+    demo = event.detail;
+    finishCode.hidden = demo || !revealed || !completed;
+  });
+  document.addEventListener('lab:completed', () => {
+    completed = true;
+    if (revealed) showFinishCode();
+  });
+})();
+</script>
+<template id="previous-runner">
 <script id="gatekeeper-bundle">
 'use strict';
 (() => {
@@ -609,7 +704,6 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   });
 })();
 </script>
-<template id="previous-runner">
 <script id="runner-bundle">
 'use strict';
 (() => {
@@ -801,7 +895,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   ]
 }
 </script>
-<script src="./js/v4.js?v=4.0.0"></script>
+<script src="./js/v5-core.js?v=5.0.0"></script>
+<script src="./js/v5.js?v=5.0.0"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -816,12 +911,14 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   const bound = (n, lo, hi, fallback = lo) => Number.isInteger(n) && n >= lo && n <= hi ? n : fallback;
   const equal = (a, b) => a[0] === b[0] && a[1] === b[1];
   const dirs = {left:[0,-1],up:[-1,0],down:[1,0],right:[0,1]};
-  const modes = ['arcade','python','pulse','finish'];
+  const modes = ['arcade','python','team','pulse','finish'];
+  const notify = (name,detail) => document.dispatchEvent(new CustomEvent(name,{detail}));
+  let demo = false, realSnapshot = null;
   const legacyData = JSON.parse($('offline-questions').textContent).map(q => {
     const options = q.type === 'choice' ? q.options : q.id === 3 ? ['0','5','10','55'] : ['orion:ready','ORION:READY','orion : ready','orion-ready'];
     return {...q, options, answer:options.indexOf(q.answer), hints:[...q.hints,`התשובה: ${q.answer}\n${q.explanation}`]};
   });
-  const defaults = {phase:'arcade',score:0,round:0,streak:0,lane:1,index:0,solved:false,hints:0,hintUntil:0,route:[],pulse:0,free:reduced.matches,finishedAt:0,certName:''};
+  const defaults = {phase:'arcade',teamDebug:false,teamPredict:false,score:0,round:0,streak:0,lane:1,index:0,solved:false,hints:0,hintUntil:0,route:[],pulse:0,free:reduced.matches,finishedAt:0,certName:''};
   let raw = {};
   try { raw = JSON.parse(localStorage.getItem(stateKey)) || {}; } catch { /* nonpersistent browser */ }
   let state = {...defaults,
@@ -830,11 +927,12 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     index:bound(raw.index,0,data.checks.length-1), solved:raw.solved === true, hints:bound(raw.hints,0,3),
     hintUntil:bound(raw.hintUntil,0,Date.now()+15000), route:Array.isArray(raw.route) ? raw.route.slice(0,6).filter(d => Object.hasOwn(dirs,d)) : [],
     pulse:bound(raw.pulse,0,100), free:typeof raw.free === 'boolean' ? raw.free : defaults.free, finishedAt:bound(raw.finishedAt,0,Date.now()),
+    teamDebug:raw.teamDebug === true, teamPredict:raw.teamDebug === true && raw.teamPredict === true,
     certName:typeof raw.certName === 'string' ? raw.certName.slice(0,60) : ''
   };
   const feedbackSound = pitch => document.dispatchEvent(new CustomEvent('lab:feedback', {detail:pitch}));
   let legacy = null, arcadeTimer = 0, pulseStart = 0, pulseClock = 0, pulseLast = -1, hintClock = 0;
-  const save = () => { try { localStorage.setItem(stateKey,JSON.stringify(state)); } catch { /* app still works */ } };
+  const save = () => { if (demo) return; try { localStorage.setItem(stateKey,JSON.stringify(state)); } catch { /* app still works */ } };
   const phaseNames = all('[data-phase]');
   function updateNotice() {
     const local = location.protocol === 'file:';
@@ -858,22 +956,26 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     }
     if (which === 'arcade') renderArcade();
     else if (which === 'python') renderCheck();
+    else if (which === 'team') notify('lab:team-state', {debug:state.teamDebug, prediction:state.teamPredict});
     else if (which === 'pulse') renderPulse();
     else {
       renderCertificate();
-      if (state.pulse === 100 && state.finishedAt > 0) {
+      if (!demo && state.pulse === 100 && state.finishedAt > 0) {
         try { localStorage.setItem(completionKey, 'true'); } catch { /* the session still works */ }
         document.dispatchEvent(new Event('lab:completed'));
       }
     }
-    if (focus) $({arcade:'arcade-title',python:'check-title',pulse:'pulse-title',finish:'finish-title'}[which]).focus();
+    if (focus) $({arcade:'arcade-title',python:'check-title',team:'team-title',pulse:'pulse-title',finish:'finish-title'}[which]).focus();
   }
-  function advancePhase(phase) {
+  function advancePhase(phase, reason = 'activity') {
     state.phase = phase; save();
     const update = () => {
       view();
       document.dispatchEvent(new CustomEvent('lab:phase', {detail:phase}));
-      if (phase === 'finish') celebrate();
+      if (phase === 'finish') {
+        celebrate();
+        if (!demo) notify('lab:confirmed-completion', {team:sharedText('team_name',60), reason});
+      }
     };
     if (!reduced.matches && typeof document.startViewTransition === 'function') {
       document.startViewTransition(update);
@@ -886,6 +988,36 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       }
     }
   }
+
+  document.addEventListener('lab:demo-jump', event => {
+    if (!modes.includes(event.detail)) return;
+    if (!demo) realSnapshot = state;
+    legacy = null; exitLegacy.hidden = true;
+    demo = true; state = {...defaults, phase:event.detail, finishedAt:event.detail === 'finish' ? Date.now() : 0};
+    $('demo-banner').hidden = false; notify('lab:demo-state', true); view();
+  });
+  $('demo-exit').addEventListener('click', () => {
+    if (!demo) return;
+    legacy = null; exitLegacy.hidden = true;
+    state = realSnapshot; realSnapshot = null; demo = false;
+    $('demo-banner').hidden = true; notify('lab:demo-state', false); view();
+  });
+  document.addEventListener('lab:staff-release', () => {
+    if (demo || state.phase === 'finish') return;
+    legacy = null; exitLegacy.hidden = true;
+    state.pulse = 100; state.finishedAt = Date.now(); advancePhase('finish','staff');
+  });
+  document.addEventListener('lab:team-debug', () => {
+    if (state.phase !== 'team') return;
+    state.teamDebug=true; save(); notify('lab:team-state', {debug:true,prediction:state.teamPredict});
+  });
+  document.addEventListener('lab:team-predict', () => {
+    if (state.phase !== 'team' || !state.teamDebug) return;
+    state.teamPredict=true; save(); notify('lab:team-state', {debug:true,prediction:true});
+  });
+  $('team-next').addEventListener('click', () => {
+    if (state.phase === 'team' && state.teamDebug && state.teamPredict) advancePhase('pulse');
+  });
 
   // Arcade: fixed, readable lane patterns; timed and untimed controls use the same scoring.
   const tokens = {gem:['◆','יהלום'],wall:['✕','מכשול'],clear:['·','פנוי']};
@@ -912,12 +1044,13 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   }
   function stopArcade() {
     clearTimeout(arcadeTimer); arcadeTimer = 0;
-    track.classList.remove('running');
+    track.classList.remove('running','v5-slow');
     $('arcade-play').textContent = state.round ? 'המשיכו יירוט' : 'התחילו יירוט';
     $('arcade-step').disabled = false;
   }
   function tickArcade(timed) {
     if (state.phase !== 'arcade' || legacy) return;
+    if (state.score >= rules.target) { advancePhase('python'); return; }
     const event = pattern()[state.lane];
     let delta = 0, message = 'הנתיב פנוי. תכננו את היירוט הבא.';
     if (event === 'gem') {
@@ -932,12 +1065,22 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       if (event === 'wall') { delta = rules.obstacle; message = 'פגיעה במכשול. ירדו עד 10 נקודות.'; }
     }
     state.score = Math.max(0,Math.min(rules.target,state.score+delta)); state.round++;
-    if (state.score >= rules.target) { advancePhase('python'); return; }
+    const caught = delta > 0;
+    const slowed = caught && timed && !reduced.matches;
+    if (caught) notify('lab:intercept', {lane:state.lane,slowed});
     $('arcade-status').textContent = message;
-    if (delta) feedbackSound(delta > 0 ? 600 : 230);
-    save(); renderArcade();
-    if (timed) scheduleArcade();
-    else $('arcade-play').textContent = 'המשיכו יירוט';
+    if (delta) feedbackSound(caught ? 655 : 185);
+    save();
+    const proceed = () => {
+      if (state.score >= rules.target) { advancePhase('python'); return; }
+      renderArcade();
+      if (timed) scheduleArcade();
+      else $('arcade-play').textContent = 'המשיכו יירוט';
+    };
+    if (slowed) {
+      track.classList.add('v5-slow');
+      arcadeTimer = setTimeout(() => {track.classList.remove('v5-slow');proceed();}, 340);
+    } else proceed();
   }
   function scheduleArcade() {
     track.classList.remove('running');
@@ -1020,7 +1163,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       });return button;
     }));
     showAnswer(a.solved,a.solved?q.explanation:'');
-    $('check-next').textContent=legacy && a.index===legacyData.length-1?'חזרה לתעודה':!legacy && a.index===data.checks.length-1?'לטקס הסיום':'לבדיקה הבאה';
+    $('check-next').textContent=legacy && a.index===legacyData.length-1?'חזרה לתעודה':!legacy && a.index===data.checks.length-1?'לאתגרי הצוות':'לבדיקה הבאה';
     $('check-next').hidden=!a.solved;
     if (q.grid) renderRobot(a.route.length>=q.grid.steps && !a.solved ? 'המסלול הסתיים לפני המטרה. אפסו ונסו מסלול אחר.' : '');
     renderHints();
@@ -1058,7 +1201,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   $('check-next').addEventListener('click',()=>{
     if (!legacy && state.phase !== 'python') return;
     const a=active();if(!a.solved)return;
-    if (!legacy && a.index===data.checks.length-1) { advancePhase('pulse');return; }
+    if (!legacy && a.index===data.checks.length-1) { advancePhase('team');return; }
     if (legacy && a.index===legacyData.length-1) { legacy=null;view();return; }
     Object.assign(a,{index:a.index+1,route:[],solved:false,hints:0,hintUntil:0});save();renderCheck();$('check-title').focus();
   });
@@ -1163,6 +1306,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     text('המניפסט שלנו',419,32,800,'#ffade9');
     lines.forEach((line,i)=>text(line,472+i*47,33,500,'#f5efff'));
     text('ניצנים  •  ביחד עד קו הסיום',H-83,26,700,'#ffda8a');
+    ctx.save();ctx.translate(1018,105);ctx.rotate(-.14);ctx.lineWidth=3;ctx.strokeStyle='#ffda8a';ctx.strokeRect(-78,-31,156,62);
+    ctx.font=font(800,34);ctx.fillStyle='#ffda8a';ctx.fillText('הושלם',0,12);ctx.restore();
     return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG unavailable')),'image/png'));
   }
   $('save-certificate').addEventListener('click',async()=>{

@@ -1,14 +1,15 @@
 'use strict';
-const VERSION = '4.0.0';
+const VERSION = '5.0.0';
 const CACHE = `nitzanim-race-06-v${VERSION}`;
 const scope = new URL(self.registration.scope);
 const urlFor = file => new URL(file, scope).href;
 const HOME = urlFor('./');
 const INDEX = urlFor('./index.html');
 const shell = [
-  './', `./css/tokens.css?v=${VERSION}`, `./js/v4.js?v=${VERSION}`,
+  './', `./css/tokens.css?v=${VERSION}`, `./js/v5-core.js?v=${VERSION}`, `./js/v5.js?v=${VERSION}`, `./css/v5.css?v=${VERSION}`,
   './assets/assistant-hebrew-wght-normal.woff2', './assets/assistant-latin-wght-normal.woff2',
-  './assets/fira-code-latin-wght-normal.woff2', './assets/race-track.svg',
+  './assets/fira-code-latin-wght-normal.woff2', './assets/race-track.svg', './assets/nitzi.svg',
+  './assets/secular-one-hebrew.woff2', './assets/secular-one-latin.woff2',
   './data/python-lab.json', './data/python_challenges.json', './data/questions.json',
   './js/gatekeeper.js', './js/runner.js'
 ];
