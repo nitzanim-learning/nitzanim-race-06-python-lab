@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="he" dir="rtl" data-station="06">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#141421">
+<meta name="theme-color" content="#0a0a12">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'self'; style-src 'unsafe-inline'; font-src data:; img-src data:; worker-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
 <title>מעבדת Python | תחנה 06 · מרוץ יום הנערה</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2327293c'/%3E%3Cpath d='M13 10l-6 6 6 6m6-12 6 6-6 6' fill='none' stroke='%23cba6f7' stroke-width='2.5'/%3E%3C/svg%3E">
 <style>
@@ -239,6 +240,57 @@ button,input{min-inline-size:48px;min-block-size:48px}
 @media(min-width:730px){.code li{grid-template-columns:39px minmax(0,1fr)}}
 .hints p{margin:3px 0 0}
 .hints pre{margin:5px 0 0;padding:7px 9px;border-radius:7px;background:var(--editor);color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;font:400 12px/1.6 var(--mono);text-align:left}
+:root{--bg:#0a0a12;--card:#17192a;--editor:#0e1121;--line:#707c9e;--thin:#425374;--purple:#bcb3ff;--mint:#84f5db;--peach:#ffda8a;--dim:#bec9e0;--ink:#0c1224;--cyan:#73e8ff;--pink:#ff9ce3}
+body{background:radial-gradient(ellipse at 85% 0,#20244d 0,transparent 45rem),var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+h2[tabindex]:focus{outline:none}
+.intro .value-card{background:#231f3b}
+.phase-track{margin:0 0 12px;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.phase-track li{padding:7px 4px;border:1px solid var(--line);border-radius:8px;text-align:center;font-size:.82rem;color:var(--dim);font-weight:650}
+.phase-track li[aria-current="step"]{background:#233657;color:#fff;border-color:var(--cyan);box-shadow:inset 0 -3px var(--cyan)}
+.activity{padding:clamp(12px,2.4vw,25px);margin-block-end:8px}
+.activity header{margin-block-end:12px}
+.activity h2{margin:0;font-size:clamp(1.45rem,3.5vw,2rem);line-height:1.2}
+.activity header p:not(.eyebrow){margin:.35rem 0;color:var(--dim);max-width:70ch}
+.eyebrow{margin:0 0 .25rem;color:var(--cyan);font-size:.78rem;font-weight:800;letter-spacing:.015em}
+.arcade-layout,.python-layout{display:grid;gap:12px;align-items:start;min-width:0}
+.arcade-board{background:#0d1023;border:1px solid var(--line);border-radius:12px;padding:6px}
+.lane-screen,.arcade-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.lane-screen{height:clamp(93px,19dvh,171px)}
+.lane{display:flex;position:relative;justify-content:center;align-items:flex-start;background:linear-gradient(180deg,#0e1730,#1b2640);border:1px dashed #7386b0;border-radius:8px;padding-top:8px}
+.lane span{display:grid;place-items:center;position:absolute;color:var(--dim);font-size:1.6rem;line-height:1;height:35px;width:35px;text-align:center}
+.lane span.gem{color:var(--peach);text-shadow:0 0 9px #ffc74d80}.lane span.wall{color:var(--pink);text-shadow:0 0 9px #ff95c573}
+.lane.active{border:2px solid var(--cyan);background:linear-gradient(180deg,#122040,#1e3e59)}
+.lane.active::after{content:"";display:block;position:absolute;bottom:8px;width:28px;height:33px;clip-path:polygon(50% 0,100% 82%,62% 68%,50% 100%,38% 68%,0 82%);background:var(--cyan)}
+.lane-screen.running .lane span{animation:descend var(--round) linear forwards}
+@keyframes descend{from{top:8px}to{top:calc(100% - 69px)}}
+.arcade-lanes{margin-top:5px}.lane-button{color:var(--text);background:#151d34;border:1px solid var(--line);font-weight:700;padding:4px}
+.lane-button[aria-pressed=true]{border-color:var(--cyan);color:#071222;background:var(--cyan)}
+.score{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:750}.score strong{color:var(--cyan);font-family:var(--mono);direction:ltr}
+progress{width:100%;height:12px;accent-color:var(--cyan)}
+.forecast,.activity-status,.legend,.robot-info,.finish-note{margin:.4rem 0;font-size:.92rem;color:var(--dim)}
+.activity-status,.robot-info{color:var(--text);min-height:1.4rem}.legend b:first-child{color:var(--peach)}.legend b:nth-of-type(2){color:var(--pink)}
+#code-area{border:1px solid var(--line);border-radius:10px;overflow:hidden}.code-title{justify-content:flex-start}
+#check-code{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;padding:10px;font:500 clamp(.74rem,2.8vw,.94rem)/1.65 var(--mono);color:var(--cyan)}
+.option[dir=rtl]{text-align:right;font:600 .98rem/1.4 var(--he)}.option[aria-pressed=true]{border-color:var(--cyan);background:#243b59}
+.hint-wait{color:var(--dim);font-size:.84rem;margin:4px 0}
+.robot-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:min(100%,300px);background:#0e1121;border:1px solid var(--line);padding:6px;border-radius:10px}
+.robot-cell{display:grid;place-items:center;aspect-ratio:1;color:var(--dim);font:750 1.25rem/1 var(--he);background:#202943;border:1px solid #51618b;border-radius:6px}
+.robot-cell.blocked{color:var(--pink);background:repeating-linear-gradient(135deg,#352540,#352540 5px,#201e32 5px,#201e32 10px)}.robot-cell.special{color:var(--peach)}
+.robot-cell.current{border:2px solid var(--cyan);box-shadow:inset 0 0 0 2px #1d3559;background:#233e59}.robot-cell.current::before{content:'●';color:var(--cyan);font-size:1rem}.robot-cell.current:has(span:not(:empty)){gap:0;align-content:center}
+.directions{display:grid;grid-template-columns:repeat(4,minmax(48px,1fr));gap:5px;width:min(100%,300px);margin:8px 0}.directions button{padding:4px;font:700 1.15rem var(--he)}
+.finale{background:radial-gradient(ellipse at 85% 0,#322052 0,transparent 45rem),#16192e}.finale .eyebrow{color:var(--pink)}
+.pulse-pad{max-width:410px}.pulse-tap{display:grid;place-items:center;margin:12px auto;width:clamp(110px,29vw,158px);aspect-ratio:1;border-radius:50%;font-weight:800;padding:9px;border:3px solid var(--pink);color:#fff;background:#392757}.pulse-tap.on{background:#ffd5f1;color:#231331;box-shadow:0 0 24px #ff9ce37a}
+.certificate{padding:clamp(12px,2vw,23px);border:2px solid var(--peach);background:#241e3f;border-radius:14px;overflow-wrap:anywhere}.certificate h3{margin:.3rem 0;color:#fff;font-size:1.25rem}.certificate strong{color:var(--peach);font-size:1.16rem}.certificate p{margin:.35rem 0}.cert-caption{color:var(--pink);font-weight:750}.certificate blockquote{margin:5px 0 12px;border-inline-start:2px solid var(--pink);padding-inline-start:8px;white-space:pre-wrap}.certificate input{display:block;max-width:350px;margin:4px 0 8px}.certificate input[dir=auto]{text-align:start}.certificate label{display:block;margin-top:7px}
+#legacy-start{margin-block-start:12px}#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+@media(min-width:740px){.arcade-layout{grid-template-columns:1.1fr 1fr;gap:22px}.python-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}}
+@media(max-width:739px){
+ .wrap{padding-block:10px 17px}.intro{margin:12px 0 10px}.intro .value-card{margin-top:8px;padding-block:5px}.intro h1{line-height:1.05}
+ .phase-track{margin-bottom:8px}.phase-track li{padding-block:5px}.activity header{margin-bottom:8px}
+ .lane-screen{height:clamp(82px,13dvh,118px)}.robot-grid{width:min(100%,244px)}
+ .arcade-controls{display:flex;flex-direction:column}.arcade-controls .legend{order:2}
+ .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -248,35 +300,63 @@ button,input{min-inline-size:48px;min-block-size:48px}
  <button id="badge" class="mark" dir="ltr" type="button" aria-label="סמל המעבדה. לחיצה ארוכה לפתיחת תפריט מדריכה" title="מעבדת Python">&lt;/&gt;</button>
 </header>
 <main>
- <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><p>אחת קוראת את הקוד, אחת חוזה את הפלט ואחת בודקת. התחלפו בכל שלב.</p><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>אנחנו שואלות מה הקוד באמת עושה, ובודקות את ההשערה שורה אחר שורה.</span></p></div>
- <div id="progress" class="progress" hidden><div class="progress-row"><strong id="stage-label"></strong><span>יומן המעבדה</span></div><div class="track" aria-hidden="true" id="track"></div></div>
- <p id="load-note" class="load-note" role="status" hidden></p>
- <p id="loading" role="status">טוענות את קובץ המעבדה…</p>
- <div id="stage" class="grid" hidden>
-  <section class="panel" aria-labelledby="question-title">
-   <div class="head"><span id="topic" class="topic" dir="ltr"></span><h2 id="question-title" tabindex="-1"></h2><p class="lead" id="prompt"></p></div>
-   <div class="code-shell" dir="ltr">
-    <div class="code-title"><span><span id="filename"></span> · Python</span><span aria-hidden="true" class="dots"><i></i><i></i><i></i></span></div>
-    <ol class="code" id="code" tabindex="0" aria-label="קטע קוד פייתון"></ol>
+ <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p></div>
+ <ol class="phase-track" aria-label="שלבי התחנה"><li data-phase="arcade">1. יירוט</li><li data-phase="python">2. חילוץ</li><li data-phase="pulse">3. טקס סיום</li></ol>
+ <p id="local-note" class="load-note" role="status" hidden></p>
+ <section id="view-arcade" class="panel activity" aria-labelledby="arcade-title">
+  <header><p class="eyebrow">01 / ארקייד</p><h2 id="arcade-title" tabindex="-1">יירוט על המסלול</h2><p>אחת מכוונת את החללית, אחת קוראת את שלושת הנתיבים ומכריזה איפה היהלום הבא. החליפו ביניכן תוך כדי.</p></header>
+  <div class="arcade-layout">
+   <div class="arcade-board" dir="ltr" role="group" aria-label="שלושת נתיבי החללית">
+    <div class="lane-screen" aria-hidden="true"><div class="lane"><span></span></div><div class="lane"><span></span></div><div class="lane"><span></span></div></div>
+    <div class="arcade-lanes"><button type="button" class="lane-button" data-lane="0" aria-label="נתיב שמאל">שמאל</button><button type="button" class="lane-button" data-lane="1" aria-label="נתיב אמצע">אמצע</button><button type="button" class="lane-button" data-lane="2" aria-label="נתיב ימין">ימין</button></div>
    </div>
-  </section>
-  <section class="answer panel" aria-labelledby="answer-title">
-   <h3 id="answer-title">שורת התשובה</h3>
-   <form id="answer-form" novalidate>
-    <div id="options" class="options" aria-label="אפשרויות תשובה" role="group"></div>
-    <label id="text-label" class="label" for="answer-text" hidden>כתבו את הפלט</label>
-    <input class="input" id="answer-text" maxlength="60" dir="ltr" placeholder="…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" hidden>
-    <div class="controls" id="answer-controls"><button class="primary" id="check" type="submit">בדקו תשובה</button><button class="secondary" id="hint" type="button">רמז 1</button></div>
-    <ol id="hints" class="hints" aria-live="polite" hidden></ol>
-    <div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>
-    <button class="primary" id="advance" type="button" hidden>לשלב הבא ←</button>
-   </form>
-  </section>
- </div>
- <section id="finish" class="panel finish" hidden><h2 id="finish-title" tabindex="-1">תיק המעבדה פוענח</h2><p>בכל שמונת השלבים קראתן את הקוד עד הסוף. לחצו כדי להציג את קוד המעבר והראו אותו למדריכה לסיום המרוץ.</p><div class="discuss"><strong>שאלת שיח לצוות</strong><p>באיזה שלב מישהי בצוות שינתה את דעתה אחרי ששמעה הסבר, ואיך בדקתן יחד איזה פלט באמת יתקבל?</p></div><button type="button" class="primary" id="next-station">עברו לתחנה הבאה</button><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output></section>
- <section class="panel retry" id="retry" hidden><h2>לא הצלחנו לטעון את השלבים</h2><button class="primary" type="button" id="retry-button">נסו שוב</button></section>
+   <div class="arcade-controls">
+    <div class="score"><span>אנרגיית יירוט</span><strong id="score-label"></strong></div><progress id="arcade-meter" aria-label="אנרגיית יירוט"></progress>
+    <p id="arcade-preview" class="forecast"></p><p id="arcade-status" class="activity-status" role="status">בחרו נתיב והתחילו.</p>
+    <p class="legend"><b>◆</b> יהלום: ‎+10 · <b>✕</b> מכשול: ‎−10 · שלושה יהלומים רצופים: ‎+5. הניקוד שייך למשחק הזה בלבד.</p>
+    <div class="controls"><button id="arcade-play" class="primary" type="button">התחילו יירוט</button><button id="arcade-step" class="secondary" type="button">צעד ללא שעון</button></div>
+   </div>
+  </div>
+ </section>
+ <section id="view-python" class="panel activity" aria-labelledby="check-title" hidden>
+  <header><p id="check-counter" class="eyebrow"></p><h2 id="check-title" tabindex="-1"></h2><p id="check-prompt"></p></header>
+  <div class="python-layout">
+   <div id="code-area" class="code-shell" dir="ltr"><div class="code-title">robot.py · Python</div><pre id="check-code"></pre></div>
+   <div id="grid-area" hidden>
+    <div id="robot-grid" class="robot-grid" dir="ltr" role="img"></div>
+    <p class="legend">↗ התחלה · ⚡ טעינה · ◆ איסוף · ◎ מטרה · ✕ קיר</p>
+    <p id="robot-info" class="robot-info" role="status"></p>
+    <div id="robot-controls" class="directions" dir="ltr" role="group" aria-label="חיצי הניווט"><button class="secondary" data-dir="left" type="button" aria-label="שמאלה">←</button><button class="secondary" data-dir="up" type="button" aria-label="למעלה">↑</button><button class="secondary" data-dir="down" type="button" aria-label="למטה">↓</button><button class="secondary" data-dir="right" type="button" aria-label="ימינה">→</button></div>
+    <button id="grid-reset" class="secondary" type="button">איפוס המסלול</button>
+   </div>
+   <div class="check-actions"><div id="check-options" class="options" role="group" aria-label="אפשרויות תשובה"></div><div id="check-feedback" class="feedback" role="status"></div>
+    <div class="controls"><button id="hint-next" class="secondary" type="button">רמז קל</button><button id="check-next" class="primary" type="button" hidden>המשך</button></div>
+    <p id="hint-wait" class="hint-wait"></p><ol id="hint-log" class="hints" aria-live="polite" hidden></ol>
+   </div>
+  </div>
+ </section>
+ <section id="view-pulse" class="panel activity finale" aria-labelledby="pulse-title" hidden>
+  <header><p class="eyebrow">03 / טקס הסיום</p><h2 id="pulse-title" tabindex="-1">פולס קבוצתי</h2><p>כולן מצטרפות לקצב. אחת מקישה במסך והשאר מתופפות איתה: הקישו כשהעיגול מואר. אפשר גם לבחור קצב חופשי ולספור יחד.</p></header>
+  <div class="pulse-pad"><div class="score"><span>אנרגיית הצוות</span><strong id="pulse-label"></strong></div><progress id="pulse-meter" max="100" aria-label="אנרגיית הצוות"></progress>
+   <button id="pulse-tap" class="pulse-tap" type="button">הקישו להתחיל</button><p id="pulse-status" role="status" class="activity-status"></p>
+   <button id="pulse-mode" class="secondary" type="button" aria-pressed="false">קצב חופשי</button>
+  </div>
+ </section>
+ <section id="finish" class="panel activity finale" aria-labelledby="finish-title" hidden>
+  <header><p class="eyebrow">המרוץ הושלם</p><h2 id="finish-title" tabindex="-1">הגעתן לקו הסיום!</h2><p>העברנו אנרגיה, חילצנו את הרובוט וסיימנו בקצב אחד.</p></header>
+  <div class="certificate" aria-label="פרטי התעודה">
+   <p class="eyebrow">תעודת סיום</p><h3>מרוץ יום הנערה - ניצנים</h3><strong id="cert-team" dir="auto"></strong>
+   <div id="cert-name-row" hidden><label for="cert-name">שם הצוות (אם תרצו להוסיף)</label><input id="cert-name" class="input" autocomplete="off" maxlength="60" dir="auto" placeholder="שם הצוות"></div>
+   <p id="cert-duration" hidden></p><p class="cert-caption">המניפסט שלנו</p><blockquote id="cert-manifesto" dir="auto"></blockquote>
+   <button id="save-certificate" class="primary" type="button">הורידו תעודה · PNG</button><p id="cert-status" role="status"></p>
+  </div>
+  <div class="discuss"><strong>שאלת שיח לצוות</strong><p>באיזה שלב שיניתן כיוון אחרי ששמעתן מישהי אחרת, ומה תרצו לקחת מהעבודה המשותפת לפרויקט הבא?</p></div>
+  <button type="button" class="secondary" id="next-station">עברו לתחנה הבאה</button><p class="finish-note">זו תחנת הסיום. לחצו כדי להציג למדריכה את קוד הסיום.</p><output id="finish-code" class="pass" dir="ltr" aria-live="polite" hidden></output>
+  <button type="button" class="secondary" id="legacy-start">תרגול נוסף: מעבדת 8 השלבים</button>
+ </section>
+ <canvas id="confetti" aria-hidden="true" hidden></canvas>
 </main>
-<footer class="footer" id="footer"><span id="storage-note">ההתקדמות נשמרת בדפדפן הזה. אין צורך להתחבר.</span> <span>להפעלה בלי קליטה מהפתיחה, שמרו מראש את הדף כקובץ HTML.</span></footer>
+<footer class="footer"><span>הפעילות נשמרת במכשיר הזה בלבד. התעודה נבנית במכשיר, בלי להעלות נתונים.</span></footer>
 </div>
 <dialog id="staff" aria-labelledby="staff-title">
  <h2 id="staff-title">שער מדריכה</h2>
@@ -505,6 +585,7 @@ button,input{min-inline-size:48px;min-block-size:48px}
   });
 })();
 </script>
+<template id="previous-runner">
 <script id="runner-bundle">
 'use strict';
 (() => {
@@ -676,6 +757,388 @@ button,input{min-inline-size:48px;min-block-size:48px}
   window.addEventListener('online', networkNotice);
   get('retry-button').addEventListener('click', start);
   start();
+})();
+</script>
+</template>
+<script type="application/json" id="challenges-v3">
+{
+  "arcade": {
+    "target": 120, "diamond": 10, "obstacle": -10, "streakSize": 3, "streakBonus": 5, "roundMs": 1600,
+    "patterns": [["gem","clear","wall"],["clear","gem","wall"],["wall","clear","gem"],["wall","gem","clear"],["gem","wall","clear"],["clear","wall","gem"],["gem","clear","wall"],["clear","wall","gem"],["wall","clear","gem"],["clear","gem","wall"],["gem","wall","clear"],["clear","gem","wall"]]
+  },
+  "checks": [
+    {"id":1,"title":"מסוף הסוללה","prompt":"מה יודפס אחרי שהרובוט יקבל תוספת של 3 יחידות?","code":"battery = 7\nbattery = battery + 3\nprint(battery)","options":["7","73","10","3"],"answer":2,"hints":["קוראות את השורות לפי הסדר: בצד ימין עדיין נמצא הערך הקודם.","battery = 7\nbattery = 7 + ___","התשובה היא 10. קודם מחשבות 7 + 3, ואז שומרות מחדש את התוצאה ב־battery."],"explanation":"בצד ימין קוראים את הערך הישן, 7. התוצאה 10 נשמרת ב־battery."},
+    {"id":2,"title":"תקנו את תנאי השיגור","prompt":"צריך לאפשר שיגור מ־10 יחידות ומעלה. איזה תנאי מחליף את התנאי השגוי?","code":"if battery > 10:\n    launch()","options":["battery > 10","battery == 10","battery <= 10","battery >= 10"],"answer":3,"hints":["בדיוק 10 צריך להספיק, וגם כל מספר גבוה יותר.","if battery __ 10:\n    launch()","בוחרות battery >= 10. הסימן >= כולל גם את ערך הסף עצמו."],"explanation":"הסימן >= בודק גדול או שווה. בדיוק 10 כבר מספיק לשיגור."},
+    {"id":3,"title":"שלוש בדיקות על הגבול","prompt":"בדקו את הסוללה רגע מתחת לסף, בדיוק בסף ורגע מעליו. מתי הרובוט משוגר?","code":"if battery >= 10:\n    launch()","options":["9: לא · 10: כן · 11: כן","9: כן · 10: כן · 11: לא","9: לא · 10: לא · 11: כן","9: כן · 10: כן · 11: כן"],"answer":0,"hebrewOptions":true,"hints":["השוו כל אחד משלושת הערכים ל־10, בנפרד.","9 >= 10  # ___\n10 >= 10 # ___\n11 >= 10 # ___","9 לא מספיק; 10 ו־11 מספיקים. זה בדיוק ההבדל בין > לבין >=."],"explanation":"9 נמוך מהסף. 10 שווה לסף ו־11 גבוה ממנו, לכן שניהם עוברים."},
+    {"id":4,"title":"התא הנכון ברשימה","prompt":"איזה ערך נמצא ב־cells[1]?","code":"cells = [12, 18, 21]\nprint(cells[1])","options":["12","18","21","1"],"answer":1,"hints":["בפייתון התא הראשון מקבל את האינדקס 0.","cells[0] == 12\ncells[1] == ___\ncells[2] == 21","cells[1] הוא התא השני, והערך בו הוא 18."],"explanation":"האינדקס 0 מצביע על 12. האינדקס 1 מצביע על 18."},
+    {"id":5,"title":"צוברות אנרגיה","prompt":"מה יהיה הסכום בסוף הלולאה?","code":"total = 0\nfor cell in [12, 18, 21]:\n    total = total + cell\nprint(total)","options":["21","30","63","51"],"answer":3,"hints":["בכל סיבוב מוסיפות לסכום את התא הבא, בלי לאפס את הסכום.","total = 0 + 12\ntotal = total + 18\ntotal = total + ___","התשובה היא 51. המספרים שנשמרים ב־total הם 12, אחר כך 30, ובסיום 51."],"explanation":"בסיבוב הראשון 12, בשני 30, ובשלישי 51."},
+    {"id":6,"title":"ניווט א׳: מסלול האימון","prompt":"נווטו בחיצים מההתחלה דרך טעינה ואיסוף ועד למטרה, בדיוק ב־6 צעדים.","grid":{"rows":4,"cols":4,"steps":6,"start":[3,0],"charge":[2,1],"collect":[0,1],"target":[0,3],"blocked":[[2,0],[1,0],[1,2],[1,3],[2,3],[3,2],[3,3]]},"hints":["באיזה כיוון אפשר לצאת מההתחלה בלי לפגוש קיר?","→ ↑  |  ___ ___  |  ___ ___","ימינה, למעלה, למעלה, למעלה, ימינה, ימינה."],"explanation":"זזתן לטעינה, לאיסוף ולמטרה לפי הסדר, בשישה צעדים בדיוק."},
+    {"id":7,"title":"ניווט ב׳: הרובוט חוזר הביתה","prompt":"המפה התהפכה. החליפו תפקידים ונווטו שוב: טעינה, איסוף, מטרה; בדיוק ב־6 צעדים.","grid":{"rows":4,"cols":4,"steps":6,"start":[0,3],"charge":[1,2],"collect":[3,2],"target":[3,0],"blocked":[[1,3],[2,3],[2,1],[2,0],[1,0],[0,1],[0,0]]},"hints":["בדקו מה יש משמאל לנקודת ההתחלה, ואז חפשו את הטעינה.","← ↓  |  ___ ___  |  ___ ___","שמאלה, למטה, למטה, למטה, שמאלה, שמאלה."],"explanation":"תכננתן נכון גם במפה ההפוכה. הרובוט בבית!"}
+  ]
+}
+</script>
+<script id="v3-runner">
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const all = (s, root = document) => [...root.querySelectorAll(s)];
+  const data = JSON.parse($('challenges-v3').textContent);
+  const rules = data.arcade;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const stateKey = 'nitzanim_v1_station06_v3';
+  const get = k => { try { return localStorage.getItem(`nitzanim_v1_${k}`); } catch { return null; } };
+  const bound = (n, lo, hi, fallback = lo) => Number.isInteger(n) && n >= lo && n <= hi ? n : fallback;
+  const equal = (a, b) => a[0] === b[0] && a[1] === b[1];
+  const dirs = {left:[0,-1],up:[-1,0],down:[1,0],right:[0,1]};
+  const modes = ['arcade','python','pulse','finish'];
+  const legacyData = JSON.parse($('offline-questions').textContent).map(q => {
+    const options = q.type === 'choice' ? q.options : q.id === 3 ? ['0','5','10','55'] : ['orion:ready','ORION:READY','orion : ready','orion-ready'];
+    return {...q, options, answer:options.indexOf(q.answer), hints:[...q.hints,`התשובה: ${q.answer}\n${q.explanation}`]};
+  });
+  const defaults = {phase:'arcade',score:0,round:0,streak:0,lane:1,index:0,solved:false,hints:0,hintUntil:0,route:[],pulse:0,free:reduced.matches,finishedAt:0,certName:''};
+  let raw = {};
+  try { raw = JSON.parse(localStorage.getItem(stateKey)) || {}; } catch { /* nonpersistent browser */ }
+  let state = {...defaults,
+    phase:modes.includes(raw.phase) ? raw.phase : 'arcade',
+    score:bound(raw.score, 0, rules.target), round:bound(raw.round, 0, 1e9), streak:bound(raw.streak, 0, rules.streakSize-1), lane:bound(raw.lane,0,2,1),
+    index:bound(raw.index,0,data.checks.length-1), solved:raw.solved === true, hints:bound(raw.hints,0,3),
+    hintUntil:bound(raw.hintUntil,0,Date.now()+15000), route:Array.isArray(raw.route) ? raw.route.slice(0,6).filter(d => Object.hasOwn(dirs,d)) : [],
+    pulse:bound(raw.pulse,0,100), free:typeof raw.free === 'boolean' ? raw.free : defaults.free, finishedAt:bound(raw.finishedAt,0,Date.now()),
+    certName:typeof raw.certName === 'string' ? raw.certName.slice(0,60) : ''
+  };
+  let legacy = null, arcadeTimer = 0, pulseStart = 0, pulseClock = 0, pulseLast = -1, hintClock = 0;
+  const save = () => { try { localStorage.setItem(stateKey,JSON.stringify(state)); } catch { /* app still works */ } };
+  const phaseNames = all('[data-phase]');
+  function updateNotice() {
+    const local = location.protocol === 'file:';
+    $('local-note').textContent = local || !navigator.onLine ? 'אתן במצב לא מקוון. הפעילות ממשיכה כרגיל.' : '';
+    $('local-note').hidden = !local && navigator.onLine;
+  }
+  addEventListener('online',updateNotice); addEventListener('offline',updateNotice); updateNotice();
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('./sw.js').catch(() => {
+    if (navigator.onLine) {
+      $('local-note').textContent = 'הדף עובד. שמירה לטעינה מחדש במצב טיסה אינה זמינה כרגע.';
+      $('local-note').hidden = false;
+    }
+  });
+  function view(focus = true) {
+    stopArcade(); stopPulse(); clearInterval(hintClock);
+    const which = legacy ? 'python' : state.phase;
+    for (const key of modes) $(key === 'finish' ? key : `view-${key}`).hidden = key !== which;
+    for (const node of phaseNames) {
+      if (node.dataset.phase === (which === 'finish' ? 'pulse' : which)) node.setAttribute('aria-current','step');
+      else node.removeAttribute('aria-current');
+    }
+    if (which === 'arcade') renderArcade();
+    else if (which === 'python') renderCheck();
+    else if (which === 'pulse') renderPulse();
+    else {
+      renderCertificate();
+      document.dispatchEvent(new Event('lab:completed'));
+    }
+    if (focus) $({arcade:'arcade-title',python:'check-title',pulse:'pulse-title',finish:'finish-title'}[which]).focus();
+  }
+  function advancePhase(phase) { state.phase = phase; save(); view(); }
+
+  // Arcade: fixed, readable lane patterns; timed and untimed controls use the same scoring.
+  const tokens = {gem:['◆','יהלום'],wall:['✕','מכשול'],clear:['·','פנוי']};
+  const lanes = all('.lane');
+  const laneButtons = all('.lane-button');
+  const track = document.querySelector('.lane-screen');
+  track.style.setProperty('--round',`${rules.roundMs}ms`);
+  const pattern = () => rules.patterns[state.round % rules.patterns.length];
+  function showLane() {
+    lanes.forEach((item,i) => item.classList.toggle('active',i === state.lane));
+    laneButtons.forEach((item,i) => item.setAttribute('aria-pressed',String(i === state.lane)));
+  }
+  function renderArcade() {
+    const events = pattern();
+    for (let i=0;i<lanes.length;i++) {
+      const cell = lanes[i].firstElementChild;
+      cell.textContent = tokens[events[i]][0]; cell.className = events[i];
+    }
+    showLane();
+    $('arcade-preview').textContent = ['שמאל','אמצע','ימין'].map((s,i) => `${s}: ${tokens[events[i]][1]}`).join(' · ');
+    $('score-label').textContent = `${state.score} / ${rules.target}`;
+    $('arcade-meter').max = rules.target;
+    $('arcade-meter').value = state.score;
+  }
+  function stopArcade() {
+    clearTimeout(arcadeTimer); arcadeTimer = 0;
+    track.classList.remove('running');
+    $('arcade-play').textContent = state.round ? 'המשיכו יירוט' : 'התחילו יירוט';
+    $('arcade-step').disabled = false;
+  }
+  function tickArcade(timed) {
+    if (state.phase !== 'arcade' || legacy) return;
+    const event = pattern()[state.lane];
+    let delta = 0, message = 'הנתיב פנוי. תכננו את היירוט הבא.';
+    if (event === 'gem') {
+      delta = rules.diamond;
+      state.streak++;
+      message = 'יהלום נקלט. נוספו 10 נקודות.';
+      if (state.streak === rules.streakSize) {
+        state.streak = 0; delta += rules.streakBonus; message = 'שלושה יהלומים ברצף! נוספו 10 ועוד 5 נקודות.';
+      }
+    } else {
+      state.streak = 0;
+      if (event === 'wall') { delta = rules.obstacle; message = 'פגיעה במכשול. ירדו עד 10 נקודות.'; }
+    }
+    state.score = Math.max(0,Math.min(rules.target,state.score+delta)); state.round++;
+    if (state.score >= rules.target) { advancePhase('python'); return; }
+    $('arcade-status').textContent = message;
+    save(); renderArcade();
+    if (timed) scheduleArcade();
+    else $('arcade-play').textContent = 'המשיכו יירוט';
+  }
+  function scheduleArcade() {
+    track.classList.remove('running');
+    void track.offsetWidth;
+    track.classList.add('running');
+    arcadeTimer = setTimeout(() => tickArcade(true), rules.roundMs);
+  }
+  $('arcade-play').addEventListener('click',() => {
+    if (arcadeTimer) { stopArcade(); $('arcade-status').textContent = 'היירוט מושהה.'; return; }
+    $('arcade-play').textContent = 'השהו יירוט'; $('arcade-step').disabled = true;
+    $('arcade-status').textContent = 'היירוט פועל. בחרו נתיב לפני שהעצמים מגיעים.';
+    scheduleArcade();
+  });
+  $('arcade-step').addEventListener('click',() => tickArcade(false));
+  laneButtons.forEach((b,i) => b.addEventListener('click',() => { state.lane=i;showLane();save(); }));
+
+  // Python: no keyboard input. Navigation checks replay the stored moves against the same rules on refresh.
+  const hintNames = ['רמז קל','מבנה הקוד','פתרון מלא'];
+  const active = () => legacy || state;
+  const question = () => (legacy ? legacyData : data.checks)[active().index];
+  function simulate(grid,path) {
+    let pos = grid.start, marker = 0, error = '';
+    const stops = [grid.charge,grid.collect,grid.target];
+    for (let i=0;i<path.length;i++) {
+      const step = dirs[path[i]];
+      const next = [pos[0]+step[0],pos[1]+step[1]];
+      if (next[0]<0 || next[1]<0 || next[0]>=grid.rows || next[1]>=grid.cols || grid.blocked.some(p=>equal(p,next))) {
+        error = 'יש קיר או גבול בכיוון הזה. בחרו חץ אחר.'; break;
+      }
+      pos = next;
+      if (marker<3 && equal(pos,stops[marker])) marker++;
+      else if (stops.slice(marker+1).some(p=>equal(pos,p))) { error='הסדר הוא טעינה, איסוף, ואז מטרה.'; break; }
+      if (marker === 3 && i+1 !== grid.steps) { error='המטרה חייבת להיות הצעד השישי.'; break; }
+    }
+    return {pos,marker,error};
+  }
+  function renderRobot(message = '') {
+    const q = question(), a = active(), g = q.grid;
+    const {pos,marker} = simulate(g,a.route);
+    const places = [[g.start,'↗','התחלה'],[g.charge,'⚡','טעינה'],[g.collect,'◆','איסוף'],[g.target,'◎','מטרה']];
+    const maps = [];
+    $('robot-grid').replaceChildren(...Array.from({length:g.rows*g.cols},(_,i) => {
+      const here = [Math.floor(i/g.cols),i%g.cols], stop = places.find(([p])=>equal(here,p));
+      const wall = g.blocked.some(p=>equal(here,p));
+      const cell = document.createElement('div'), symbol = document.createElement('span');
+      cell.className = `robot-cell${wall?' blocked':''}${stop?' special':''}${equal(here,pos)?' current':''}`;
+      symbol.textContent = wall ? '✕' : (stop?.[1] || ''); cell.append(symbol); cell.setAttribute('aria-hidden','true');
+      maps.push(wall?'קיר':stop?.[2] || 'פתוח'); return cell;
+    }));
+    $('robot-grid').setAttribute('aria-label',Array.from({length:g.rows},(_,i)=>`שורה ${i+1} משמאל לימין: ${maps.slice(i*g.cols,(i+1)*g.cols).join(', ')}`).join('. '));
+    $('robot-info').textContent = `${message ? message+' ':''}צעדים: ${a.route.length} מתוך ${g.steps}. הרובוט בשורה ${pos[0]+1}, עמודה ${pos[1]+1} משמאל. ${['הבא: טעינה.','הבא: איסוף.','הבא: מטרה.','המטרה הושגה.'][marker]}`;
+    all('#robot-controls button').forEach(b=>b.disabled=a.solved || a.route.length>=g.steps);
+    $('grid-reset').hidden = a.solved;
+  }
+  function showAnswer(success,text) {
+    const note=$('check-feedback'); note.classList.toggle('good',success); note.textContent=text;
+  }
+  function solve() {
+    active().solved=true;save();
+    all('#check-options button').forEach(b=>b.disabled=true);
+    if (question().grid) renderRobot();
+    showAnswer(true,question().explanation);
+    $('check-next').hidden=false; $('check-next').focus();
+  }
+  function renderCheck() {
+    const q = question(), a = active();
+    $('check-counter').textContent = legacy ? `תרגול נוסף · ${q.id} מתוך ${legacyData.length}` : `02 / חילוץ הרובוט · בדיקה ${q.id} מתוך ${data.checks.length}`;
+    $('check-title').textContent=q.title; $('check-prompt').textContent=legacy ? q.prompt.replace(/כתבו את/g,'בחרו את') : q.prompt;
+    $('code-area').hidden=Boolean(q.grid); $('grid-area').hidden=!q.grid;
+    $('check-code').textContent=q.code || '';
+    $('check-options').hidden=Boolean(q.grid);
+    $('check-options').replaceChildren(...(q.options||[]).map((text,i) => {
+      const button=document.createElement('button'); button.type='button';button.className='option';
+      button.dir=q.hebrewOptions?'rtl':'ltr';button.textContent=text;
+      button.setAttribute('aria-pressed', String(a.solved && i===q.answer));button.disabled=a.solved;
+      button.addEventListener('click',() => {
+        all('#check-options button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+        if (i===q.answer) solve();
+        else showAnswer(false,'עוד לא. בדקו שוב את השורות או פתחו רמז.');
+      });return button;
+    }));
+    showAnswer(a.solved,a.solved?q.explanation:'');
+    $('check-next').textContent=legacy && a.index===legacyData.length-1?'חזרה לתעודה':!legacy && a.index===data.checks.length-1?'לטקס הסיום':'לבדיקה הבאה';
+    $('check-next').hidden=!a.solved;
+    if (q.grid) renderRobot(a.route.length>=q.grid.steps && !a.solved ? 'המסלול הסתיים לפני המטרה. אפסו ונסו מסלול אחר.' : '');
+    renderHints();
+    clearInterval(hintClock); hintClock=setInterval(renderHintClock,250);
+  }
+  function robotStep(dir) {
+    const q=question(), a=active();
+    if (a.solved || !q.grid || a.route.length>=q.grid.steps) return;
+    const route=[...a.route,dir];
+    const result=simulate(q.grid,route);
+    if (result.error) { renderRobot(result.error); return; }
+    a.route=route;save();
+    if (a.route.length===q.grid.steps && result.marker===3) solve();
+    else renderRobot(a.route.length===q.grid.steps?'לא הגעתן למטרה. אפסו ונסו מסלול אחר.':'');
+  }
+  all('#robot-controls button').forEach(b=>b.addEventListener('click',()=>robotStep(b.dataset.dir)));
+  $('grid-reset').addEventListener('click',()=>{ active().route=[]; save();renderRobot('המסלול אופס.'); });
+  function renderHints() {
+    const q=question(), a=active();
+    $('hint-log').replaceChildren(...q.hints.slice(0,a.hints).map((s,i)=>{
+      const li=document.createElement('li'), name=document.createElement('strong');name.textContent=hintNames[i];li.append(name);
+      const text=document.createElement(i===1?'pre':'p');text.dir=i===1?'ltr':'auto'; text.textContent=s;li.append(text);return li;
+    }));
+    $('hint-log').hidden=!a.hints;renderHintClock();
+  }
+  function renderHintClock() {
+    const a=active(), n=Math.max(0, Math.ceil((a.hintUntil-Date.now())/1000));
+    const b=$('hint-next'); b.textContent=hintNames[a.hints]||'כל הרמזים פתוחים';b.disabled=!!n || a.hints>=3;b.hidden=a.hints>=3;
+    $('hint-wait').textContent=n && a.hints<3?`הרמז הבא בעוד ${n} שניות.`:'';
+  }
+  $('hint-next').addEventListener('click',()=>{
+    const a=active();if(a.hints>=3 || Date.now()<a.hintUntil)return;
+    a.hints++;a.hintUntil=Date.now()+15000;save();renderHints();
+  });
+  $('check-next').addEventListener('click',()=>{
+    const a=active();if(!a.solved)return;
+    if (!legacy && a.index===data.checks.length-1) { advancePhase('pulse');return; }
+    if (legacy && a.index===legacyData.length-1) { legacy=null;view();return; }
+    Object.assign(a,{index:a.index+1,route:[],solved:false,hints:0,hintUntil:0});save();renderCheck();$('check-title').focus();
+  });
+  $('legacy-start').addEventListener('click',()=>{legacy={index:0,solved:false,hints:0,hintUntil:0,route:[]};view();});
+  const exitLegacy=document.createElement('button');exitLegacy.type='button';exitLegacy.className='secondary';exitLegacy.textContent='חזרה לתעודה';
+  exitLegacy.hidden=true; $('view-python').append(exitLegacy);exitLegacy.addEventListener('click',()=>{legacy=null;exitLegacy.hidden=true;view();});
+  const legacyEntry=$('legacy-start');legacyEntry.addEventListener('click',()=>{exitLegacy.hidden=false;});
+
+  // Finale: timed group rhythm or an equivalent self-paced rhythm; no camera, microphone or backend.
+  const BEAT=750, WINDOW=420;
+  function stopPulse() { clearInterval(pulseClock);pulseClock=0;pulseStart=0;pulseLast=-1;$('pulse-tap').classList.remove('on'); }
+  function renderPulse() {
+    $('pulse-label').textContent=`${state.pulse}%`;$('pulse-meter').value=state.pulse;
+    $('pulse-mode').setAttribute('aria-pressed',String(state.free));
+    $('pulse-mode').textContent=state.free?'עברו לקצב מתוזמן':'קצב חופשי';
+    if (!pulseStart) $('pulse-tap').textContent=state.free?'הקישו יחד':'הקישו להתחיל';
+  }
+  function earnPulse() {
+    state.pulse=Math.min(100,state.pulse+10);
+    if (state.pulse===100) { state.finishedAt ||= Date.now();advancePhase('finish');celebrate();return; }
+    save();renderPulse();$('pulse-status').textContent=`יפה! ${state.pulse}% אנרגיה.`;
+  }
+  function drawBeat() {
+    const elapsed=performance.now()-pulseStart, hit=elapsed%BEAT<WINDOW;
+    const b=$('pulse-tap');b.classList.toggle('on',hit);
+    if (b.textContent!==(hit?'עכשיו!':'חכו לפעימה')) b.textContent=hit?'עכשיו!':'חכו לפעימה';
+  }
+  $('pulse-tap').addEventListener('click',()=>{
+    if (state.free) { earnPulse();return; }
+    if (!pulseStart) { pulseStart=performance.now();pulseLast=-1;drawBeat();pulseClock=setInterval(drawBeat,45);return; }
+    const elapsed=performance.now()-pulseStart, beat=Math.floor(elapsed/BEAT);
+    if (elapsed%BEAT<WINDOW && beat!==pulseLast) { pulseLast=beat;earnPulse(); }
+    else if (beat!==pulseLast) $('pulse-status').textContent='חכו שהעיגול יראה ״עכשיו!״.';
+  });
+  $('pulse-mode').addEventListener('click',()=>{ state.free=!state.free;stopPulse();save();renderPulse();$('pulse-status').textContent=state.free?'ספרו יחד והקישו בכל פעימה.':'הקישו כשהעיגול מואר.'; });
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden) return;
+    if (arcadeTimer) stopArcade();
+    if (pulseStart) {stopPulse();renderPulse();}
+  });
+
+  const fallbackManifesto='אנחנו שואלות שאלות, בודקות יחד ונותנות מקום לכל קול.';
+  function clean(value,max) {
+    return (typeof value==='string'?value:'').replace(/[\x00-\x09\x0B-\x1F\x7F\u202A-\u202E\u2066-\u2069]/g,'').trim().slice(0,max).replace(/\n{3,}/g,'\n\n').split('\n').map((line,i)=>i>12?' '+line:line).reduce((text,line,i)=>text+(i>12?'':i?'\n':'')+line,'');
+  }
+  function sharedText(key,max) {
+    const raw=get(key); if (!raw) return '';
+    try { const parsed=JSON.parse(raw); if(typeof parsed==='string') return clean(parsed,max); if(typeof parsed==='object'&&parsed) return clean(parsed.text||parsed.manifestoText||parsed.manifesto||parsed.teamName,max); } catch { /* plain string */ }
+    return clean(raw,max);
+  }
+  function certificateData() {
+    const team=sharedText('team_name',60), start=Number(get('start_time')),
+      seconds=Number.isSafeInteger(start)&&start>=946684800000&&state.finishedAt>=start?Math.floor((state.finishedAt-start)/1000):null;
+    const duration=seconds===null?'':`${Math.floor(seconds/60)} דקות ו־${seconds%60} שניות`;
+    return {team, displayName:team||clean(state.certName,60),duration,manifesto:sharedText('station03_manifesto',1600)||fallbackManifesto};
+  }
+  function renderCertificate() {
+    const d=certificateData();$('cert-team').textContent=d.team;
+    $('cert-team').hidden=!d.team;$('cert-name-row').hidden=!!d.team;
+    $('cert-name').value=state.certName;$('cert-manifesto').textContent=d.manifesto;
+    $('cert-duration').hidden=!d.duration;$('cert-duration').textContent=d.duration?`משך המרוץ: ${d.duration}`:'';
+  }
+  $('cert-name').addEventListener('input',e=>{state.certName=e.target.value;save();});
+  function wrapText(ctx,text,maxWidth) {
+    const lines=[];
+    for (const paragraph of text.split('\n')) {
+      let line='';
+      for (const word of paragraph.split(/\s+/)) {
+        if (!word) continue;
+        const next=line?`${line} ${word}`:word;
+        if (ctx.measureText(next).width<=maxWidth) {line=next;continue;}
+        if (line) lines.push(line);
+        line='';
+        for (const char of word) {
+          if (line && ctx.measureText(line+char).width>maxWidth) {lines.push(line);line='';}
+          line+=char;
+        }
+      }
+      lines.push(line);
+    }
+    return lines;
+  }
+  async function drawCertificate(d) {
+    await Promise.all([document.fonts.load('800 55px Heebo','מרוץ'),document.fonts.load('500 34px Heebo','מרוץ')]);
+    const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+    const font=(weight,size)=>`${weight} ${size}px Heebo, Arial, sans-serif`;
+    const W=1200, margin=118;
+    ctx.font=font(500,33);
+    const lines=wrapText(ctx,d.manifesto,W-2*margin);
+    const H=Math.max(750,590+lines.length*47);
+    canvas.width=W;canvas.height=H;
+    const grad=ctx.createLinearGradient(0,0,W,H);grad.addColorStop(0,'#1b1743');grad.addColorStop(1,'#362151');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='#ffda8a';ctx.lineWidth=3;ctx.strokeRect(30,30,W-60,H-60);
+    ctx.strokeStyle='#a38bed';ctx.lineWidth=1;ctx.strokeRect(45,45,W-90,H-90);
+    ctx.direction='rtl';ctx.textAlign='center';
+    const text=(str,y,size,weight,color)=>{ctx.font=font(weight,size);ctx.fillStyle=color;ctx.fillText(str,W/2,y,W-2*margin);};
+    text('תעודת סיום  /  06',123,31,800,'#ffda8a');text('מרוץ יום הנערה - ניצנים',212,62,800,'#ffffff');
+    if(d.displayName) text(d.displayName,284,47,800,'#ffda8a');
+    if(d.duration) text(`משך המרוץ: ${d.duration}`,d.displayName?340:294,33,500,'#e9defd');
+    text('המניפסט שלנו',419,32,800,'#ffade9');
+    lines.forEach((line,i)=>text(line,472+i*47,33,500,'#f5efff'));
+    text('ניצנים  •  ביחד עד קו הסיום',H-83,26,700,'#ffda8a');
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG unavailable')),'image/png'));
+  }
+  $('save-certificate').addEventListener('click',async()=>{
+    const button=$('save-certificate');button.disabled=true;
+    try { const blob=await drawCertificate(certificateData());const url=URL.createObjectURL(blob),link=document.createElement('a');
+      link.download='nitzanim-certificate.png';link.href=url;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+      $('cert-status').textContent='התעודה מוכנה. בדקו את ההורדות במכשיר.';
+    } catch { $('cert-status').textContent='לא הצלחנו להפיק את הקובץ. נסו להוריד שוב.'; }
+    finally {button.disabled=false;}
+  });
+  function celebrate() {
+    if (reduced.matches) return;
+    const canvas=$('confetti'),ctx=canvas.getContext('2d');if (!ctx) return;
+    canvas.width=innerWidth; canvas.height=innerHeight; canvas.hidden=false;
+    const colors=['#84f5db','#ff9ce3','#ffda8a','#bcb3ff'];
+    const particles=Array.from({length:88},(_,i)=>({x:canvas.width/2,y:canvas.height*.38,vx:(Math.random()-.5)*17,vy:-4-Math.random()*12,c:colors[i%4],a:Math.random()*6,w:5+Math.random()*6}));
+    const t0=performance.now();let previous=t0;
+    function frame(now) {
+      const dt=Math.min(2,(now-previous)/16.7);previous=now;ctx.clearRect(0,0,canvas.width,canvas.height);
+      if(now-t0>1700){canvas.hidden=true;return;}
+      ctx.globalAlpha=Math.min(1,(1700-(now-t0))/600);
+      for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=.28*dt;p.a+=.16*dt;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(0,0,p.w,6);ctx.restore();}
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+  view(false);
 })();
 </script>
 </body>
