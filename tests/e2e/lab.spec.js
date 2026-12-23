@@ -1063,3 +1063,36 @@ test('optional zip trace pairs by position and identifies a leftover',async({pag
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select('short').click();
   await next.click();await next.click();await next.click();await expect(rows.last()).toContainText('בלי זוג');
 });
+
+test('optional loop fork shows the difference between breaking and skipping one item',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'), outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#loop-fork'), heading=panel.locator(':scope > summary');await heading.click();
+  const next=panel.locator('#loop-fork-next'), slots=panel.locator('ol li'), note=panel.locator('#loop-fork-note');
+  const detail=panel.locator('#loop-fork-code-panel'), code=detail.locator('code');
+  const select=mode=>panel.locator(`[data-loop-mode=${mode}]`);
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));await expect(next).toBeHidden();
+  await select('break').click();await expect(detail).toBeHidden();
+  if(testInfo.project.use.hasTouch)await next.tap();else await next.press('Enter');
+  await expect(slots.first()).toContainText('נאסף');await expect(slots.last()).toContainText('טרם נבדק');
+  await next.press('Enter');await expect(slots.nth(1)).toContainText('כאן נעצרה הלולאה');
+  await expect(slots.nth(2)).toContainText('לא נבדק');await expect(slots.last()).toContainText('לא נבדק');
+  await expect(next).toHaveAttribute('aria-disabled','true');await expect(note).toContainText('רק המפה נאספה');
+  await detail.locator('summary').click();await expect(code).toContainText('break');
+  await select('continue').click();await expect(detail).toBeHidden();await expect(slots.first()).toContainText('טרם נבדק');
+  await next.press('Enter');await next.press('Enter');await expect(slots.nth(1)).toContainText('דולג');
+  await expect(note).toContainText('הפריט הבא הוא הפנס');await expect(next).not.toHaveAttribute('aria-disabled');
+  await next.press('Enter');await next.press('Enter');await expect(slots.last()).toContainText('נאסף');
+  await expect(panel.locator('[data-loop-state=kept]')).toHaveCount(3);await expect(next).toHaveAttribute('aria-disabled','true');
+  await detail.locator('summary').click();await expect(code).toContainText('continue');
+  await select('break').click();await next.click();await next.click();await detail.locator('summary').click();
+  const audit=await new AxeBuilder({page}).include('#loop-fork').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round34.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(next).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select('break').click();
+  await next.click();await next.click();await expect(slots.last()).toContainText('לא נבדק');
+});
