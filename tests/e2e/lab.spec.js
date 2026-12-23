@@ -581,3 +581,24 @@ test('third workshop board requires a checkpoint before collecting the battery',
   await level.selectOption('basic');await expect(slots.first()).toHaveValue('right-1');
   await expect(note).toBeHidden();await expect(shop.locator('#queue-repair')).toBeVisible();
 });
+
+test('optional prediction uses the final location for successful and failed robot programs',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();const shop=page.locator('#robot-workshop');await shop.locator(':scope > summary').click();
+  const slots=shop.locator('#queue-slots select'), run=shop.locator('#queue-run'), level=shop.locator('#queue-level');
+  const predictor=shop.locator('#queue-predict'), row=predictor.locator('#queue-predict-row'), col=predictor.locator('#queue-predict-col'), report=predictor.locator('#queue-predict-status');
+  await predictor.locator('summary').click(); await expect(row).toBeDisabled();
+  await slots.first().selectOption('up-2');
+  await row.selectOption({value:'4'});await col.selectOption({value:'1'});await run.click();
+  await expect(shop.locator('#queue-status')).toContainText('יש קיר');await expect(report).toContainText('התחזית התאימה');
+  await slots.first().selectOption('right-2');await expect(row).toHaveValue('');await expect(report).toBeEmpty();
+  await slots.nth(1).selectOption('right-1');await slots.nth(2).selectOption('up-2');await slots.nth(3).selectOption('up-1');
+  await row.selectOption({value:'1'});await col.selectOption({value:'3'});await run.click();
+  await expect(shop.locator('#queue-status')).toContainText('הרובוט אסף את הסוללה והגיע ליעד');
+  await expect(report).toContainText('שורה 1 מלמעלה, טור 4 משמאל');
+  await col.selectOption({value:'4'});await run.click();await expect(report).toContainText('התחזית התאימה');
+  await predictor.screenshot({path:testInfo.outputPath('station-06-round14.png')});
+  await level.selectOption('gate');await expect(row).toHaveValue('');await expect(row).toBeDisabled();
+  await page.reload();await shop.locator(':scope > summary').click();
+  await predictor.locator('summary').click();await expect(row).toHaveValue('');await expect(col).toHaveValue('');
+});
