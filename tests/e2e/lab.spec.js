@@ -806,3 +806,26 @@ test('trace milestones jump to actual battery and stop frames without losing ste
   await expect(info).toContainText('שלב 4 מתוך 9'); await expect(info).toContainText('הרובוט ביקר בתחנת הבדיקה');
   await expect(info).toContainText('בלי סוללה'); await expect(jump('checkpoint')).toHaveAttribute('aria-current','step');
 });
+
+test('optional swap trace contrasts keeping the original value and overwriting it',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const practice=page.locator('#practice-06'); await practice.locator(':scope > summary').click();
+  const card=practice.locator('#swap-trace'); await card.locator(':scope > summary').press('Enter');
+  const pick=card.locator('#swap-pick'), run=card.locator('#swap-run'), table=card.locator('#swap-table'), rows=table.locator('tbody tr');
+  await expect(run).toBeDisabled(); await expect(table).toBeHidden();
+  await pick.selectOption('late'); await run.click();
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first().locator('td')).toHaveText(['x = y','5','5','—']);
+  await run.click(); await expect(rows).toHaveCount(2); await run.click();
+  await expect(rows.last().locator('td')).toHaveText(['y = saved','5','5','5']);
+  await expect(card.getByRole('status')).toContainText('אבד כבר בשורה הראשונה');
+  await pick.selectOption('early'); await expect(table).toBeHidden(); await run.press('Enter');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first().locator('td')).toHaveText(['saved = x','2','5','2']);
+  await run.press('Enter'); await run.press('Enter'); await expect(run).toBeDisabled();
+  await expect(rows.last().locator('td')).toHaveText(['y = saved','5','2','2']);
+  await expect(card.getByRole('status')).toContainText('הערכים התחלפו');
+  await card.screenshot({path:testInfo.outputPath('station-06-round24.png')});
+  await practice.locator(':scope > summary').click(); await practice.locator(':scope > summary').click();
+  await card.locator(':scope > summary').click(); await expect(run).toBeDisabled(); await expect(table).toBeHidden();
+});
