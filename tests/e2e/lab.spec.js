@@ -541,3 +541,21 @@ test('compares separate commands and grid steps for successful distinct programs
   await level.selectOption('basic');await comparison.locator('summary').click();await expect(table.locator('tbody tr')).toHaveCount(2);
   await page.reload();await shop.locator(':scope > summary').click();await expect(comparison).toBeHidden();
 });
+
+test('optional command budget distinguishes successful routes without blocking exit',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();const shop=page.locator('#robot-workshop');await shop.locator(':scope > summary').click();
+  const slots=shop.locator('#queue-slots select'), run=shop.locator('#queue-run'), level=shop.locator('#queue-level');
+  const comparison=shop.locator('#queue-compare'), budget=shop.locator('#queue-budget'), result=budget.locator('#queue-budget-status');
+  const use=async steps=>{for(let i=0;i<5;i++) await slots.nth(i).selectOption(steps[i]||'');await run.click();};
+  await expect(comparison).toBeHidden();
+  const five=['right-1','right-1','right-1','up-2','up-1'];
+  await use(five); await comparison.locator('summary').click(); await budget.getByRole('checkbox').check();
+  await run.click();await expect(result).toContainText('המסלול הצליח עם 5 פקודות');
+  await expect(shop.locator('#queue-status')).toContainText('הצלחתן');
+  await use(['right-2','right-1','up-2','up-1']);
+  await expect(result).toContainText('אתגר הפקודות הושלם');
+  await budget.screenshot({path:testInfo.outputPath('station-06-round12.png')});
+  await budget.getByRole('checkbox').uncheck(); await expect(result).toBeEmpty();
+  await level.selectOption('gate'); await expect(budget).toBeHidden();
+});
