@@ -72,3 +72,10 @@
 #return-trace-code { display: block; white-space: pre-wrap; }
 #return-trace-results .race-practice-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 #return-trace-results .race-practice-items > div { padding-inline: .45rem; }
+
+#logic-cards { width: min(100%, 25rem); border-collapse: collapse; margin-block: .55rem; }
+#logic-cards caption { text-align: start; font-weight: 700; }
+#logic-cards :is(th,td) { text-align: center; padding: .28rem .35rem; border-block-end: 1px solid #815fc2; }
+#logic-cards [data-kept] { color: #fff; background: #5d3d85; font-weight: 700; }
+#logic-filter .robot-code { width: min(100%, 31rem); margin-left: auto; margin-right: 0; text-align: left; }
+#logic-filter-code { display: block; white-space: pre; }
