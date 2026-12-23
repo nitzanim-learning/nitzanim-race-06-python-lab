@@ -120,6 +120,24 @@ function pathFor(g){
   return steps(g.start,[],0);
 }
 
+test('robot undoes a single step, restores the count, and still finishes',async({page},testInfo)=>{
+  const index=fixtures.checks.findIndex(q=>q.grid), grid=fixtures.checks[index].grid;
+  await page.evaluate(({key,index})=>localStorage.setItem(key,JSON.stringify({phase:'python',index})),{key:stateKey,index});
+  await page.reload();
+  const undo=page.locator('#grid-undo'), info=page.locator('#robot-info');
+  const route=pathFor(grid);
+  const step=direction=>page.locator(`#robot-controls [data-dir=${direction}]`).click();
+  await expect(undo).toBeDisabled();
+  await step(route[0]); await step(route[1]);
+  await expect(info).toContainText('צעדים: 2 מתוך 6');
+  await undo.click(); await expect(info).toContainText('צעדים: 1 מתוך 6');
+  await expect(info).toContainText('הצעד האחרון בוטל');
+  await page.locator('#grid-area').screenshot({path:testInfo.outputPath('station-06-round5.png')});
+  await page.reload(); await expect(info).toContainText('צעדים: 1 מתוך 6');
+  for (const direction of route.slice(1)) await step(direction);
+  await expect(page.locator('#check-next')).toBeEnabled(); await expect(undo).toBeHidden();
+});
+
 test('offline full activity, timed hints, seven checks, finale and certificate',async({page,context},testInfo)=>{
   test.setTimeout(90000);
   await page.emulateMedia({reducedMotion:'reduce'});
