@@ -289,6 +289,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 .queue-slots label{display:grid;gap:4px;font-size:.9rem}.queue-slots select,.queue-level select{width:100%;min-height:44px;padding:4px;color:var(--text);background:#212a45;border:1px solid #687ba8;border-radius:6px}
 #queue-budget label{display:flex;align-items:center;gap:.6rem;min-height:48px;cursor:pointer}#queue-budget-start{flex:none;width:22px;height:22px;min-width:22px;min-height:22px;accent-color:var(--purple)}
 #queue-compare-table{width:100%;border-collapse:collapse;text-align:center}#queue-compare-table th,#queue-compare-table td{padding:.35rem;border-block-end:1px solid var(--line)}#queue-compare-table caption{text-align:start;color:var(--dim)}
+#suite-table{width:100%;margin-block:.6rem;border-collapse:collapse;text-align:center}#suite-table th,#suite-table td{padding:.35rem;border-block-end:1px solid var(--line)}#suite-table caption{text-align:start;color:var(--dim)}
 .queue-level{display:grid;gap:4px;width:min(100%,260px);margin-block:8px;font-weight:700}
 .queue-slots select[aria-invalid=true]{border:2px solid var(--pink)}#queue-code{padding:8px;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--cyan)}
 .directions{display:grid;grid-template-columns:repeat(4,minmax(48px,1fr));gap:5px;width:min(100%,300px);margin:8px 0}.directions button{padding:4px;font:700 1.15rem var(--he)}
@@ -305,8 +306,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.24">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.24">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.25">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.25">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -517,6 +518,14 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     <dl class="race-practice-items"><div><dt>המימוש הקיים</dt><dd><code dir="ltr">return items[-1]</code></dd></div><div><dt>מה מצפים</dt><dd>לרשימה ריקה מחזירים <bdi dir="ltr">None</bdi>, לא שגיאה.</dd></div></dl>
     <p>בחרו את הקלט והסבירו מה מצפים לקבל ומה יקרה בקוד כפי שהוא.</p>
     <div class="race-practice-actions" role="group" aria-label="בחרו תשובה"><button type="button" data-practice-answer="false" aria-pressed="false" dir="ltr">[7]</button><button type="button" data-practice-answer="true" aria-pressed="false" dir="ltr">[]</button><button type="button" data-practice-answer="false" aria-pressed="false" dir="ltr">[0, 2]</button></div><p data-practice-feedback role="status" aria-live="polite"></p>
+    <details id="boundary-suite">
+      <summary>אתגר רשות: שתי בדיקות לשתי תקלות</summary>
+      <p>שער נפתח רק כשהטעינה בין 3 ל־7, כולל 3 ו־7. תוכנית א׳ כתבה <bdi dir="ltr"><code>3 &lt; charge &lt;= 7</code></bdi>. תוכנית ב׳ כתבה <bdi dir="ltr"><code>3 &lt;= charge &lt; 7</code></bdi>. בחרו בדיוק שתי טעינות כדי לחשוף תקלה בכל תוכנית.</p>
+      <div class="race-practice-actions" role="group" aria-label="בחירת שתי טעינות לבדיקה"><button type="button" data-charge="2" aria-pressed="false">2</button><button type="button" data-charge="3" aria-pressed="false">3</button><button type="button" data-charge="5" aria-pressed="false">5</button><button type="button" data-charge="7" aria-pressed="false">7</button><button type="button" data-charge="8" aria-pressed="false">8</button></div>
+      <button type="button" class="secondary" id="suite-run" disabled>הריצו את שתי הבדיקות</button>
+      <p id="suite-status" class="robot-info" role="status" aria-atomic="true"></p>
+      <table id="suite-table" hidden><caption>מה קרה לכל טעינה</caption><thead><tr><th scope="col">טעינה</th><th scope="col">צפוי</th><th scope="col">א׳</th><th scope="col">ב׳</th></tr></thead><tbody></tbody></table>
+    </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
   </div>
 </details>
@@ -1515,8 +1524,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.24"></script>
-<script src="./js/v5.js?v=5.0.24"></script>
+<script src="./js/v5-core.js?v=5.0.25"></script>
+<script src="./js/v5.js?v=5.0.25"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
