@@ -79,3 +79,10 @@
 #logic-cards [data-kept] { color: #fff; background: #5d3d85; font-weight: 700; }
 #logic-filter .robot-code { width: min(100%, 31rem); margin-left: auto; margin-right: 0; text-align: left; }
 #logic-filter-code { display: block; white-space: pre; }
+
+#tray-slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; margin-block: .45rem; padding: 0; list-style: none; }
+#tray-slots > li { border: 1px solid #a988c8; border-radius: .5rem; padding: .4rem .3rem; text-align: center; background: #302247; }
+#tray-slots > li[data-packet] { border-style: dashed; color: #fff; }
+#tray-slots > li[hidden] { display: none; }
+#tray-output { font-family: monospace; text-align: start; overflow-wrap: anywhere; }
+#packing-tray .robot-code { width: min(100%, 29rem); margin-left: auto; margin-right: 0; text-align: left; }
