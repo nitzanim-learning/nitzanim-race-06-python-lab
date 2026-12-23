@@ -22,17 +22,23 @@
   function refreshHeader() {
     const raw = get('team_name'), start = raw && raw === get('hub_registered_team') ? Number(get('start_time')) : NaN, now = Date.now();
     const valid = Number.isSafeInteger(start) && start >= 946684800000 && start <= now;
-    $('race-timer').hidden = !valid;
-    if (valid) {
+    const allSaved = valid && window.RaceFreeEntry?.localCompletionCount?.() === 6;
+    const finish = $('race-local-finish');
+    $('race-timer').hidden = !valid || allSaved;
+    if (finish.hidden === allSaved) {
+      finish.hidden = !allSaved;
+      $('race-local-finish-status').textContent = allSaved ? '6 מתוך 6 שמורות במכשיר. את הזמן לדירוג בדקו בחיבור לרשת:' : '';
+    }
+    if (valid && !allSaved) {
       const sec=Math.floor((now-start)/1000), mins=Math.floor(sec/60);
       $('race-time').textContent = `${mins}:${String(sec%60).padStart(2,'0')}`;
-    }
+    } else $('race-time').textContent = '';
     const team = teamName();
     const greeting = team ? `ברוכות הבאות, ${team}. ניצי כאן איתכן במעבדת Python.` : 'ניצי כאן איתכן במעבדת Python.';
     if ($('team-welcome').textContent !== greeting) $('team-welcome').textContent = greeting;
   }
   refreshHeader(); setInterval(refreshHeader,1000);
-  window.addEventListener('race:registration', refreshHeader);
+  for (const event of ['race:registration','race:station-complete','pageshow','storage']) window.addEventListener(event, refreshHeader);
   const splash = $('v5-splash');
   try {
     if (!sessionStorage.getItem('nitzanim_v5_station06_splash')) {
