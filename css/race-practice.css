@@ -67,3 +67,8 @@
 #total-results { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
 #total-results[hidden] { display: none; }
 #total-results code { overflow-wrap: anywhere; }
+
+#return-trace .robot-code { width: min(100%, 28rem); margin-left: auto; margin-right: 0; text-align: left; }
+#return-trace-code { display: block; white-space: pre-wrap; }
+#return-trace-results .race-practice-items { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#return-trace-results .race-practice-items > div { padding-inline: .45rem; }
