@@ -262,3 +262,34 @@ document.addEventListener('click', event => {
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
   reset();
 })();
+
+(() => {
+  const panel=document.getElementById('boundary-check');
+  if(!panel) return;
+  const get=id=>document.getElementById(`boundary-${id}`);
+  const box=get('fix'), status=get('status'), fixed=get('fixed-status');
+  const values=[...panel.querySelectorAll('[data-boundary]')];
+  const fixes=[...panel.querySelectorAll('[data-boundary-fix]')];
+  function select(buttons,chosen) { buttons.forEach(button=>button.setAttribute('aria-pressed',String(button===chosen))); }
+  function reset() { select(values,null); select(fixes,null); box.hidden=true; status.textContent=''; fixed.textContent=''; }
+  function expected(parts) { return parts>=3; }
+  function actual(parts,inclusive) { return inclusive?parts>=3:parts>3; }
+  values.forEach(button=>button.addEventListener('click',()=>{
+    const n=Number(button.dataset.boundary), pass=expected(n), code=actual(n,false);
+    select(values,button); select(fixes,null); fixed.textContent='';
+    box.hidden=pass===code;
+    status.textContent=pass===code?`${n} חלקים: לפי הכלל ולפי הקוד ${code?'אפשר':'אי אפשר'} לבנות. נסו קלט אחר.`:'3 חלקים: הכלל מאפשר לבנות, אבל הקוד לא. זה הקלט שנמצא בדיוק בגבול.';
+  }));
+  fixes.forEach(button=>button.addEventListener('click',()=>{
+    if(box.hidden) return;
+    select(fixes,button);
+    const diff=[2,3,4].filter(parts=>actual(parts,button.dataset.boundaryFix==='inclusive')!==expected(parts));
+    fixed.textContent=diff.length?'עדיין יש הבדל ב־3 חלקים. חפשו תנאי שכולל גם ערך שווה ל־3.':'התיקון מתאים לכלל בשלושת הקלטים: לא ב־2, כן ב־3 וב־4.';
+  }));
+  const practice=panel.parentElement.closest('details');
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open) reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open) close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+  reset();
+})();

@@ -847,3 +847,21 @@ test('optional list sharing compares the original list and a separate copy',asyn
   await practice.locator(':scope > summary').click(); await practice.locator(':scope > summary').click();
   await card.locator(':scope > summary').click(); await expect(predict('yes')).toBeDisabled(); await expect(results).toBeHidden();
 });
+
+test('optional boundary lab finds the equality mismatch and checks both neighboring values',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const practice=page.locator('#practice-06'); await practice.locator(':scope > summary').click();
+  const card=practice.locator('#boundary-check'); await card.locator(':scope > summary').press('Enter');
+  const fix=card.locator('#boundary-fix'), result=card.locator('#boundary-status'), repaired=fix.getByRole('status');
+  const input=n=>card.locator(`[data-boundary="${n}"]`);
+  for(const n of [2,4]) {
+    await input(n).click(); await expect(fix).toBeHidden();
+    await expect(result).toContainText(n===2?'אי אפשר לבנות':'אפשר לבנות');
+  }
+  await input(3).press('Enter'); await expect(fix).toBeVisible(); await expect(result).toContainText('הכלל מאפשר לבנות, אבל הקוד לא');
+  await fix.locator('[data-boundary-fix=strict]').click(); await expect(repaired).toContainText('עדיין יש הבדל');
+  await fix.locator('[data-boundary-fix=inclusive]').press('Enter'); await expect(repaired).toContainText('לא ב־2, כן ב־3 וב־4');
+  await card.screenshot({path:testInfo.outputPath('station-06-round26.png')});
+  await practice.locator(':scope > summary').click(); await practice.locator(':scope > summary').click();
+  await card.locator(':scope > summary').click(); await expect(fix).toBeHidden(); await expect(input(3)).toHaveAttribute('aria-pressed','false');
+});
