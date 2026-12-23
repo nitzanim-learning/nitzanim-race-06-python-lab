@@ -92,7 +92,14 @@
       if (run.disabled || !variant) return;
       const {actual, lines} = variant.trace();
       const correct = Number(prediction.value) === actual;
-      result.textContent = `הפלט: ${actual}. ${correct ? 'הניבוי תואם!' : 'הניבוי לא תאם הפעם.'}\n${variant.reason}`;
+      const headline = `הפלט: ${actual}. ${correct ? 'הניבוי תואם!' : 'הניבוי לא תאם הפעם.'}`;
+      result.textContent = headline;
+      if (correct) result.append(`\n${variant.reason}`);
+      else {
+        const calculation = element('bdi',lines.at(-2)[1].replaceAll(' ','\u00a0')); calculation.dir='ltr';
+        const guess = element('bdi',String(Number(prediction.value))); guess.dir='ltr';
+        result.append('\nהשוו את הניחוש ', guess, ' לחישוב: ', calculation);
+      }
       steps.replaceChildren(...lines.map(([label, expression]) => {
         const li = element('li',`${label}: `);
         const code = element('code',expression); code.dir='ltr'; li.append(code);
