@@ -150,7 +150,13 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
       await page.locator('#check-token').selectOption(String(incorrect));
       await page.locator('#check-run').click();
       await expect(page.locator('#check-test-results li')).toHaveCount(q.tests.length);
-      await expect(page.locator('#check-test-results [data-pass=false]').first()).toBeVisible();
+      const failure=page.locator('#check-test-results [data-pass=false]').first();
+      await expect(failure).toBeVisible();
+      await expect(failure).toHaveAttribute('data-first-failure','true');
+      const failureNumber=await failure.locator('strong').textContent();
+      await expect(page.locator('#check-feedback')).toContainText(failureNumber.match(/\d+/)[0]);
+      expect(await page.locator('#check-feedback').evaluate(node=>Boolean(node.compareDocumentPosition(document.querySelector('#check-test-results')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+      if (q.id===2) await page.locator('.check-actions').screenshot({path:testInfo.outputPath('station-06-round3.png')});
       await expect(page.locator('#check-next')).toBeDisabled();
       await page.reload();
       await expect(page.locator('#check-test-results [data-pass=false]').first()).toBeVisible();
