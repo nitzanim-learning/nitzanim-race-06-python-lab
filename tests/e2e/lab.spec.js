@@ -744,7 +744,7 @@ test('optional program comparison finds different outputs after the matching exa
   await page.reload(); const practice=page.locator('#practice-06'); await practice.locator(':scope > summary').click();
   const card=practice.locator('#compare-programs'); await card.locator('summary').press('Enter');
   const input=card.locator('#compare-input'), predict=card.locator('#compare-predict'), run=card.locator('#compare-run');
-  const status=card.getByRole('status'), rows=card.locator('tbody tr');
+  const status=card.locator('#compare-status'), rows=card.locator('#compare-table tbody tr');
   await expect(rows.first().locator('td')).toHaveText(['8','8']);
   await input.selectOption('1'); await expect(run).toBeDisabled(); await predict.selectOption('same'); await run.press('Enter');
   await expect(status).toContainText('הפעם הניבוי לא התאים'); await expect(rows.nth(1).locator('td')).toHaveText(['5','6']);
@@ -758,4 +758,23 @@ test('optional program comparison finds different outputs after the matching exa
   await input.selectOption('4'); await predict.selectOption('different'); await run.click();
   await practice.locator(':scope > summary').click(); await expect(card).not.toHaveAttribute('open','');
   await practice.locator(':scope > summary').click(); await card.locator('summary').click(); await expect(rows).toHaveCount(1);
+});
+
+test('optional repair checks the failing example and the example that already worked',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const practice=page.locator('#practice-06'); await practice.locator(':scope > summary').click();
+  const card=practice.locator('#compare-programs'); await card.locator('summary').click();
+  const fix=card.locator('#compare-repair'), run=fix.locator('#compare-fix-run'), pick=fix.locator('select'), rows=fix.locator('tbody tr');
+  await expect(fix).toBeHidden();
+  for(const x of ['1','4']) {
+    await card.locator('#compare-input').selectOption(x); await card.locator('#compare-predict').selectOption('different');
+    await card.locator('#compare-run').click();
+  }
+  await expect(fix).toBeVisible(); await expect(run).toBeDisabled(); await pick.selectOption('one'); await run.press('Enter');
+  await expect(fix.getByRole('status')).toContainText('כבר לא מתאים');
+  await expect(rows.nth(0).locator('td')).toHaveText(['6','6']); await expect(rows.nth(1).locator('td')).toHaveText(['9','8']);
+  await pick.selectOption('both'); await expect(rows).toHaveCount(0); await run.click();
+  await expect(rows.nth(1).locator('td')).toHaveText(['8','8']); await expect(fix.getByRole('status')).toContainText('שני הקלטים עברו');
+  await fix.evaluate(el=>el.scrollIntoView({block:'center'})); await fix.screenshot({path:testInfo.outputPath('station-06-round22.png')});
+  await card.locator('#compare-reset').click(); await expect(fix).toBeHidden(); await expect(rows).toHaveCount(0);
 });
