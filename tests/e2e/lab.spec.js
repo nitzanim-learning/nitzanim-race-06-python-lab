@@ -319,6 +319,38 @@ test('existing completed session upgrades without overwriting other stations and
   await expect(page.locator('#finish-title')).toBeVisible();
 });
 
+test('optional robot workshop checks a queued program and pinpoints its first bad step', async ({page,context},testInfo) => {
+  const workshop=page.locator('#robot-workshop');
+  await expect(workshop).toBeHidden();
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await page.evaluate(key => localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})), stateKey);
+  await context.setOffline(true); await page.reload();
+  const saved=await page.evaluate(key=>localStorage.getItem(key),stateKey);
+  await expect(workshop).toBeVisible(); await expect(workshop).not.toHaveAttribute('open','');
+  await workshop.locator('summary').press('Enter');
+  const slots=workshop.locator('select');
+  const run=workshop.locator('#queue-run'), message=workshop.locator('#queue-status');
+  await expect(run).toBeDisabled();
+  await slots.nth(0).selectOption('right-2'); await slots.nth(1).selectOption('right-2');
+  await run.click(); await expect(message).toContainText('פקודה 2 נעצרה בצעד 2');
+  await expect(slots.nth(1)).toHaveAttribute('aria-invalid','true');
+  await slots.nth(0).selectOption('right-1'); await slots.nth(1).selectOption('up-2');
+  await slots.nth(2).selectOption('up-1'); await slots.nth(3).selectOption('right-2');
+  await run.click(); await expect(message).toContainText('ליעד בלי סוללה');
+  await slots.nth(0).selectOption('up-1'); await run.click();
+  await expect(message).toContainText('פקודה 1 נעצרה בצעד 1: יש קיר');
+  await slots.nth(0).selectOption('right-2'); await slots.nth(1).selectOption('right-1');
+  await slots.nth(2).selectOption('up-2'); await slots.nth(3).selectOption('up-1');
+  await run.press('Enter'); await expect(message).toContainText('הרובוט אסף את הסוללה והגיע ליעד');
+  await expect(slots.nth(1)).not.toHaveAttribute('aria-invalid');
+  await expect(workshop.locator('#queue-map')).toHaveAttribute('aria-label',/סוללה נאספה/);
+  await axe(page,'#robot-workshop');
+  expect(await page.evaluate(key=>localStorage.getItem(key),stateKey)).toBe(saved);
+  await workshop.screenshot({path:testInfo.outputPath('station-06-round6.png')});
+  await workshop.locator('#queue-reset').click(); await expect(slots.first()).toBeFocused(); await expect(run).toBeDisabled();
+  await expect(page.locator('#next-station')).toBeEnabled();
+});
+
 test('blocked storage does not prevent play and reports an unavailable map',async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Storage disabled','SecurityError');}}));
   await page.reload();
