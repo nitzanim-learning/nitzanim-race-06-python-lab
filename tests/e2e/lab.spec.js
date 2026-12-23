@@ -938,3 +938,28 @@ test('optional and or card filter includes both conditions in or',async({page},t
   await expect(outputs).toHaveText(Array(4).fill('טרם נבדק')); await expect(source).toBeHidden();
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
 });
+
+test('optional packing tray keeps a list together or adds both items separately',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'), outer=practice.locator(':scope > summary'); await outer.click();
+  const card=practice.locator('#packing-tray'), inner=card.locator(':scope > summary'); await inner.press('Enter');
+  const results=card.locator('#tray-results'), feedback=card.locator('#tray-feedback');
+  const src=card.locator('#tray-code'), codes=card.locator('#tray-code-details'), items=card.locator('#tray-slots > li:visible');
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(results).toBeHidden();
+  await card.locator('[data-tray-method=append]').press('Enter');
+  await expect(items).toHaveText(['מפה','חבילה: פנס ומפתח']); await expect(feedback).toContainText('2');
+  await expect(card.locator('#tray-output')).toHaveText("['map', ['lamp', 'key']]");
+  await codes.locator('summary').press('Enter'); await expect(src).toContainText('tray.append(pack)');
+  await card.locator('[data-tray-method=extend]').click();
+  await expect(items).toHaveText(['מפה','פנס','מפתח']); await expect(feedback).toContainText('3');
+  const positions=await items.evaluateAll(cells=>cells.map(cell=>cell.getBoundingClientRect().left));
+  expect(positions[0]).toBeLessThan(positions[1]); expect(positions[1]).toBeLessThan(positions[2]);
+  await expect(src).toContainText('tray.extend(pack)'); await expect(card.locator('#tray-output')).toHaveText("['map', 'lamp', 'key']");
+  const audit=await new AxeBuilder({page}).include('#packing-tray').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]); await card.screenshot({path:testInfo.outputPath('station-06-round30.png')});
+  await outer.click(); await outer.click(); await inner.click(); await expect(results).toBeHidden();
+  await expect(card.locator('[aria-pressed=true]')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);
+});
