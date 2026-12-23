@@ -230,3 +230,35 @@ document.addEventListener('click', event => {
   parent.querySelector('[data-practice-skip]').addEventListener('click',close);
   reset();
 })();
+
+(() => {
+  const panel=document.getElementById('list-sharing');
+  if(!panel) return;
+  const get=id=>document.getElementById(`sharing-${id}`);
+  const pick=get('mode'), code=get('code'), result=get('results'), status=get('status');
+  const buttons=[...panel.querySelectorAll('[data-sharing]')];
+  const statements={alias:'spare = cargo',copy:'spare = cargo.copy()'};
+  const display=list=>`[${list.map(item=>`"${item}"`).join(', ')}]`;
+  function paint() {
+    result.hidden=true; status.textContent='';
+    code.textContent=`cargo = ["map"]\n${statements[pick.value]||'# בחרו שורת קוד'}\nspare.append("lamp")\nprint(cargo)\nprint(spare)`;
+    buttons.forEach(button=>{button.disabled=!statements[pick.value];});
+  }
+  function reset() { pick.value=''; paint(); }
+  pick.addEventListener('change',paint);
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    if(!panel.open || button.disabled) return;
+    const cargo=['map'], spare=pick.value==='alias'?cargo:cargo.slice();
+    spare.push('lamp');
+    get('cargo').textContent=display(cargo); get('spare').textContent=display(spare); result.hidden=false;
+    const shared=cargo===spare, predictedShared=button.dataset.sharing==='yes';
+    const detail=shared?'שני שמות מצביעים לאותה רשימה. השינוי מופיע בשניהם.':'נוצר עותק נפרד. הפנס נוסף רק לעותק.';
+    status.textContent=`${shared===predictedShared?'נכון.':'הפלט שונה מהניבוי.'} ${detail}`;
+  }));
+  const practice=panel.parentElement.closest('details');
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open) reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open) close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+  reset();
+})();
