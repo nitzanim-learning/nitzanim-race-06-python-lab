@@ -126,3 +126,7 @@
 #sort-results[hidden], #sort-reveal[hidden], #sort-note:empty { display: none; }
 #sort-dispatch .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
 #sort-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+#sensor-vote-results { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+#sensor-vote :is(#sensor-vote-run, #sensor-vote-readings, #sensor-vote-results, #sensor-vote-reveal)[hidden], #sensor-vote-note:empty { display: none; }
+#sensor-vote .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
+#sensor-vote-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
