@@ -285,6 +285,9 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 .robot-cell{display:grid;place-items:center;aspect-ratio:1;color:var(--dim);font:750 1.25rem/1 var(--he);background:#202943;border:1px solid #51618b;border-radius:6px}
 .robot-cell.blocked{color:var(--pink);background:repeating-linear-gradient(135deg,#352540,#352540 5px,#201e32 5px,#201e32 10px)}.robot-cell.special{color:var(--peach)}
 .robot-cell.current{border:2px solid var(--cyan);box-shadow:inset 0 0 0 2px #1d3559;background:#233e59}.robot-cell.current::before{content:'●';color:var(--cyan);font-size:1rem}.robot-cell.current:has(span:not(:empty)){gap:0;align-content:center}
+.queue-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px}
+.queue-slots label{display:grid;gap:4px;font-size:.9rem}.queue-slots select{width:100%;min-height:44px;padding:4px;color:var(--text);background:#212a45;border:1px solid #687ba8;border-radius:6px}
+.queue-slots select[aria-invalid=true]{border:2px solid var(--pink)}#queue-code{padding:8px;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--cyan)}
 .directions{display:grid;grid-template-columns:repeat(4,minmax(48px,1fr));gap:5px;width:min(100%,300px);margin:8px 0}.directions button{padding:4px;font:700 1.15rem var(--he)}
 .finale{background:radial-gradient(ellipse at 85% 0,#322052 0,transparent 45rem),#16192e}.finale .eyebrow{color:var(--pink)}
 .pulse-pad{max-width:410px}.pulse-tap{display:grid;place-items:center;margin:12px auto;width:clamp(110px,29vw,158px);aspect-ratio:1;border-radius:50%;font-weight:800;padding:9px;border:3px solid var(--pink);color:#fff;background:#392757}.pulse-tap.on{background:#ffd5f1;color:#231331;box-shadow:0 0 24px #ff9ce37a}
@@ -299,8 +302,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.14">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.14">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.15">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.15">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -494,6 +497,18 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     <p>בחרו את הקלט והסבירו מה מצפים לקבל ומה יקרה בקוד כפי שהוא.</p>
     <div class="race-practice-actions" role="group" aria-label="בחרו תשובה"><button type="button" data-practice-answer="false" aria-pressed="false" dir="ltr">[7]</button><button type="button" data-practice-answer="true" aria-pressed="false" dir="ltr">[]</button><button type="button" data-practice-answer="false" aria-pressed="false" dir="ltr">[0, 2]</button></div><p data-practice-feedback role="status" aria-live="polite"></p>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
+  </div>
+</details>
+<details class="race-practice" id="robot-workshop" hidden>
+  <summary>משימת בונוס: תכנתו מסלול לרובוט</summary>
+  <div class="race-practice-body">
+    <p id="queue-rules">כתבו עד חמש פקודות כדי לאסוף סוללה ולהגיע ליעד. כל פקודה יכולה להזיז את הרובוט משבצת אחת או שתיים לאותו כיוון. הוא לא יכול לעבור דרך קיר. אפשר לדלג: זה לא משנה את תוצאת המרוץ.</p>
+    <div id="queue-map" class="robot-grid" dir="ltr" role="img" aria-label="מפת המסלול"></div>
+    <p class="legend">● רובוט · S התחלה · + סוללה · ✓ נאספה · F יעד · × קיר · ◦ מסלול</p>
+    <fieldset id="queue-slots" class="queue-slots" aria-describedby="queue-rules"><legend>התוכנית לפי הסדר</legend></fieldset>
+    <pre id="queue-code" class="code-shell" dir="ltr" tabindex="0" aria-label="התוכנית בקוד"></pre>
+    <div class="actions"><button class="secondary" id="queue-run" type="button" disabled>הריצו את התוכנית</button><button class="secondary" id="queue-reset" type="button">נקו את הפקודות</button></div>
+    <p id="queue-status" class="robot-info" role="status" aria-atomic="true"></p>
   </div>
 </details>
 <div class="certificate" aria-label="פרטי התעודה"><span id="cert-stamp" class="v5-stamp">הושלם</span>
@@ -1446,8 +1461,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.14"></script>
-<script src="./js/v5.js?v=5.0.14"></script>
+<script src="./js/v5-core.js?v=5.0.15"></script>
+<script src="./js/v5.js?v=5.0.15"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -1492,6 +1507,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     stopArcade(); stopPulse(); clearInterval(hintClock);
     const which = legacy ? 'python' : state.phase;
     $('practice-06').hidden = which !== 'finish' || demo || state.pulse !== 100 || state.finishedAt <= 0;
+    $('robot-workshop').hidden = $('practice-06').hidden;
     for (const key of modes) $(key === 'finish' ? key : `view-${key}`).hidden = key !== which;
     for (const node of phaseNames) {
       const progress = modes.indexOf(state.phase) - modes.indexOf(node.dataset.phase);
@@ -2065,6 +2081,80 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
       for (const { target } of records) addModalLink(target);
     }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   })();
+</script>
+<script>
+(() => {
+  const get = id => document.getElementById(id);
+  const board = get('queue-map'), slots = get('queue-slots'), status = get('queue-status');
+  const run = get('queue-run'), code = get('queue-code');
+  const start = 12, battery = 14, target = 3;
+  const walls = new Set([6,8]);
+  const moves = {
+    right: ['ימינה',0,1], left: ['שמאלה',0,-1], up: ['למעלה',-1,0], down: ['למטה',1,0]
+  };
+  const commands = Object.entries(moves).flatMap(([dir, [name, row, col]]) => [1,2].map(steps => ({dir,name,row,col,steps,key:`${dir}-${steps}`})));
+  const select = Array.from({length:5}, (_,i) => {
+    const label = document.createElement('label'), field = document.createElement('select');
+    label.append(`פקודה ${i+1}`, field);
+    field.append(new Option('לא נבחרה',''), ...commands.map(c => new Option(`${c.name} ${c.steps===1 ? 'פעם אחת' : 'פעמיים'}`,c.key)));
+    slots.append(label); return field;
+  });
+  function paint(at = start, collected = false, visited = new Set()) {
+    const descriptions = [];
+    board.replaceChildren(...Array.from({length:16},(_,i) => {
+      const cell = document.createElement('span');
+      const marker = document.createElement('span');
+      cell.className = `robot-cell${walls.has(i)?' blocked':''}${i===battery||i===target||i===start?' special':''}${i===at?' current':''}`;
+      marker.textContent = walls.has(i) ? '×' : i===battery ? (collected ? '✓' : '+') : i===target ? 'F' : i===start ? 'S' : visited.has(i) ? '◦' : '';
+      cell.append(marker);
+      const place = walls.has(i) ? 'קיר' : i===battery ? (collected ? 'סוללה נאספה' : 'סוללה') : i===target ? 'יעד' : i===start ? 'התחלה' : visited.has(i) ? 'עבר כאן' : 'פנוי';
+      descriptions.push(`${place}${i===at?', רובוט':''}`);
+      return cell;
+    }));
+    board.setAttribute('aria-label', Array.from({length:4},(_,i) => `שורה ${i+1} משמאל לימין: ${descriptions.slice(i*4,i*4+4).join(', ')}`).join('. '));
+  }
+  const program = () => select.map(field => commands.find(c => c.key===field.value));
+  function clearFeedback() { select.forEach(field => {field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby');}); }
+  function update() {
+    const plan = program();
+    const lines = plan.filter(Boolean);
+    run.disabled = lines.length===0;
+    code.hidden = !lines.length;
+    code.textContent = lines.map(c => `move("${c.dir}", steps=${c.steps})`).join('\n');
+    clearFeedback();
+    if (status.textContent) status.textContent = 'התוכנית השתנתה. הריצו אותה שוב כדי לבדוק את המסלול.';
+    paint();
+  }
+  select.forEach(field => field.addEventListener('change',update));
+  get('queue-reset').addEventListener('click', () => {
+    select.forEach(field => {field.value='';}); update();
+    status.textContent = 'התוכנית נקייה. בחרו שוב פקודות.'; select[0].focus();
+  });
+  run.addEventListener('click', () => {
+    clearFeedback();
+    const plan = program(), visited = new Set([start]);
+    let at = start, collected = false;
+    function tellFailure(i, step, reason) {
+      select[i].setAttribute('aria-invalid','true'); select[i].setAttribute('aria-describedby','queue-status');
+      status.textContent = `פקודה ${i+1} נעצרה בצעד ${step}: ${reason}. תקנו את הפקודה והמשיכו לבדוק.`;
+      paint(at,collected,visited);
+    }
+    for (let i=0; i<plan.length; i++) {
+      const cmd = plan[i];
+      if (!cmd) continue;
+      for (let step=1; step<=cmd.steps; step++) {
+        const row = Math.floor(at/4)+cmd.row, col = at%4+cmd.col;
+        if (row<0 || row>3 || col<0 || col>3) return tellFailure(i,step,'מעבר לגבול הלוח');
+        const next = row*4+col;
+        if (walls.has(next)) return tellFailure(i,step,'יש קיר בדרך');
+        at = next; visited.add(at); collected ||= at===battery;
+      }
+    }
+    paint(at,collected,visited);
+    status.textContent = at===target && collected ? 'הצלחתן! הרובוט אסף את הסוללה והגיע ליעד.' : at===target ? 'הרובוט הגיע ליעד בלי סוללה. שנו את המסלול כדי לעבור דרכה.' : `${collected?'הסוללה נאספה. ':''}הרובוט עדיין לא ביעד. בדקו איפה הוא עצר ושנו את הפקודות.`;
+  });
+  update();
+})();
 </script>
 </body>
 </html>
