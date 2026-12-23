@@ -554,3 +554,56 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('loop-fork');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const buttons=[...panel.querySelectorAll('[data-loop-mode]')], slots=panel.querySelector('#loop-fork-slots');
+  const cells=[...slots.querySelectorAll('li')], next=panel.querySelector('#loop-fork-next');
+  const note=panel.querySelector('#loop-fork-note'), code=panel.querySelector('#loop-fork-code'), detail=panel.querySelector('#loop-fork-code-panel');
+  const gear=['map','?','lamp','key'], labels=['המפה נאספה','','הפנס נאסף','המפתח נאסף'];
+  let mode='', step=0;
+  const status=(cell,text,state)=>{
+    cell.querySelector('span').textContent=text;
+    if(state)cell.dataset.loopState=state;else delete cell.dataset.loopState;
+  };
+  function reset(){
+    mode='';step=0;slots.hidden=true;next.hidden=true;next.removeAttribute('aria-disabled');
+    note.textContent='';code.textContent='';detail.open=false;detail.hidden=true;
+    cells.forEach(cell=>status(cell,'טרם נבדק',''));
+    buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    reset();mode=button.dataset.loopMode;button.setAttribute('aria-pressed','true');
+    slots.hidden=false;next.hidden=false;next.textContent='בדקו את הפריט הבא';
+  }));
+  function finish(message){
+    next.setAttribute('aria-disabled','true');next.textContent='הלולאה הסתיימה';
+    note.textContent=message;
+    code.textContent=['gear = ["map", "?",', '        "lamp", "key"]','picked = []','for item in gear:', '    if item == "?":', `        ${mode}`, '    picked.append(item)', 'print(picked)'].join('\n');
+    detail.hidden=false;
+  }
+  next.addEventListener('click',()=>{
+    if(!mode||next.getAttribute('aria-disabled')==='true')return;
+    const i=step++;
+    if(gear[i]==='?'&&mode==='break'){
+      status(cells[i],'כאן נעצרה הלולאה','stop');
+      cells.slice(step).forEach(cell=>status(cell,'לא נבדק','unvisited'));
+      finish('התווית עצרה את הלולאה. הפנס והמפתח לא נבדקו. רק המפה נאספה.');
+    }else if(gear[i]==='?'){
+      status(cells[i],'דולג','skipped');note.textContent='הלולאה דילגה על הפריט הזה. הפריט הבא הוא הפנס.';
+    }else{
+      status(cells[i],'נאסף','kept');
+      if(step===gear.length)finish('המפה, הפנס והמפתח נאספו. רק הפריט עם התווית הלא קריאה דולג.');
+      else note.textContent=`${labels[i]}. הלולאה יכולה לעבור לפריט הבא.`;
+    }
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
