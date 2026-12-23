@@ -502,3 +502,55 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('zip-trace');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const buttons=[...panel.querySelectorAll('[data-zip-input]')];
+  const table=panel.querySelector('#zip-table'), body=table.tBodies[0], next=panel.querySelector('#zip-next');
+  const note=panel.querySelector('#zip-note'), code=panel.querySelector('#zip-code'), reveal=panel.querySelector('#zip-reveal');
+  const gear=['map','lamp','key'], options={full:['red','blue','green'],reverse:['green','blue','red'],short:['red','blue']};
+  const names={map:'מפה',lamp:'פנס',key:'מפתח',red:'אדום',blue:'כחול',green:'ירוק'};
+  let colors=null, stage=0;
+  function reset(){
+    colors=null;stage=0;body.replaceChildren();table.hidden=true;next.hidden=true;next.removeAttribute('aria-disabled');
+    note.textContent='';code.textContent='';reveal.open=false;reveal.hidden=true;
+    buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  }
+  function finish(message){
+    next.setAttribute('aria-disabled','true');next.textContent='החיבור הסתיים';note.textContent=message;
+    const list=values=>JSON.stringify(values).replaceAll(',',', ');
+    code.textContent=[`gear = ${list(gear)}`,`colors = ${list(colors)}`,'pairs = list(zip(','  gear, colors))','print(pairs)'].join('\n');
+    reveal.hidden=false;
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    reset();colors=options[button.dataset.zipInput];button.setAttribute('aria-pressed','true');
+    [...gear].forEach((item,i)=>{
+      const row=body.insertRow(), header=document.createElement('th');
+      header.scope='row';header.textContent=String(i);row.append(header);
+      row.insertCell().textContent=names[item];row.insertCell().textContent=names[colors[i]]??'אין צבע';row.insertCell().textContent='טרם נבדק';
+    });
+    table.hidden=false;next.hidden=false;next.textContent='בדקו מקום 0';
+  }));
+  next.addEventListener('click',()=>{
+    if(!colors||next.getAttribute('aria-disabled')==='true')return;
+    const i=stage++, row=body.rows[i];
+    if(i===colors.length){
+      row.dataset.zipState='leftover';row.cells[3].textContent='בלי זוג';
+      finish('יצאו 2 זוגות. המפתח לא נכנס לתוצאה, כי אין צבע במקום 2. המפתח עדיין ברשימת הציוד.');
+    }else{
+      row.dataset.zipState='paired';row.cells[3].textContent='נוצר זוג';
+      const pair=`במקום ${i} התחברו ${names[gear[i]]} וצבע ${names[colors[i]]}.`;
+      if(stage===gear.length)finish(`${pair} יצאו 3 זוגות.`);
+      else {note.textContent=pair;next.textContent=`בדקו מקום ${stage}`;}
+    }
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
