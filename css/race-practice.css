@@ -56,3 +56,9 @@
 #swap-table caption { text-align: start; margin-block-end: 0.4rem; }
 #swap-table :is(th, td) { padding: 0.35rem 0.25rem; text-align: center; border-block-end: 1px solid #815fc2; }
 #swap-table td:first-child { white-space: nowrap; font-family: monospace; }
+
+#sharing-results[hidden] { display: none; }
+#sharing-results { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+#list-sharing .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
+#sharing-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+#sharing-results span { display: inline-block; }
