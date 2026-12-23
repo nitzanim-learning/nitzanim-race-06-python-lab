@@ -715,3 +715,26 @@ test('parameter board uses two distinct inputs in the same function and keeps dr
   await level.selectOption('basic'); await expect(slots.first()).toHaveValue('right-2');
   await level.selectOption('parameter'); await expect(slots.first()).toHaveValue('up-1'); await expect(slots.nth(1)).toHaveValue('up-2');
 });
+
+test('workshop route menu groups concepts and offers a next route only after success',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const shop=page.locator('#robot-workshop'); await shop.locator(':scope > summary').click();
+  const slots=shop.locator('#queue-slots select'), level=shop.locator('#queue-level'), run=shop.locator('#queue-run');
+  const next=shop.locator('#queue-next'), status=shop.locator('#queue-status');
+  await expect(level.locator('optgroup').first()).toHaveAttribute('label','פקודות ותנאים');
+  await expect(level.locator('optgroup').last()).toHaveAttribute('label','לולאות ופונקציות');
+  await expect(level.locator('option')).toHaveCount(6); await expect(next).toBeHidden();
+  await slots.first().selectOption('left-1'); await run.click(); await expect(next).toBeHidden();
+  const good=['right-2','right-1','up-2','up-1'];
+  for(const [i,command] of good.entries()) await slots.nth(i).selectOption(command);
+  await run.click(); await expect(status).toContainText('הצלחתן'); await expect(level).toHaveValue('basic');
+  await expect(next).toHaveText('למסלול נוסף: שער עם תנאי');
+  await shop.locator('#queue-next-wrap').screenshot({path:testInfo.outputPath('station-06-round20.png')});
+  await next.press('Enter'); await expect(level).toHaveValue('gate'); await expect(level).toBeFocused();
+  await expect(next).toBeHidden(); await level.selectOption('basic');
+  await expect(slots.first()).toHaveValue('right-2'); await expect(slots.nth(3)).toHaveValue('up-1');
+  await run.click(); await expect(next).toBeVisible();
+  await slots.first().selectOption('right-1'); await expect(next).toBeHidden();
+  await level.selectOption('parameter'); await slots.first().selectOption('up-1'); await slots.nth(1).selectOption('up-2');
+  await run.click(); await expect(status).toContainText('הצלחתן'); await expect(next).toBeHidden();
+});
