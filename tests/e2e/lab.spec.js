@@ -998,3 +998,35 @@ test('optional removal row compares the first value match with exact position',a
   await context.setOffline(true); await page.reload(); await outer.click(); await card.locator(':scope > summary').click();
   await card.locator('[data-removal-method=pop]').click(); await expect(outlet).toHaveText(wanted.pop.result);
 });
+
+test('optional guard trace skips the second check only on an empty list',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'), outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#guard-trace'), heading=panel.locator(':scope > summary');await heading.click();
+  const next=panel.locator('#guard-next'), left=panel.locator('#guard-left'), right=panel.locator('#guard-right');
+  const code=panel.locator('#guard-code'), reveal=panel.locator('#guard-reveal'), feedback=panel.locator('#guard-feedback');
+  const select=input=>panel.locator(`[data-guard-input=${input}]`);
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));await expect(next).toBeHidden();
+  for(const [input,expected] of [['empty','לא נבדק'],['lamp','True'],['map','False']]){
+    await select(input).click();await expect(right).toHaveText('טרם נבדק');await expect(reveal).toBeHidden();
+    if(testInfo.project.use.hasTouch)await next.tap();else await next.press('Enter');
+    if(input!=='empty'){
+      await expect(left).toHaveText('True');await expect(right).toHaveText('טרם נבדק');
+      await expect(next).toHaveText('הריצו בדיקה שנייה');await next.press('Enter');
+    }else await expect(left).toHaveText('False');
+    await expect(next).toHaveAttribute('aria-disabled','true');await expect(right).toHaveText(expected);
+    await expect(feedback).toContainText(input==='lamp'?'True':'False');
+    await reveal.locator('summary').click();await expect(code).toContainText('and items[0] == "lamp"');
+    if(input==='empty'){
+      const audit=await new AxeBuilder({page}).include('#guard-trace').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+      expect(audit.violations.map(issue=>[issue.id,issue.nodes.map(node=>node.target)])).toEqual([]);
+      await panel.screenshot({path:testInfo.outputPath('station-06-round32.png')});
+    }
+  }
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(next).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller && await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select('empty').click();await next.click();
+  await expect(right).toHaveText('לא נבדק');
+});

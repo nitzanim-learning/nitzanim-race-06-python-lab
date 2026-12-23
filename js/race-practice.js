@@ -459,3 +459,46 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('guard-trace');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const buttons=[...panel.querySelectorAll('[data-guard-input]')];
+  const steps=panel.querySelector('#guard-steps'), next=panel.querySelector('#guard-next');
+  const left=panel.querySelector('#guard-left'), right=panel.querySelector('#guard-right');
+  const feedback=panel.querySelector('#guard-feedback'), code=panel.querySelector('#guard-code'), reveal=panel.querySelector('#guard-reveal');
+  const inputs={empty:[],lamp:['lamp','map'],map:['map','lamp']};
+  let items=[], stage=0;
+  function reset(){
+    items=[];stage=0;steps.hidden=true;next.hidden=true;next.removeAttribute('aria-disabled');
+    feedback.textContent='';reveal.open=false;reveal.hidden=true;code.textContent='';
+    buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    reset();items=inputs[button.dataset.guardInput];stage=1;
+    button.setAttribute('aria-pressed','true'); left.textContent='טרם נבדק'; right.textContent='טרם נבדק';
+    steps.hidden=false;next.hidden=false;next.textContent='הריצו בדיקה ראשונה';
+  }));
+  function finish(message){
+    stage=3;next.setAttribute('aria-disabled','true');next.textContent='הבדיקה הסתיימה';
+    code.textContent=[`items = ${JSON.stringify(items).replaceAll(',', ', ')}`,'has_item = len(items) > 0','result = (has_item','    and items[0] == "lamp")','print(result)'].join('\n');
+    reveal.hidden=false;feedback.textContent=message;
+  }
+  next.addEventListener('click',()=>{
+    if(stage===1){
+      if(items.length>0){left.textContent='True';stage=2;next.textContent='הריצו בדיקה שנייה';feedback.textContent='יש פריט, ולכן פייתון ממשיכה לבדיקה השנייה.';}
+      else {left.textContent='False';right.textContent='לא נבדק';finish('התוצאה: False. הרשימה ריקה, ופייתון לא מנסה לגשת לתא 0.');}
+    }else if(stage===2){
+      const isLamp=items[0]==='lamp';right.textContent=isLamp?'True':'False';
+      finish(isLamp?'התוצאה: True. יש פריט, והוא פנס.':'התוצאה: False. יש פריט, אבל הוא מפה. הבדיקה השנייה כן רצה.');
+    }else return;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=feedback.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
