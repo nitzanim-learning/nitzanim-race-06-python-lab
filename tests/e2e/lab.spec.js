@@ -865,3 +865,28 @@ test('optional boundary lab finds the equality mismatch and checks both neighbor
   await practice.locator(':scope > summary').click(); await practice.locator(':scope > summary').click();
   await card.locator(':scope > summary').click(); await expect(fix).toBeHidden(); await expect(input(3)).toHaveAttribute('aria-pressed','false');
 });
+
+test('optional text total predicts joining versus adding quoted digits',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'), outer=practice.locator(':scope > summary');
+  await outer.click();
+  const card=practice.locator('#text-or-total'), inner=card.locator(':scope > summary');
+  await inner.press('Enter');
+  await expect(card.locator('#total-example')).toContainText('left = "8"');
+  const results=card.locator('#total-results'), feedback=card.locator('#total-feedback');
+  const sum=card.locator('[data-text-total=sum]'), join=card.locator('[data-text-total=join]');
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(results).toBeHidden();
+  await sum.click(); await expect(results).toBeVisible(); await expect(feedback).toContainText('אילו שני הערכים היו מספרים');
+  await expect(card.locator('#total-joined')).toHaveText('84'); await expect(card.locator('#total-summed')).toHaveText('12');
+  await expect(results).toContainText('int(left) + int(right)');
+  await join.press('Enter'); await expect(join).toHaveAttribute('aria-pressed','true'); await expect(sum).toHaveAttribute('aria-pressed','false');
+  await expect(feedback).toContainText('מצמיד את שני קטעי הטקסט');
+  const audit=await new AxeBuilder({page}).include('#text-or-total').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await card.screenshot({path:testInfo.outputPath('station-06-round27.png')});
+  await outer.click(); await outer.click(); await inner.click();
+  await expect(results).toBeHidden(); await expect(card.locator('[aria-pressed=true]')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+});
