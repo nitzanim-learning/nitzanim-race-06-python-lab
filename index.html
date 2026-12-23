@@ -305,8 +305,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.21">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.21">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.22">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.22">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -525,10 +525,11 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   <div class="race-practice-body">
     <p class="race-practice-note">אם המרוץ עוד נמשך, הזמן הכללי ממשיך לרוץ גם אחרי סיום התחנה. המשיכו לתחנה הבאה ושמרו את הבונוס לאחרי המרוץ.</p>
     <p id="queue-rules">כתבו עד חמש פקודות כדי לאסוף סוללה ולהגיע ליעד. כל פקודה יכולה להזיז את הרובוט משבצת אחת או שתיים לאותו כיוון. הוא לא יכול לעבור דרך קיר. אפשר לדלג.</p>
-    <label class="queue-level">בחרו מסלול <select id="queue-level"><option value="basic">1. איסוף סוללה</option><option value="gate">2. שער עם תנאי</option></select></label>
+    <label class="queue-level">בחרו מסלול <select id="queue-level"><option value="basic">1. איסוף סוללה</option><option value="gate">2. שער עם תנאי</option><option value="checkpoint">3. תחנת בדיקה לפני הסוללה</option></select></label>
     <p id="queue-gate-note" class="forecast" hidden><strong>שער עם תנאי:</strong> השער נפתח רק אחרי שאוספים סוללה. בקוד, <bdi dir="ltr"><code>if has_battery:</code></bdi> בודק אם התנאי מתקיים.</p>
+    <p id="queue-checkpoint-note" class="forecast" hidden><strong>הסדר חשוב:</strong> עברו בתחנת הבדיקה, אספו סוללה ורק אז הגיעו ליעד. אפשר לעבור בכל תחנה גם באמצע פקודה של שני צעדים.</p>
     <div id="queue-map" class="robot-grid" dir="ltr" role="img" tabindex="-1" aria-label="מפת המסלול"></div>
-    <p class="legend">● רובוט · S התחלה · + סוללה · ✓ נאספה · F יעד · × קיר · ◦ מסלול<span id="queue-gate-legend" hidden> · ║ שער סגור · ↔ שער פתוח</span></p>
+    <p class="legend">● רובוט · S התחלה · + סוללה · ✓ נאספה · F יעד · × קיר · ◦ מסלול<span id="queue-gate-legend" hidden> · ║ שער סגור · ↔ שער פתוח</span><span id="queue-checkpoint-legend" hidden> · ◇ תחנת בדיקה · ◆ הבדיקה בוצעה</span></p>
     <details id="queue-repair"><summary>תרגיל רשות: תקנו תוכנית לדוגמה</summary>
       <p id="queue-repair-note" class="forecast">אפשר לטעון דוגמה רק כשהתוכנית ריקה. לפני ההרצה, נסו לשער איפה הרובוט ייעצר. אפשר לתקן פקודה אחת ולנסות שוב.</p>
       <button type="button" class="secondary" id="queue-preset" aria-describedby="queue-repair-note">טענו תוכנית שצריך לתקן</button>
@@ -1507,8 +1508,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.21"></script>
-<script src="./js/v5.js?v=5.0.21"></script>
+<script src="./js/v5-core.js?v=5.0.22"></script>
+<script src="./js/v5.js?v=5.0.22"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -2160,7 +2161,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   let trace=[], frame=0;
   const puzzles = {
     basic:{start:12,battery:14,goal:3,gate:-1,walls:new Set([6,8])},
-    gate:{start:12,battery:0,goal:2,gate:6,walls:new Set([1,7,9,10,11,13,14])}
+    gate:{start:12,battery:0,goal:2,gate:6,walls:new Set([1,7,9,10,11,13,14])},
+    checkpoint:{start:12,battery:1,goal:3,gate:-1,checkpoint:10,walls:new Set([5,9])}
   };
   let current = 'basic';
   const plans = new Map();
@@ -2181,15 +2183,15 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     slots.append(label); return field;
   });
   function paint(at = puzzles[current].start, collected = false, visited = new Set()) {
-    const {start,battery,goal,gate,walls} = puzzles[current];
+    const {start,battery,goal,gate,checkpoint,walls} = puzzles[current];
     const descriptions = [];
     board.replaceChildren(...Array.from({length:16},(_,i) => {
       const cell = document.createElement('span');
       const marker = document.createElement('span');
-      cell.className = `robot-cell${walls.has(i)?' blocked':''}${i===battery||i===goal||i===gate||i===start?' special':''}${i===at?' current':''}`;
-      marker.textContent = walls.has(i) ? '×' : i===battery ? (collected ? '✓' : '+') : i===goal ? 'F' : i===gate ? (collected ? '↔' : '║') : i===start ? 'S' : visited.has(i) ? '◦' : '';
+      cell.className = `robot-cell${walls.has(i)?' blocked':''}${i===battery||i===goal||i===gate||i===start||i===checkpoint?' special':''}${i===at?' current':''}`;
+      marker.textContent = walls.has(i) ? '×' : i===battery ? (collected ? '✓' : '+') : i===goal ? 'F' : i===gate ? (collected ? '↔' : '║') : i===checkpoint ? (visited.has(i) ? '◆' : '◇') : i===start ? 'S' : visited.has(i) ? '◦' : '';
       cell.append(marker);
-      const place = walls.has(i) ? 'קיר' : i===battery ? (collected ? 'סוללה נאספה' : 'סוללה') : i===goal ? 'יעד' : i===gate ? (collected ? 'שער פתוח' : 'שער סגור') : i===start ? 'התחלה' : visited.has(i) ? 'עבר כאן' : 'פנוי';
+      const place = walls.has(i) ? 'קיר' : i===battery ? (collected ? 'סוללה נאספה' : 'סוללה') : i===goal ? 'יעד' : i===gate ? (collected ? 'שער פתוח' : 'שער סגור') : i===checkpoint ? (visited.has(i) ? 'תחנת בדיקה שבוקר בה' : 'תחנת בדיקה שטרם בוקר בה') : i===start ? 'התחלה' : visited.has(i) ? 'עבר כאן' : 'פנוי';
       descriptions.push(`${place}${i===at?', רובוט':''}`);
       return cell;
     }));
@@ -2205,7 +2207,9 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     if (tracePanel.open) traceMap.replaceChildren(...Array.from(board.children, cell=>cell.cloneNode(true)));
     tracePrev.setAttribute('aria-disabled',String(frame===0));
     traceNext.setAttribute('aria-disabled',String(frame===trace.length-1));
-    tracePosition.textContent = `שלב ${frame+1} מתוך ${trace.length}. ${point.caption} שורה ${Math.floor(point.at/4)+1}, טור ${point.at%4+1} משמאל. ${point.collected?'הסוללה נאספה.':'בלי סוללה.'}`;
+    const checkpoint=puzzles[current].checkpoint;
+    const checkpointInfo=checkpoint===undefined?'':point.visited.has(checkpoint)?' הרובוט ביקר בתחנת הבדיקה.':' עוד לא ביקר בתחנת הבדיקה.';
+    tracePosition.textContent = `שלב ${frame+1} מתוך ${trace.length}. ${point.caption} שורה ${Math.floor(point.at/4)+1}, טור ${point.at%4+1} משמאל. ${point.collected?'הסוללה נאספה.':'בלי סוללה.'}${checkpointInfo}`;
   }
   function finishTrace() {
     frame=trace.length-1; tracePanel.hidden=false; showFrame();
@@ -2242,7 +2246,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     const plan = program();
     const lines = plan.filter(Boolean);
     run.disabled = lines.length===0;
-    preset.disabled = lines.length>0;
+    preset.disabled = current==='checkpoint' || lines.length>0;
     code.hidden = !lines.length;
     code.textContent = lines.map(c => `move("${c.dir}", steps=${c.steps})`).join('\n');
     clearFeedback();
@@ -2250,7 +2254,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     paint();
   }
   preset.addEventListener('click',()=>{
-    if(select.some(field=>field.value)) return;
+    if(!repairPlans[current] || select.some(field=>field.value)) return;
     select.forEach((field,i)=>{field.value=repairPlans[current][i];}); update();
     status.textContent='הדוגמה טעונה. איזו פקודה לדעתכן כדאי לבדוק?'; select[0].focus();
   });
@@ -2262,8 +2266,12 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     const gateLevel = current==='gate';
     get('queue-gate-note').hidden = !gateLevel;
     get('queue-gate-legend').hidden = !gateLevel;
+    const checkpointLevel=current==='checkpoint';
+    get('queue-checkpoint-note').hidden=!checkpointLevel;
+    get('queue-checkpoint-legend').hidden=!checkpointLevel;
+    get('queue-repair').hidden=checkpointLevel;
     status.textContent = ''; update();
-    status.textContent = gateLevel ? 'נבחר מסלול שער עם תנאי.' : 'נבחר מסלול איסוף סוללה.';
+    status.textContent = gateLevel ? 'נבחר מסלול שער עם תנאי.' : checkpointLevel ? 'נבחר מסלול עם תחנת בדיקה לפני הסוללה.' : 'נבחר מסלול איסוף סוללה.';
     comparison.open=false; renderComparison();
   });
   get('queue-view-map').addEventListener('click', () => {
@@ -2275,7 +2283,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   });
   run.addEventListener('click', () => {
     clearFeedback();
-    const {start,battery,goal,gate,walls} = puzzles[current];
+    const {start,battery,goal,gate,checkpoint,walls} = puzzles[current];
     const plan = program(), visited = new Set([start]);
     let at = start, collected = false;
     trace=[]; traceFrame(at,collected,visited,'נקודת ההתחלה.');
@@ -2293,6 +2301,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
         const next = row*4+col;
         if (walls.has(next)) return tellFailure(i,step,'יש קיר בדרך');
         if (next===gate && !collected) return tellFailure(i,step,'השער סגור עד שתאספו סוללה');
+        if (next===battery && checkpoint!==undefined && !visited.has(checkpoint)) return tellFailure(i,step,'צריך לבקר בתחנת הבדיקה לפני הסוללה');
         at = next; visited.add(at); collected ||= at===battery;
         traceFrame(at,collected,visited,`פקודה ${i+1}, צעד ${step}.`);
       }
