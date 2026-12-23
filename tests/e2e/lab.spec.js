@@ -1096,3 +1096,28 @@ test('optional loop fork shows the difference between breaking and skipping one 
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select('break').click();
   await next.click();await next.click();await expect(slots.last()).toContainText('לא נבדק');
 });
+
+test('optional sort dispatch compares string order against numeric keys',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'), outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#sort-dispatch'),heading=panel.locator(':scope > summary');await heading.click();
+  const note=panel.locator('#sort-note'),results=panel.locator('#sort-results'),reveal=panel.locator('#sort-reveal');
+  const guess=value=>panel.locator(`[data-sort-guess="${value}"]`);
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));await expect(results).toBeHidden();
+  if(testInfo.project.use.hasTouch)await guess(2).tap();else await guess(2).press('Enter');
+  await expect(note).toContainText('בפועל 10');await expect(guess(2)).toHaveAttribute('aria-pressed','true');
+  await expect(panel.locator('#sort-text-out')).toHaveText('["10", "2", "9"]');
+  await expect(panel.locator('#sort-num-out')).toHaveText('["2", "9", "10"]');
+  await guess(9).click();await expect(note).toContainText('בפועל 10');
+  await guess(10).click();await expect(note).toContainText('נכון');await expect(guess(2)).toHaveAttribute('aria-pressed','false');
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('sorted(meters, key=int)');
+  const audit=await new AxeBuilder({page}).include('#sort-dispatch').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round35.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(results).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await guess(10).click();
+  await expect(panel.locator('#sort-num-out')).toHaveText('["2", "9", "10"]');
+});
