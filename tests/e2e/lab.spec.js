@@ -890,3 +890,29 @@ test('optional text total predicts joining versus adding quoted digits',async({p
   await expect(results).toBeHidden(); await expect(card.locator('[aria-pressed=true]')).toHaveCount(0);
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
 });
+
+test('optional return trace shows which items early return skips',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'), outer=practice.locator(':scope > summary');
+  await outer.click();
+  const card=practice.locator('#return-trace'), inner=card.locator(':scope > summary');
+  await inner.press('Enter');
+  const results=card.locator('#return-trace-results'), feedback=card.locator('#return-trace-output'), code=card.locator('#return-trace-code');
+  const early=card.locator('[data-return-trace=early]'), after=card.locator('[data-return-trace=after]');
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(results).toBeHidden();
+  await early.press('Enter'); await expect(results).toBeVisible(); await expect(feedback).toContainText('הוחזר 0');
+  expect((await code.textContent()).split('\n').at(-1)).toBe('        return count');
+  await expect(results.locator('[data-return-item]')).toHaveText(['לא נספרה','לא הגיעו','לא הגיעו']);
+  await after.click(); await expect(after).toHaveAttribute('aria-pressed','true'); await expect(early).toHaveAttribute('aria-pressed','false');
+  expect((await code.textContent()).split('\n').at(-1)).toBe('    return count');
+  await expect(results.locator('[data-return-item]')).toHaveText(['לא נספרה','נספר','נספר']);
+  await expect(feedback).toContainText('הוחזר 2');
+  const audit=await new AxeBuilder({page}).include('#return-trace').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await card.screenshot({path:testInfo.outputPath('station-06-round28.png')});
+  await outer.click(); await outer.click(); await inner.click();
+  await expect(results).toBeHidden(); await expect(card.locator('[aria-pressed=true]')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+});

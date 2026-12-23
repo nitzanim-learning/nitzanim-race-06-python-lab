@@ -322,3 +322,42 @@ document.addEventListener('click', event => {
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
   reset();
 })();
+
+(() => {
+  const panel=document.getElementById('return-trace');
+  if(!panel) return;
+  const practice=panel.parentElement.closest('details');
+  const code=panel.querySelector('#return-trace-code');
+  const buttons=[...panel.querySelectorAll('[data-return-trace]')];
+  const items=[...panel.querySelectorAll('[data-return-item]')];
+  const results=panel.querySelector('#return-trace-results');
+  const feedback=panel.querySelector('#return-trace-output');
+  const pack=['map','lamp','lamp'];
+  function renderLine(early) {
+    code.textContent=['def lamps(items):','    count = 0','    for item in items:', '        if item == "lamp":','            count += 1',`${early?'        ':'    '}return count`].join('\n');
+  }
+  function reset() {
+    for(const button of buttons) button.setAttribute('aria-pressed','false');
+    for(const item of items) item.textContent='';
+    renderLine(true); results.hidden=true; feedback.textContent='';
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const early=button.dataset.returnTrace==='early';
+    const visited=early?1:pack.length;
+    let count=0;
+    renderLine(early);
+    for(const choice of buttons) choice.setAttribute('aria-pressed',String(choice===button));
+    pack.forEach((item,index)=>{
+      const seen=index<visited;
+      if(seen && item==='lamp') count++;
+      items[index].textContent=!seen?'לא הגיעו':item==='lamp'?'נספר':'לא נספרה';
+    });
+    results.hidden=false;
+    feedback.textContent=early?`הוחזר ${count}. הפונקציה יצאה אחרי שבדקה רק את המפה.`:`הוחזר ${count}. הלולאה בדקה את כל הפריטים לפני החזרת הסכום.`;
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open) reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open) close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+  reset();
+})();
