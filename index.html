@@ -306,8 +306,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.25">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.25">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.26">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.26">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -534,10 +534,11 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   <div class="race-practice-body">
     <p class="race-practice-note">אם המרוץ עוד נמשך, הזמן הכללי ממשיך לרוץ גם אחרי סיום התחנה. המשיכו לתחנה הבאה ושמרו את הבונוס לאחרי המרוץ.</p>
     <p id="queue-rules">כתבו עד חמש פקודות כדי לאסוף סוללה ולהגיע ליעד. כל פקודה יכולה להזיז את הרובוט משבצת אחת או שתיים לאותו כיוון. הוא לא יכול לעבור דרך קיר. אפשר לדלג.</p>
-    <label class="queue-level">בחרו מסלול <select id="queue-level"><option value="basic">1. איסוף סוללה</option><option value="gate">2. שער עם תנאי</option><option value="checkpoint">3. תחנת בדיקה לפני הסוללה</option><option value="loop">4. אתגר הלולאה</option></select></label>
+    <label class="queue-level">בחרו מסלול <select id="queue-level"><option value="basic">1. איסוף סוללה</option><option value="gate">2. שער עם תנאי</option><option value="checkpoint">3. תחנת בדיקה לפני הסוללה</option><option value="loop">4. אתגר הלולאה</option><option value="helper">5. פונקציה בשימוש חוזר</option></select></label>
     <p id="queue-gate-note" class="forecast" hidden><strong>שער עם תנאי:</strong> השער נפתח רק אחרי שאוספים סוללה. בקוד, <bdi dir="ltr"><code>if has_battery:</code></bdi> בודק אם התנאי מתקיים.</p>
     <p id="queue-checkpoint-note" class="forecast" hidden><strong>הסדר חשוב:</strong> עברו בתחנת הבדיקה, אספו סוללה ורק אז הגיעו ליעד. אפשר לעבור בכל תחנה גם באמצע פקודה של שני צעדים.</p>
     <p id="queue-loop-note" class="forecast" hidden><strong>לולאה:</strong> בחרו שתי פקודות והרובוט יבצע את אותו זוג פעמיים, באותו סדר. אספו את הסוללה והגיעו ליעד. שורת <bdi dir="ltr"><code>for _ in range(2):</code></bdi> בקוד אומרת לחזור על הפקודות שמתחתיה פעמיים.</p>
+    <p id="queue-helper-note" class="forecast" hidden><strong>פונקציה בשימוש חוזר:</strong> הגדירו שתי פקודות בשם <bdi dir="ltr"><code>hop()</code></bdi>. הרובוט יבצע אותן, אחר כך יבצע פקודה נפרדת, ואז יקרא לאותה פונקציה שוב. אספו את הסוללה והגיעו ליעד.</p>
     <div id="queue-map" class="robot-grid" dir="ltr" role="img" tabindex="-1" aria-label="מפת המסלול"></div>
     <p class="legend">● רובוט · S התחלה · + סוללה · ✓ נאספה · F יעד · × קיר · ◦ מסלול<span id="queue-gate-legend" hidden> · ║ שער סגור · ↔ שער פתוח</span><span id="queue-checkpoint-legend" hidden> · ◇ תחנת בדיקה · ◆ הבדיקה בוצעה</span></p>
     <details id="queue-repair"><summary>תרגיל רשות: תקנו תוכנית לדוגמה</summary>
@@ -1524,8 +1525,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.25"></script>
-<script src="./js/v5.js?v=5.0.25"></script>
+<script src="./js/v5-core.js?v=5.0.26"></script>
+<script src="./js/v5.js?v=5.0.26"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -2192,7 +2193,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     basic:{start:12,battery:14,goal:3,gate:-1,walls:new Set([6,8])},
     gate:{start:12,battery:0,goal:2,gate:6,walls:new Set([1,7,9,10,11,13,14])},
     checkpoint:{start:12,battery:1,goal:3,gate:-1,checkpoint:10,walls:new Set([5,9])},
-    loop:{start:12,battery:9,goal:6,gate:-1,walls:new Set([4,7,10,13])}
+    loop:{start:12,battery:9,goal:6,gate:-1,walls:new Set([4,7,10,13])},
+    helper:{start:12,battery:9,goal:7,gate:-1,walls:new Set([4,5,11,13])}
   };
   let current = 'basic';
   const plans = new Map();
@@ -2250,7 +2252,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   const program = () => select.map(field => commands.find(c => c.key===field.value));
   function renderComparison() {
     const runs=comparisons.get(current) || [];
-    comparison.hidden = current==='loop' || runs.length===0;
+    comparison.hidden = ['loop','helper'].includes(current) || runs.length===0;
     comparisonTable.hidden = runs.length<2;
     budget.hidden = current!=='basic' || runs.length===0;
     comparisonTable.tBodies[0].replaceChildren(...runs.map((entry,index)=>{
@@ -2274,14 +2276,18 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   function update() {
     trace=[]; frame=0; tracePanel.hidden=true; tracePanel.open=false; tracePosition.textContent='';
     const plan = program();
-    const loop = current==='loop';
-    const lines = (loop ? plan.slice(0,2) : plan).filter(Boolean);
-    run.disabled = loop ? lines.length!==2 : lines.length===0;
+    const loop = current==='loop', helper=current==='helper';
+    const required = helper ? 3 : loop ? 2 : 0;
+    const lines = (required ? plan.slice(0,required) : plan).filter(Boolean);
+    run.disabled = required ? lines.length!==required : lines.length===0;
     clearPrediction(); predictRow.disabled=run.disabled; predictCol.disabled=run.disabled;
     preset.disabled = !repairPlans[current] || lines.length>0;
-    code.hidden = loop ? lines.length!==2 : !lines.length;
+    code.hidden = run.disabled;
     const codeLines = lines.map(c => `move("${c.dir}", steps=${c.steps})`);
-    code.textContent = loop ? ['for _ in range(2):',...codeLines.map(line=>`    ${line}`)].join('\n') : codeLines.join('\n');
+    if(helper && !run.disabled) {
+      const [first,second,between]=codeLines;
+      code.textContent=['def hop():',`    ${first}`,`    ${second}`,'','hop()',between,'hop()'].join('\n');
+    } else code.textContent = loop ? ['for _ in range(2):',...codeLines.map(line=>`    ${line}`)].join('\n') : codeLines.join('\n');
     clearFeedback();
     if (status.textContent) status.textContent = 'התוכנית השתנתה. הריצו אותה שוב כדי לבדוק את המסלול.';
     paint();
@@ -2302,14 +2308,20 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     const checkpointLevel=current==='checkpoint';
     get('queue-checkpoint-note').hidden=!checkpointLevel;
     get('queue-checkpoint-legend').hidden=!checkpointLevel;
-    const loopLevel=current==='loop';
+    const loopLevel=current==='loop', helperLevel=current==='helper';
     get('queue-loop-note').hidden=!loopLevel;
+    get('queue-helper-note').hidden=!helperLevel;
     get('queue-repair').hidden=!repairPlans[current];
-    get('queue-rules').hidden=loopLevel;
-    slots.setAttribute('aria-describedby',loopLevel?'queue-loop-note':'queue-rules');
-    select.forEach((field,i)=>{field.parentElement.hidden=loopLevel && i>=2;});
+    get('queue-rules').hidden=loopLevel || helperLevel;
+    slots.setAttribute('aria-describedby',helperLevel?'queue-helper-note':loopLevel?'queue-loop-note':'queue-rules');
+    const helperLabels=['פקודה ראשונה בפונקציה','פקודה שנייה בפונקציה','פקודה בין הקריאות'];
+    select.forEach((field,i)=>{
+      const label=field.parentElement;
+      label.hidden=(loopLevel && i>=2) || (helperLevel && i>=3);
+      label.firstChild.textContent=helperLevel && i<3 ? helperLabels[i] : `פקודה ${i+1}`;
+    });
     status.textContent = ''; update();
-    status.textContent = loopLevel ? 'נבחר מסלול הלולאה.' : gateLevel ? 'נבחר מסלול שער עם תנאי.' : checkpointLevel ? 'נבחר מסלול עם תחנת בדיקה לפני הסוללה.' : 'נבחר מסלול איסוף סוללה.';
+    status.textContent = helperLevel ? 'נבחר מסלול הפונקציה.' : loopLevel ? 'נבחר מסלול הלולאה.' : gateLevel ? 'נבחר מסלול שער עם תנאי.' : checkpointLevel ? 'נבחר מסלול עם תחנת בדיקה לפני הסוללה.' : 'נבחר מסלול איסוף סוללה.';
     comparison.open=false; renderComparison();
   });
   get('queue-view-map').addEventListener('click', () => {
@@ -2322,17 +2334,20 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   run.addEventListener('click', () => {
     clearFeedback();
     const {start,battery,goal,gate,checkpoint,walls} = puzzles[current];
-    const plan = program(), visited = new Set([start]), loop=current==='loop';
-    const iterations = loop ? 2 : 1, count = loop ? 2 : plan.length;
-    const actionName=(i,turn)=>`${loop?`חזרה ${turn}, `:''}פקודה ${i+1}`;
+    const plan=program(), visited=new Set([start]), loop=current==='loop', helper=current==='helper';
+    const sequence=helper?[[0,1],[1,1],[2,0],[0,2],[1,2]]:loop?[[0,1],[1,1],[0,2],[1,2]]:plan.map((_,i)=>[i,0]);
+    function actionName(i,turn) {
+      if(helper) return turn?`קריאה ${turn} לפונקציה, פקודה ${i+1}`:'הפקודה בין הקריאות';
+      return `${loop?`חזרה ${turn}, `:''}פקודה ${i+1}`;
+    }
     let at = start, collected = false;
     trace=[]; traceFrame(at,collected,visited,'נקודת ההתחלה.');
     function tellFailure(i,step,reason,turn) {
       select[i].setAttribute('aria-invalid','true'); select[i].setAttribute('aria-describedby','queue-status');
       status.textContent = `${actionName(i,turn)} נעצרה בצעד ${step}: ${reason}. תקנו את הפקודה והמשיכו לבדוק.`;
-      traceFrame(at,collected,visited,`${loop?'':'ה'}${actionName(i,turn)} נעצרה בצעד ${step}.`); finishTrace(); showPrediction(at);
+      traceFrame(at,collected,visited,`${loop || helper?'':'ה'}${actionName(i,turn)} נעצרה בצעד ${step}.`); finishTrace(); showPrediction(at);
     }
-    for (let turn=1; turn<=iterations; turn++) for (let i=0; i<count; i++) {
+    for (const [i,turn] of sequence) {
       const cmd = plan[i];
       if (!cmd) continue;
       for (let step=1; step<=cmd.steps; step++) {
@@ -2348,7 +2363,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     }
     finishTrace(); showPrediction(at);
     if(at===goal && collected) {
-      if (!loop) recordComparison(plan,trace.length-1);
+      if (!loop && !helper) recordComparison(plan,trace.length-1);
       if(current==='basic' && budgetStart.checked) {
         const number=plan.filter(Boolean).length;
         budgetStatus.textContent=number<=4?`אתגר הפקודות הושלם! הרובוט הגיע ליעד ב-${number} פקודות.`:`המסלול הצליח עם ${number} פקודות. נסו לחבר שני צעדים רצופים באותו כיוון.`;
