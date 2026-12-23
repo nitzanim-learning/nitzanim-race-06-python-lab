@@ -519,3 +519,25 @@ test('optional repair preset preserves existing programs and needs one correctio
   await slots.nth(1).selectOption('right-1');await run.click();await expect(status).toContainText('הרובוט אסף את הסוללה והגיע ליעד');
   await repair.screenshot({path:testInfo.outputPath('station-06-round10.png')});
 });
+
+test('compares separate commands and grid steps for successful distinct programs only',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();const shop=page.locator('#robot-workshop');await shop.locator(':scope > summary').click();
+  const slots=shop.locator('#queue-slots select'), run=shop.locator('#queue-run'), level=shop.locator('#queue-level');
+  const comparison=shop.locator('#queue-compare'), table=comparison.locator('table'), state=comparison.getByRole('status');
+  const use=async steps=>{for(let i=0;i<5;i++) await slots.nth(i).selectOption(steps[i]||'');await run.click();};
+  await use(['left-1']);await expect(comparison).toBeHidden();
+  await use(['right-2','right-1','up-2','up-1']);await comparison.locator('summary').click();
+  await expect(state).toContainText('הריצו תוכנית אחרת');await expect(table).toBeHidden();
+  await run.click();await expect(table).toBeHidden();
+  await use(['right-1','right-1','right-1','up-2','up-1']);
+  await expect(table.locator('tbody tr').first().getByRole('cell')).toHaveText(['ראשונה','4','6']);
+  await expect(table.locator('tbody tr').last().getByRole('cell')).toHaveText(['שנייה','5','6']);
+  await expect(state).toContainText('פחות פקודות בתוכנית הראשונה; אותו מספר צעדים');
+  await comparison.screenshot({path:testInfo.outputPath('station-06-round11.png')});
+  await use(['right-2','left-1','right-2','up-2','up-1']);
+  await expect(state).toContainText('אותו מספר פקודות; פחות צעדים בתוכנית הראשונה');
+  await level.selectOption('gate');await expect(comparison).toBeHidden();
+  await level.selectOption('basic');await comparison.locator('summary').click();await expect(table.locator('tbody tr')).toHaveCount(2);
+  await page.reload();await shop.locator(':scope > summary').click();await expect(comparison).toBeHidden();
+});
