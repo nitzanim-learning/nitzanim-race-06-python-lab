@@ -646,3 +646,27 @@ test('optional boundary suite needs both thresholds to catch two distinct bugs',
   await suite.locator('summary').click(); await expect(check).toBeDisabled(); await expect(table).toBeHidden();
   await expect(practice.locator('button[data-practice-answer]')).toHaveCount(3);
 });
+
+test('helper board calls the same function before and after an independent command',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const shop=page.locator('#robot-workshop'); await shop.locator(':scope > summary').click();
+  const slots=shop.locator('#queue-slots select'), level=shop.locator('#queue-level'), run=shop.locator('#queue-run');
+  const code=shop.locator('#queue-code'), status=shop.locator('#queue-status'), trace=shop.locator('#queue-trace');
+  await slots.first().selectOption('right-2'); await level.selectOption('helper');
+  await expect(shop.getByRole('combobox',{name:'פקודה בין הקריאות'})).toBeVisible(); await expect(slots.nth(3)).toBeHidden();
+  await slots.first().selectOption('up-1'); await slots.nth(1).selectOption('right-1'); await expect(run).toBeDisabled();
+  await slots.nth(2).selectOption('down-1'); await run.click();
+  await expect(status).toContainText('הפקודה בין הקריאות נעצרה בצעד 1: יש קיר');
+  await expect(slots.nth(2)).toHaveAttribute('aria-invalid','true');
+  await slots.nth(2).selectOption('right-1');
+  expect(await code.textContent()).toBe('def hop():\n    move("up", steps=1)\n    move("right", steps=1)\n\nhop()\nmove("right", steps=1)\nhop()');
+  await run.click(); await expect(status).toContainText('הרובוט אסף את הסוללה והגיע ליעד');
+  await trace.locator('summary').click(); await expect(trace.getByRole('status')).toContainText('קריאה 2 לפונקציה, פקודה 2');
+  await expect(trace.getByRole('status')).toContainText('שלב 6 מתוך 6');
+  await trace.screenshot({path:testInfo.outputPath('station-06-round17.png')});
+  await code.screenshot({path:testInfo.outputPath('station-06-round17-code.png')});
+  await trace.locator('#trace-prev').click(); await trace.locator('#trace-prev').click();
+  await expect(trace.getByRole('status')).toContainText('הפקודה בין הקריאות');
+  await level.selectOption('basic'); await expect(slots.first()).toHaveValue('right-2');
+  await expect(shop.getByRole('combobox',{name:'פקודה 3'})).toBeVisible();
+});
