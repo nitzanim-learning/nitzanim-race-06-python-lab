@@ -670,3 +670,25 @@ test('helper board calls the same function before and after an independent comma
   await level.selectOption('basic'); await expect(slots.first()).toHaveValue('right-2');
   await expect(shop.getByRole('combobox',{name:'פקודה 3'})).toBeVisible();
 });
+
+test('optional variable trace predicts each assignment and preserves the unchanged value',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const practice=page.locator('#practice-06'); await practice.locator(':scope > summary').click();
+  const trace=practice.locator('#variable-trace'); await trace.locator('summary').click();
+  const x=trace.locator('#variable-x'), y=trace.locator('#variable-y'), check=trace.locator('#variable-check');
+  const row=trace.locator('tbody tr'), mark=trace.locator('mark'), status=trace.getByRole('status');
+  await expect(mark).toHaveText('x = x + y'); await expect(row).toHaveCount(1);
+  await x.selectOption('7'); await expect(check).toBeDisabled(); await y.selectOption('7'); await check.click();
+  await expect(status).toContainText('רק המשתנה'); await expect(row).toHaveCount(1);
+  await y.selectOption('5'); await check.press('Enter'); await expect(row.nth(1)).toHaveText('שורת עדכון 175');
+  await expect(mark).toHaveText('y = x - y'); await expect(x).toBeFocused();
+  await trace.locator('#variable-reveal').click(); await expect(row.nth(2)).toHaveText('שורת עדכון 272');
+  await trace.screenshot({path:testInfo.outputPath('station-06-round18.png')});
+  await x.selectOption('5'); await y.selectOption('2'); await check.click();
+  await expect(row.nth(3)).toHaveText('שורת עדכון 352'); await expect(status).toContainText('הערכים התחלפו');
+  await expect(check).toBeHidden(); await trace.locator('#variable-reset').click();
+  await expect(row).toHaveCount(1); await expect(mark).toHaveText('x = x + y');
+  await trace.locator('#variable-reveal').click(); await practice.locator(':scope > summary').click();
+  await practice.locator(':scope > summary').press('Enter'); await trace.locator('summary').press('Enter');
+  await expect(row).toHaveCount(1); await expect(practice.locator('[data-practice-answer]')).toHaveCount(3);
+});
