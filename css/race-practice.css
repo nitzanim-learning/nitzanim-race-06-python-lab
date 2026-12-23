@@ -101,3 +101,13 @@
 #guard-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
 #guard-next[aria-disabled="true"] { opacity: .7; cursor: default; }
 #guard-steps dt > bdi { display: block; font: 600 .91em/1.35 monospace; }
+
+#zip-table { width: min(100%, 23rem); border-collapse: collapse; margin-block: .55rem; }
+#zip-table caption { text-align: start; font-weight: 700; }
+#zip-table :is(th, td) { text-align: center; padding: .3rem; border-block-end: 1px solid #a988c8; }
+#zip-table [data-zip-state="paired"] td:last-child { background: #5d3d85; color: #fff; font-weight: 700; }
+#zip-table [data-zip-state="leftover"] td:last-child { border: 1px dashed #f8d882; color: #fff; font-weight: 700; }
+#zip-table[hidden], #zip-next[hidden], #zip-reveal[hidden], #zip-note:empty { display: none; }
+#zip-trace .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
+#zip-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+#zip-next[aria-disabled="true"] { opacity: .7; cursor: default; }
