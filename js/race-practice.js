@@ -400,3 +400,30 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('packing-tray');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const buttons=[...panel.querySelectorAll('[data-tray-method]')];
+  const result=panel.querySelector('#tray-results'), output=panel.querySelector('#tray-output');
+  const feedback=panel.querySelector('#tray-feedback'), code=panel.querySelector('#tray-code'), reveal=panel.querySelector('#tray-code-details');
+  const second=panel.querySelector('#tray-second'), third=panel.querySelector('#tray-third');
+  const mark=selected=>buttons.forEach(button=>button.setAttribute('aria-pressed',String(button===selected)));
+  const reset=()=>{mark(null);result.hidden=true;reveal.open=false;feedback.textContent='';output.textContent='';code.textContent='';second.textContent='';second.removeAttribute('data-packet');third.hidden=true;};
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const method=button.dataset.trayMethod, bundled=method==='append';
+    mark(button);second.textContent=bundled?'חבילה: פנס ומפתח':'פנס';second.toggleAttribute('data-packet',bundled);third.hidden=bundled;
+    output.textContent=bundled?"['map', ['lamp', 'key']]":"['map', 'lamp', 'key']";
+    code.textContent=['tray = ["map"]','pack = ["lamp", "key"]',`tray.${method}(pack)`,'print(tray)','print(len(tray))'].join('\n');
+    result.hidden=false;
+    feedback.textContent=bundled?'אורך הרשימה: 2. המפה והחבילה הן שני תאים.':'אורך הרשימה: 3. הפנס והמפתח תופסים מקום כל אחד.';
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=feedback.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
