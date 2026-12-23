@@ -916,3 +916,25 @@ test('optional return trace shows which items early return skips',async({page},t
   await expect(results).toBeHidden(); await expect(card.locator('[aria-pressed=true]')).toHaveCount(0);
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
 });
+
+test('optional and or card filter includes both conditions in or',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'), outer=practice.locator(':scope > summary'); await outer.click();
+  const card=practice.locator('#logic-filter'), inner=card.locator(':scope > summary'); await inner.press('Enter');
+  const outputs=card.locator('[data-logic-card]'), feedback=card.locator('#logic-filter-result');
+  const and=card.locator('[data-logic-filter=and]'), or=card.locator('[data-logic-filter=or]');
+  const source=card.locator('#logic-see-code'); const state=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(outputs).toHaveText(Array(4).fill('טרם נבדק')); await expect(source).toBeHidden();
+  await and.press('Enter'); await expect(outputs).toHaveText(['כן','לא','לא','לא']); await expect(feedback).toContainText('1 מתוך 4');
+  await source.locator('summary').press('Enter'); await expect(source.locator('code')).toContainText('"blue" and shape');
+  await or.click(); await expect(outputs).toHaveText(['כן','כן','כן','לא']); await expect(feedback).toContainText('3 מתוך 4');
+  await expect(source.locator('code')).toContainText('"blue" or shape'); await expect(and).toHaveAttribute('aria-pressed','false');
+  await source.locator('summary').click();
+  const audit=await new AxeBuilder({page}).include('#logic-filter').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await card.screenshot({path:testInfo.outputPath('station-06-round29.png')});
+  await outer.click(); await outer.click(); await inner.click();
+  await expect(outputs).toHaveText(Array(4).fill('טרם נבדק')); await expect(source).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+});

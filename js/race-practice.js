@@ -361,3 +361,42 @@ document.addEventListener('click', event => {
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
   reset();
 })();
+
+(() => {
+  const panel=document.getElementById('logic-filter');
+  if(!panel) return;
+  const practice=panel.closest('[data-station-practice]');
+  const options=[...panel.querySelectorAll('[data-logic-filter]')];
+  const cards=[...panel.querySelectorAll('[data-logic-card]')];
+  const trace=panel.querySelector('#logic-filter-code');
+  const seeCode=panel.querySelector('#logic-see-code');
+  const result=panel.querySelector('#logic-filter-result');
+  const deck=[['blue','circle'],['blue','square'],['yellow','circle'],['yellow','square']];
+  function reset(){
+    options.forEach(button=>button.setAttribute('aria-pressed','false'));
+    cards.forEach(card=>{card.textContent='טרם נבדק';card.removeAttribute('data-kept');});
+    result.textContent='';trace.textContent='';seeCode.open=false;seeCode.hidden=true;
+  }
+  options.forEach(button=>button.addEventListener('click',()=>{
+    const mode=button.dataset.logicFilter;
+    options.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    let count=0;
+    deck.forEach(([color,shape],i)=>{
+      const blue=color==='blue',circle=shape==='circle';
+      const keep=mode==='and' ? blue&&circle : blue||circle;
+      if(keep)count++;
+      cards[i].textContent=keep?'כן':'לא';cards[i].toggleAttribute('data-kept',keep);
+    });
+    const pattern=deck.map(([color,shape])=>`    ("${color}", "${shape}"),`);
+    trace.textContent=['cards = [',...pattern,']','passed = []','for color, shape in cards:',`    if color == "blue" ${mode} shape == "circle":`,'        passed.append((color, shape))','print(len(passed))'].join('\n');
+    seeCode.hidden=false;
+    result.textContent=mode==='and'?`עבר ${count} מתוך 4. צריך לעמוד בשני התנאים.`:`עברו ${count} מתוך 4. מספיק תנאי אחד, וגם כרטיס שעומד בשניהם עובר.`;
+    const map=document.querySelector('.race-return-nav .race-return-map');
+    const shift=result.getBoundingClientRect().bottom-(map?.getBoundingClientRect().top??innerHeight)+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
