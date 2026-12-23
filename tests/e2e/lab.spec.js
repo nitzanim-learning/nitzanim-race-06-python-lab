@@ -738,3 +738,24 @@ test('workshop route menu groups concepts and offers a next route only after suc
   await level.selectOption('parameter'); await slots.first().selectOption('up-1'); await slots.nth(1).selectOption('up-2');
   await run.click(); await expect(status).toContainText('הצלחתן'); await expect(next).toBeHidden();
 });
+
+test('optional program comparison finds different outputs after the matching example',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const practice=page.locator('#practice-06'); await practice.locator(':scope > summary').click();
+  const card=practice.locator('#compare-programs'); await card.locator('summary').press('Enter');
+  const input=card.locator('#compare-input'), predict=card.locator('#compare-predict'), run=card.locator('#compare-run');
+  const status=card.getByRole('status'), rows=card.locator('tbody tr');
+  await expect(rows.first().locator('td')).toHaveText(['8','8']);
+  await input.selectOption('1'); await expect(run).toBeDisabled(); await predict.selectOption('same'); await run.press('Enter');
+  await expect(status).toContainText('הפעם הניבוי לא התאים'); await expect(rows.nth(1).locator('td')).toHaveText(['5','6']);
+  await expect(input.locator('[value="1"]')).toBeDisabled(); await expect(input).toBeFocused();
+  await input.selectOption('4'); await predict.selectOption('different'); await run.click();
+  await expect(status).toContainText('נכון.'); await expect(rows.nth(2).locator('td')).toHaveText(['14','12']);
+  await expect(run).toBeHidden(); const restart=card.locator('#compare-reset'); await expect(restart).toBeFocused();
+  await card.evaluate(node=>node.scrollIntoView({block:'center'}));
+  await card.screenshot({path:testInfo.outputPath('station-06-round21.png')});
+  await restart.click(); await expect(rows).toHaveCount(1); await expect(input.locator('[value="1"]')).toBeEnabled();
+  await input.selectOption('4'); await predict.selectOption('different'); await run.click();
+  await practice.locator(':scope > summary').click(); await expect(card).not.toHaveAttribute('open','');
+  await practice.locator(':scope > summary').click(); await card.locator('summary').click(); await expect(rows).toHaveCount(1);
+});
