@@ -137,6 +137,21 @@ document.addEventListener('click', event => {
   const input=get('input'), predict=get('predict'), run=get('run'), restart=get('reset');
   const table=get('table').tBodies[0], status=get('status');
   const a=x=>3*x+2, b=x=>2*(x+2);
+  const repair=get('repair'), fix=get('fix'), runFix=get('fix-run'), reportFix=get('fix-status'), fixTable=get('fix-table');
+  function clearFix() {reportFix.textContent='';fixTable.hidden=true;fixTable.tBodies[0].replaceChildren();}
+  fix.addEventListener('change',()=>{clearFix();runFix.disabled=!fix.value;});
+  runFix.addEventListener('click',()=>{
+    if(!card.open || repair.hidden || runFix.disabled) return;
+    const result=fix.value==='one'?(x=>3*x+3):(x=>2*x+4);
+    clearFix();
+    for(const x of [1,2]) {
+      const row=fixTable.tBodies[0].insertRow(), head=document.createElement('th');
+      head.scope='row';head.textContent=String(x);row.append(head);
+      for(const value of [result(x),b(x)]) row.insertCell().textContent=String(value);
+    }
+    fixTable.hidden=false;
+    reportFix.textContent=result(2)===b(2)?'שני הקלטים עברו. תיקנתן את הקלט שנכשל ושמרתן על הקלט שכבר עבד.':'הקלט שנכשל תוקן, אבל הקלט שעבד קודם כבר לא מתאים. נסו שינוי אחר ובדקו שוב את שניהם.';
+  });
   get('a').textContent='print(3 * x + 2)';
   get('b').textContent='print(2 * (x + 2))';
   const checked=new Set();
@@ -150,6 +165,7 @@ document.addEventListener('click', event => {
     checked.clear(); table.replaceChildren(); addRow(2); input.value=predict.value='';
     Array.from(input.options).forEach(option=>{option.disabled=false;});
     get('choice').hidden=run.hidden=false; restart.hidden=true; status.textContent=''; update();
+    repair.hidden=true;fix.value='';runFix.disabled=true;clearFix();
   }
   function runTest() {
     if(!card.open || run.disabled) return;
@@ -161,6 +177,7 @@ document.addEventListener('click', event => {
     input.value=predict.value=''; update();
     const finished=checked.size===2;
     get('choice').hidden=run.hidden=finished; restart.hidden=false;
+    repair.hidden=!finished;
     if(finished) restart.focus(); else input.focus();
   }
   [input,predict].forEach(control=>control.addEventListener('change',()=>{status.textContent='';update();}));
