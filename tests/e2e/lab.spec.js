@@ -602,3 +602,25 @@ test('optional prediction uses the final location for successful and failed robo
   await page.reload();await shop.locator(':scope > summary').click();
   await predictor.locator('summary').click();await expect(row).toHaveValue('');await expect(col).toHaveValue('');
 });
+
+test('loop board repeats the same ordered pair and keeps other drafts',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const shop=page.locator('#robot-workshop'); await shop.locator(':scope > summary').click();
+  const slots=shop.locator('#queue-slots select'), level=shop.locator('#queue-level'), run=shop.locator('#queue-run');
+  const code=shop.locator('#queue-code'), status=shop.locator('#queue-status'), trace=shop.locator('#queue-trace');
+  await slots.first().selectOption('right-2'); await level.selectOption('loop');
+  await expect(slots.nth(2)).toBeHidden(); await expect(shop.locator('#queue-loop-note')).toBeVisible();
+  await slots.first().selectOption('up-2'); await expect(run).toBeDisabled();
+  await slots.nth(1).selectOption('right-1'); await expect(run).toBeEnabled();
+  await run.click(); await expect(status).toContainText('חזרה 1, פקודה 1 נעצרה בצעד 2: יש קיר');
+  await expect(slots.first()).toHaveAttribute('aria-invalid','true');
+  await slots.first().selectOption('up-1');
+  expect(await code.textContent()).toBe('for _ in range(2):\n    move("up", steps=1)\n    move("right", steps=1)');
+  await run.click(); await expect(status).toContainText('הרובוט אסף את הסוללה והגיע ליעד');
+  await trace.locator('summary').click(); await expect(trace.getByRole('status')).toContainText('חזרה 2, פקודה 2');
+  await expect(trace.getByRole('status')).toContainText('שלב 5 מתוך 5');
+  await shop.locator('#queue-loop-note').screenshot({path:testInfo.outputPath('station-06-round15-note.png')});
+  await trace.screenshot({path:testInfo.outputPath('station-06-round15.png')});
+  await level.selectOption('basic'); await expect(slots.first()).toHaveValue('right-2'); await expect(slots.nth(2)).toBeVisible();
+  await level.selectOption('loop'); await expect(slots.first()).toHaveValue('up-1'); await expect(slots.nth(1)).toHaveValue('right-1');
+});
