@@ -49,3 +49,10 @@
 .race-practice :is(button, summary):focus-visible { outline: 3px solid #f8d882; outline-offset: 2px; }
 .race-practice [role="status"]:empty { display: none; }
 .race-practice [role="status"] { font-weight: 700; }
+
+#swap-trace .race-practice-items { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+#swap-trace code { display: block; width: fit-content; }
+#swap-table { width: min(100%, 28rem); border-collapse: collapse; margin-block: 0.6rem; }
+#swap-table caption { text-align: start; margin-block-end: 0.4rem; }
+#swap-table :is(th, td) { padding: 0.35rem 0.25rem; text-align: center; border-block-end: 1px solid #815fc2; }
+#swap-table td:first-child { white-space: nowrap; font-family: monospace; }
