@@ -74,6 +74,34 @@ test('map, audio opt-in, PIN gate, and accessibility',async({page})=>{
   await expect(badge).toBeFocused();
 });
 
+test('persistent race return does not cover a focused mobile activity control',async({page},testInfo)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const link=page.locator('.race-return-nav > .race-return-map');
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute('href','https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading');
+  if (page.viewportSize().width > 640) return;
+  await page.evaluate(({key,choice})=>localStorage.setItem(key,JSON.stringify({phase:'python',index:0,solved:true,testRan:true,testChoice:choice})),{key:stateKey,choice:fixtures.checks[0].answer});
+  await page.reload();
+  await expect(page.locator('#check-next')).toBeEnabled();
+  const result=await page.evaluate(() => {
+    const target=document.querySelector('#check-next');
+    document.activeElement.blur();
+    const link=document.querySelector('.race-return-nav > .race-return-map');
+    const b=link.getBoundingClientRect();
+    scrollBy({top:target.getBoundingClientRect().top-b.top-5,behavior:'instant'});
+    const a=target.getBoundingClientRect();
+    target.focus({preventScroll:true});
+    return a.bottom > b.top && a.top < b.bottom && a.right > b.left && a.left < b.right;
+  });
+  expect(result).toBe(true);
+  await expect.poll(()=>page.evaluate(() => {
+    const a=document.activeElement.getBoundingClientRect();
+    const b=document.querySelector('.race-return-nav > .race-return-map').getBoundingClientRect();
+    return a.bottom <= b.top || a.top >= b.bottom || a.right <= b.left || a.left >= b.right;
+  })).toBe(true);
+  await page.screenshot({path:testInfo.outputPath('station-06-round4.png')});
+});
+
 function pathFor(g){
   const dirs={left:[0,-1],up:[-1,0],down:[1,0],right:[0,1]};
   const equal=(a,b)=>a[0]===b[0]&&a[1]===b[1];
