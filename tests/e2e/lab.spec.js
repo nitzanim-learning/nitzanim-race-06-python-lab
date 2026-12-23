@@ -963,3 +963,38 @@ test('optional packing tray keeps a list together or adds both items separately'
   await expect(card.locator('[aria-pressed=true]')).toHaveCount(0);
   expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);
 });
+
+test('optional removal row compares the first value match with exact position',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'), outer=practice.locator(':scope > summary'); await outer.click();
+  const card=practice.locator('#removal-row'); await card.locator(':scope > summary').click();
+  const result=card.locator('#removal-result'), original=card.locator('#removal-original > li');
+  const outlet=card.locator('#removal-output'), reveal=card.locator('#removal-reveal > summary'), source=card.locator('#removal-code');
+  const wanted={remove:{index:0,result:"['map', 'lamp', 'key']",line:'row.remove("lamp")'},pop:{index:2,result:"['lamp', 'map', 'key']",line:'row.pop(2)'}};
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(result).toBeHidden(); await expect(card.locator('[data-removed]')).toHaveCount(0);
+  const positions=await original.evaluateAll(items=>items.map(item=>item.getBoundingClientRect().x));
+  expect(positions).toEqual([...positions].sort((a,b)=>a-b));
+  for(const [method,info] of Object.entries(wanted)){
+    const button=card.locator(`[data-removal-method=${method}]`);
+    if(testInfo.project.use.hasTouch)await button.tap(); else await button.press('Enter');
+    await expect(card.locator('[data-removed]')).toHaveCount(1);
+    await expect(original.nth(info.index)).toHaveAttribute('data-removed','');
+    await expect(original.nth(info.index).locator('b')).toBeVisible();
+    await expect(outlet).toHaveText(info.result);
+    await expect(card.locator('[role=status]')).toContainText(String(info.index));
+    if(method==='remove')await reveal.click();
+    await expect(source).toContainText(info.line);
+    await testInfo.attach(`removal-python-${method}`,{body:await source.textContent(),contentType:'text/plain'});
+  }
+  const audit=await new AxeBuilder({page}).include('#removal-row').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await card.screenshot({path:testInfo.outputPath('station-06-round31.png')});
+  await practice.locator('[data-practice-skip]').click(); await outer.click(); await card.locator(':scope > summary').click();
+  await expect(result).toBeHidden(); await expect(card.locator('[data-removed]')).toHaveCount(0);
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller && await caches.match('./js/race-practice.js')));
+  await context.setOffline(true); await page.reload(); await outer.click(); await card.locator(':scope > summary').click();
+  await card.locator('[data-removal-method=pop]').click(); await expect(outlet).toHaveText(wanted.pop.result);
+});
