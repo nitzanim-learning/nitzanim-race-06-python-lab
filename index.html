@@ -292,6 +292,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 #suite-table{width:100%;margin-block:.6rem;border-collapse:collapse;text-align:center}#suite-table th,#suite-table td{padding:.35rem;border-block-end:1px solid var(--line)}#suite-table caption{text-align:start;color:var(--dim)}
 .queue-level{display:grid;gap:4px;width:min(100%,260px);margin-block:8px;font-weight:700}
 #variable-guesses{grid-template-columns:repeat(2,minmax(0,1fr))}#variable-table th,#variable-table td{padding:3px 8px;text-align:start}#variable-table caption{text-align:start}
+#compare-choice{grid-template-columns:repeat(2,minmax(0,1fr))}#compare-table{inline-size:min(100%,20rem)}#compare-table th,#compare-table td{padding:3px 8px;text-align:start}#compare-table caption{text-align:start}
 #variable-code{padding:8px;border-radius:8px;background:#141c32;color:#baf2ff;line-height:1.6}#variable-code mark{padding:2px;color:#141c32;background:#a8f0ff;border-radius:3px}
 .queue-slots select[aria-invalid=true]{border:2px solid var(--pink)}#queue-code{padding:8px;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--cyan)}
 .directions{display:grid;grid-template-columns:repeat(4,minmax(48px,1fr));gap:5px;width:min(100%,300px);margin:8px 0}.directions button{padding:4px;font:700 1.15rem var(--he)}
@@ -539,6 +540,18 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       <div class="race-practice-actions"><button type="button" class="secondary" id="variable-check" disabled>בדקו את השורה</button><button type="button" class="secondary" id="variable-reveal">גלו את השורה והמשיכו</button><button type="button" class="secondary" id="variable-reset" hidden>נסו שוב מההתחלה</button></div>
       <p id="variable-status" class="robot-info" role="status" aria-atomic="true"></p>
       <table id="variable-table"><caption>הערכים הידועים</caption><thead><tr><th scope="col">שלב</th><th scope="col" dir="ltr">x</th><th scope="col" dir="ltr">y</th></tr></thead><tbody></tbody></table>
+    </details>
+    <details id="compare-programs">
+      <summary>אתגר רשות: קלט אחד לא מספיק</summary>
+      <p>שתי תוכניות מקבלות את אותו <bdi dir="ltr">x</bdi>. כשבודקים <bdi dir="ltr">x = 2</bdi>, שתיהן מדפיסות 8. בחרו קלט נוסף, ונבאו אם גם הפעם יודפס אותו מספר.</p>
+      <dl class="race-practice-items"><div><dt>תוכנית א׳</dt><dd><code dir="ltr" id="compare-a"></code></dd></div><div><dt>תוכנית ב׳</dt><dd><code dir="ltr" id="compare-b"></code></dd></div></dl>
+      <fieldset class="queue-slots" id="compare-choice"><legend>בדיקה חדשה</legend>
+        <label>ערך של <bdi dir="ltr">x</bdi> <select id="compare-input"><option value="">בחרו קלט</option><option value="1">1</option><option value="4">4</option></select></label>
+        <label>ניבוי <select id="compare-predict"><option value="">בחרו ניבוי</option><option value="same">אותו מספר</option><option value="different">מספרים שונים</option></select></label>
+      </fieldset>
+      <div class="race-practice-actions"><button type="button" class="secondary" id="compare-run" disabled>בדקו את הניבוי</button><button type="button" class="secondary" id="compare-reset" hidden>נסו שוב</button></div>
+      <p id="compare-status" class="robot-info" role="status" aria-atomic="true"></p>
+      <table id="compare-table"><caption>תוצאות בקלטים שנבדקו</caption><thead><tr><th scope="col" dir="ltr">x</th><th scope="col">א׳</th><th scope="col">ב׳</th></tr></thead><tbody></tbody></table>
     </details>
     <button type="button" data-practice-skip>סגרו את התרגול</button>
   </div>
