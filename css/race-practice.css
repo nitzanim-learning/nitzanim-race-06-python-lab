@@ -94,3 +94,10 @@
 #removal-original b { color: #fff; }
 #removal-row .robot-code { width: min(100%, 28rem); margin-left: auto; margin-right: 0; text-align: left; }
 #removal-output { display: inline-block; overflow-wrap: anywhere; }
+
+#guard-steps { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); margin-block-start: .55rem; }
+#guard-steps[hidden], #guard-next[hidden], #guard-reveal[hidden] { display: none; }
+#guard-trace .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
+#guard-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+#guard-next[aria-disabled="true"] { opacity: .7; cursor: default; }
+#guard-steps dt > bdi { display: block; font: 600 .91em/1.35 monospace; }
