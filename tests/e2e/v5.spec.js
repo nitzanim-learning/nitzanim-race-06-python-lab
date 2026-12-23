@@ -127,7 +127,7 @@ test('one shared PIN advances one phase; code reveal is not completion or practi
   await expect(practice).toBeVisible();
   await expect.poll(() => posts).toEqual([{team_name:team,station:6}]);
   const before = await page.evaluate(() => JSON.stringify(localStorage));
-  await practice.locator('summary').click();
+  await practice.locator(':scope > summary').click();
   await practice.locator('[data-practice-answer=false]').first().click();
   await expect(practice.locator('[data-practice-feedback]')).not.toBeEmpty();
   await practice.locator('[data-practice-answer=true]').click();

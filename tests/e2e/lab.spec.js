@@ -624,3 +624,25 @@ test('loop board repeats the same ordered pair and keeps other drafts',async({pa
   await level.selectOption('basic'); await expect(slots.first()).toHaveValue('right-2'); await expect(slots.nth(2)).toBeVisible();
   await level.selectOption('loop'); await expect(slots.first()).toHaveValue('up-1'); await expect(slots.nth(1)).toHaveValue('right-1');
 });
+
+test('optional boundary suite needs both thresholds to catch two distinct bugs',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const practice=page.locator('#practice-06'); await practice.locator(':scope > summary').click();
+  const suite=practice.locator('#boundary-suite'), check=suite.locator('#suite-run');
+  const report=suite.getByRole('status'), table=suite.getByRole('table');
+  const pick=x=>suite.locator(`[data-charge="${x}"]`);
+  await suite.locator('summary').press('Enter'); await expect(check).toBeDisabled();
+  await pick(2).click(); await pick(5).click(); await pick(3).click();
+  await expect(report).toContainText('כבר בחרתן'); await check.click();
+  await expect(report).toContainText('שתי התוכניות עברו');
+  await pick(2).click(); await expect(table).toBeHidden(); await pick(3).click(); await check.click();
+  await expect(report).toContainText('חשפתן את התקלה בתוכנית א׳');
+  await pick(5).click(); await pick(7).press('Enter'); await check.click();
+  await expect(report).toContainText('הבדיקות חשפו את שתי התקלות');
+  await expect(table.locator('tbody tr').nth(0)).toHaveText('3פתוחסגורפתוח');
+  await expect(table.locator('tbody tr').nth(1)).toHaveText('7פתוחפתוחסגור');
+  await suite.screenshot({path:testInfo.outputPath('station-06-round16.png')});
+  await practice.locator(':scope > summary').click(); await practice.locator(':scope > summary').click();
+  await suite.locator('summary').click(); await expect(check).toBeDisabled(); await expect(table).toBeHidden();
+  await expect(practice.locator('button[data-practice-answer]')).toHaveCount(3);
+});
