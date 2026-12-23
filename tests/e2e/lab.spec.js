@@ -327,8 +327,9 @@ test('optional robot workshop checks a queued program and pinpoints its first ba
   await context.setOffline(true); await page.reload();
   const saved=await page.evaluate(key=>localStorage.getItem(key),stateKey);
   await expect(workshop).toBeVisible(); await expect(workshop).not.toHaveAttribute('open','');
+  await expect(workshop).toContainText('הזמן הכללי ממשיך לרוץ גם אחרי סיום התחנה');
   await workshop.locator('summary').press('Enter');
-  const slots=workshop.locator('select');
+  const slots=workshop.locator('#queue-slots select');
   const run=workshop.locator('#queue-run'), message=workshop.locator('#queue-status');
   await expect(run).toBeDisabled();
   await slots.nth(0).selectOption('right-2'); await slots.nth(1).selectOption('right-2');
@@ -349,6 +350,33 @@ test('optional robot workshop checks a queued program and pinpoints its first ba
   await workshop.screenshot({path:testInfo.outputPath('station-06-round6.png')});
   await workshop.locator('#queue-reset').click(); await expect(slots.first()).toBeFocused(); await expect(run).toBeDisabled();
   await expect(page.locator('#next-station')).toBeEnabled();
+});
+
+test('robot workshop has a second board with a conditional gate and preserves separate programs',async ({page,context},testInfo)=>{
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+  await page.evaluate(key => localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})), stateKey);
+  await context.setOffline(true); await page.reload();
+  const saved=await page.evaluate(key=>localStorage.getItem(key),stateKey);
+  const workshop=page.locator('#robot-workshop'); await workshop.locator('summary').click();
+  const level=workshop.locator('#queue-level'), slots=workshop.locator('#queue-slots select');
+  const note=workshop.locator('#queue-gate-note'), map=workshop.locator('#queue-map');
+  const run=workshop.locator('#queue-run'), message=workshop.locator('#queue-status');
+  await expect(note).toBeHidden(); await slots.first().selectOption('right-2');
+  await level.selectOption('gate'); await expect(note).toBeVisible();
+  await expect(map).toHaveAttribute('aria-label',/שער סגור/);
+  await slots.nth(0).selectOption('up-2'); await slots.nth(1).selectOption('right-2');
+  await run.click(); await expect(message).toContainText('פקודה 2 נעצרה בצעד 2: השער סגור');
+  await expect(slots.nth(1)).toHaveAttribute('aria-invalid','true');
+  await level.selectOption('basic'); await expect(slots.nth(0)).toHaveValue('right-2'); await expect(slots.nth(1)).toHaveValue('');
+  await level.selectOption('gate'); await expect(slots.nth(1)).toHaveValue('right-2');
+  const solution=['up-2','up-1','down-1','right-2','up-1'];
+  for (const [i,command] of solution.entries()) await slots.nth(i).selectOption(command);
+  await run.press('Enter'); await expect(message).toContainText('הרובוט אסף את הסוללה והגיע ליעד');
+  await expect(map).toHaveAttribute('aria-label',/שער פתוח/);
+  await workshop.locator('#queue-view-map').press('Enter'); await expect(map).toBeFocused(); await expect(map).toBeInViewport();
+  await axe(page,'#robot-workshop');
+  expect(await page.evaluate(key=>localStorage.getItem(key),stateKey)).toBe(saved);
+  await workshop.screenshot({path:testInfo.outputPath('station-06-round7.png')});
 });
 
 test('blocked storage does not prevent play and reports an unavailable map',async({page})=>{
