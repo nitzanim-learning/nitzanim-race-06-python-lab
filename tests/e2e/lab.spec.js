@@ -1030,3 +1030,36 @@ test('optional guard trace skips the second check only on an empty list',async({
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select('empty').click();await next.click();
   await expect(right).toHaveText('לא נבדק');
 });
+
+test('optional zip trace pairs by position and identifies a leftover',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'), outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#zip-trace'), heading=panel.locator(':scope > summary');await heading.click();
+  const next=panel.locator('#zip-next'), table=panel.locator('#zip-table'), rows=table.locator('tbody tr');
+  const note=panel.locator('#zip-note'), reveal=panel.locator('#zip-reveal'), code=panel.locator('#zip-code');
+  const select=id=>panel.locator(`[data-zip-input=${id}]`);
+  const saved=await page.evaluate(()=>JSON.stringify(localStorage));await expect(next).toBeHidden();
+  for(const [input,color,count] of [['full','אדום',3],['reverse','ירוק',3],['short','אדום',2]]){
+    await select(input).click();await expect(rows).toHaveCount(3);await expect(reveal).toBeHidden();
+    await expect(rows.first().locator('td').nth(1)).toHaveText(color);
+    if(testInfo.project.use.hasTouch)await next.tap();else await next.press('Enter');
+    await expect(note).toContainText(`מפה וצבע ${color}`);
+    await expect(rows.nth(1).locator('td').last()).toHaveText('טרם נבדק');
+    await next.press('Enter');await next.press('Enter');
+    await expect(next).toHaveAttribute('aria-disabled','true');await expect(rows.filter({hasText:'נוצר זוג'})).toHaveCount(count);
+    if(input==='short'){
+      await expect(rows.last()).toContainText('מפתח');await expect(rows.last()).toContainText('אין צבע');
+      await expect(rows.last()).toContainText('בלי זוג');await expect(note).toContainText('המפתח עדיין ברשימת הציוד');
+    }
+    await reveal.locator('summary').click();await expect(code).toContainText('pairs = list(zip(');
+  }
+  const audit=await new AxeBuilder({page}).include('#zip-trace').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>[issue.id,issue.nodes.map(node=>node.target)])).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round33.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(table).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(saved);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select('short').click();
+  await next.click();await next.click();await next.click();await expect(rows.last()).toContainText('בלי זוג');
+});
