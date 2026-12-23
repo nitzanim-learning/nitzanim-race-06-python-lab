@@ -829,3 +829,21 @@ test('optional swap trace contrasts keeping the original value and overwriting i
   await practice.locator(':scope > summary').click(); await practice.locator(':scope > summary').click();
   await card.locator(':scope > summary').click(); await expect(run).toBeDisabled(); await expect(table).toBeHidden();
 });
+
+test('optional list sharing compares the original list and a separate copy',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const practice=page.locator('#practice-06'); await practice.locator(':scope > summary').click();
+  const card=practice.locator('#list-sharing'); await card.locator(':scope > summary').press('Enter');
+  const pick=card.locator('#sharing-mode'), results=card.locator('#sharing-results'), reply=card.getByRole('status');
+  const predict=key=>card.locator(`[data-sharing=${key}]`);
+  await expect(predict('yes')).toBeDisabled(); await expect(results).toBeHidden();
+  await pick.selectOption('alias'); await expect(card.locator('#sharing-code')).toContainText('spare = cargo');
+  await predict('no').click(); await expect(reply).toContainText('הפלט שונה מהניבוי');
+  await expect(card.locator('#sharing-cargo')).toHaveText('["map", "lamp"]'); await expect(card.locator('#sharing-spare')).toHaveText('["map", "lamp"]');
+  await pick.selectOption('copy'); await expect(results).toBeHidden(); await predict('no').press('Enter');
+  await expect(reply).toContainText('נוצר עותק נפרד'); await expect(card.locator('#sharing-cargo')).toHaveText('["map"]');
+  await expect(card.locator('#sharing-spare')).toHaveText('["map", "lamp"]');
+  await card.screenshot({path:testInfo.outputPath('station-06-round25.png')});
+  await practice.locator(':scope > summary').click(); await practice.locator(':scope > summary').click();
+  await card.locator(':scope > summary').click(); await expect(predict('yes')).toBeDisabled(); await expect(results).toBeHidden();
+});
