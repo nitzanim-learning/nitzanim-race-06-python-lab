@@ -501,3 +501,21 @@ test('mobile persistent return is in a separate touch-safe workshop tray',async(
     await expect(summary).toBeInViewport();
   }
 });
+
+test('optional repair preset preserves existing programs and needs one correction',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const workshop=page.locator('#robot-workshop');await workshop.locator(':scope > summary').click();
+  const repair=workshop.locator('#queue-repair');await repair.locator('summary').click();
+  const preset=repair.locator('#queue-preset'), slots=workshop.locator('#queue-slots select'), level=workshop.locator('#queue-level');
+  const status=workshop.locator('#queue-status'), run=workshop.locator('#queue-run');
+  await slots.first().selectOption('right-1');await expect(preset).toBeDisabled();
+  await level.selectOption('gate');await expect(preset).toBeEnabled();await preset.press('Enter');
+  await expect(slots.first()).toBeFocused();await expect(preset).toBeDisabled();
+  await run.click();await expect(status).toContainText('פקודה 2 נעצרה בצעד 2: השער סגור');
+  await slots.nth(1).selectOption('up-1');await run.click();await expect(status).toContainText('הרובוט אסף את הסוללה והגיע ליעד');
+  await level.selectOption('basic');await expect(slots.first()).toHaveValue('right-1');await expect(preset).toBeDisabled();
+  await workshop.locator('#queue-reset').click();await preset.click();await run.click();
+  await expect(status).toContainText('פקודה 2 נעצרה בצעד 2: יש קיר');
+  await slots.nth(1).selectOption('right-1');await run.click();await expect(status).toContainText('הרובוט אסף את הסוללה והגיע ליעד');
+  await repair.screenshot({path:testInfo.outputPath('station-06-round10.png')});
+});
