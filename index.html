@@ -287,6 +287,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 .robot-cell.current{border:2px solid var(--cyan);box-shadow:inset 0 0 0 2px #1d3559;background:#233e59}.robot-cell.current::before{content:'●';color:var(--cyan);font-size:1rem}.robot-cell.current:has(span:not(:empty)){gap:0;align-content:center}
 .queue-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px}
 .queue-slots label{display:grid;gap:4px;font-size:.9rem}.queue-slots select,.queue-level select{width:100%;min-height:44px;padding:4px;color:var(--text);background:#212a45;border:1px solid #687ba8;border-radius:6px}
+#queue-compare-table{width:100%;border-collapse:collapse;text-align:center}#queue-compare-table th,#queue-compare-table td{padding:.35rem;border-block-end:1px solid var(--line)}#queue-compare-table caption{text-align:start;color:var(--dim)}
 .queue-level{display:grid;gap:4px;width:min(100%,260px);margin-block:8px;font-weight:700}
 .queue-slots select[aria-invalid=true]{border:2px solid var(--pink)}#queue-code{padding:8px;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--cyan)}
 .directions{display:grid;grid-template-columns:repeat(4,minmax(48px,1fr));gap:5px;width:min(100%,300px);margin:8px 0}.directions button{padding:4px;font:700 1.15rem var(--he)}
@@ -303,8 +304,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.19">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.19">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.20">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.20">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -541,6 +542,12 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       <div class="actions"><button class="secondary" id="trace-prev" type="button" aria-disabled="true">צעד קודם</button><button class="secondary" id="trace-next" type="button" aria-disabled="true">צעד הבא</button></div>
       <p id="trace-position" class="robot-info" role="status" aria-atomic="true"></p>
       <div id="trace-map" class="robot-grid" dir="ltr" aria-hidden="true"></div>
+    </details>
+    <details id="queue-compare" hidden>
+      <summary>השוו בין מסלולים שהצליחו</summary>
+      <p class="forecast">פקודה יכולה להזיז את הרובוט צעד אחד או שניים. ההשוואה נשמרת רק עד שיוצאות מהדף. היא לא מוסיפה נקודות, אבל אם המרוץ עדיין נמשך, השעון ממשיך לרוץ.</p>
+      <table id="queue-compare-table" hidden><caption>שתי תוכניות שונות שהצליחו במסלול הזה</caption><thead><tr><th scope="col">תוכנית</th><th scope="col">פקודות</th><th scope="col">צעדים</th></tr></thead><tbody></tbody></table>
+      <p id="queue-compare-status" class="robot-info" role="status" aria-atomic="true"></p>
     </details>
   </div>
 </details>
@@ -1494,8 +1501,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.19"></script>
-<script src="./js/v5.js?v=5.0.19"></script>
+<script src="./js/v5-core.js?v=5.0.20"></script>
+<script src="./js/v5.js?v=5.0.20"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -2151,6 +2158,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   };
   let current = 'basic';
   const plans = new Map();
+  const comparisons=new Map(), comparison=get('queue-compare'), comparisonTable=get('queue-compare-table'), comparisonStatus=get('queue-compare-status');
   const repairPlans={basic:['right-2','up-2','up-2','up-1',''],gate:['up-2','right-2','down-1','right-2','up-1']};
   const moves = {
     right: ['ימינה',0,1], left: ['שמאלה',0,-1], up: ['למעלה',-1,0], down: ['למטה',1,0]
@@ -2196,6 +2204,27 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   traceNext.addEventListener('click',()=>{if(frame<trace.length-1){frame++;showFrame();}});
   tracePanel.addEventListener('toggle',()=>{if(trace.length){if(!tracePanel.open) frame=trace.length-1;showFrame();}});
   const program = () => select.map(field => commands.find(c => c.key===field.value));
+  function renderComparison() {
+    const runs=comparisons.get(current) || [];
+    comparison.hidden = runs.length===0;
+    comparisonTable.hidden = runs.length<2;
+    comparisonTable.tBodies[0].replaceChildren(...runs.map((entry,index)=>{
+      const row=document.createElement('tr');
+      for(const text of [index===0?'ראשונה':'שנייה',entry.commands,entry.steps]) row.insertCell().textContent=text;
+      return row;
+    }));
+    if(runs.length<2){comparisonStatus.textContent=runs.length?'הריצו תוכנית אחרת שמצליחה באותו מסלול, ואז השוו.':'';return;}
+    const [first,second]=runs;
+    const winner=(key,noun)=>first[key]===second[key]?`אותו מספר ${noun}`:`פחות ${noun} בתוכנית ה${first[key]<second[key]?'ראשונה':'שנייה'}`;
+    comparisonStatus.textContent=`${winner('commands','פקודות')}; ${winner('steps','צעדים')}.`;
+  }
+  function recordComparison(plan,steps) {
+    const commands=plan.filter(Boolean);
+    const signature=commands.map(cmd=>cmd.key).join(',');
+    const runs=comparisons.get(current) || [];
+    if(!runs.some(run=>run.signature===signature)) comparisons.set(current,[...runs,{signature,commands:commands.length,steps}].slice(-2));
+    renderComparison();
+  }
   function clearFeedback() { select.forEach(field => {field.removeAttribute('aria-invalid');field.removeAttribute('aria-describedby');}); }
   function update() {
     trace=[]; frame=0; tracePanel.hidden=true; tracePanel.open=false; tracePosition.textContent='';
@@ -2224,6 +2253,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     get('queue-gate-legend').hidden = !gateLevel;
     status.textContent = ''; update();
     status.textContent = gateLevel ? 'נבחר מסלול שער עם תנאי.' : 'נבחר מסלול איסוף סוללה.';
+    comparison.open=false; renderComparison();
   });
   get('queue-view-map').addEventListener('click', () => {
     board.focus({preventScroll:true}); board.scrollIntoView({block:'center',behavior:'instant'});
@@ -2257,6 +2287,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
       }
     }
     finishTrace();
+    if(at===goal && collected) recordComparison(plan,trace.length-1);
     status.textContent = at===goal && collected ? 'הצלחתן! הרובוט אסף את הסוללה והגיע ליעד.' : at===goal ? 'הרובוט הגיע ליעד בלי סוללה. שנו את המסלול כדי לעבור דרכה.' : `${collected?'הסוללה נאספה. ':''}הרובוט עדיין לא ביעד. בדקו איפה הוא עצר ושנו את הפקודות.`;
   });
   update();
