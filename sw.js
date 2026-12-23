@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '5.0.20';
+const VERSION = '5.0.21';
 const CACHE = `nitzanim-race-06-v${VERSION}`;
 const scope = new URL(self.registration.scope);
 const urlFor = file => new URL(file, scope).href;
