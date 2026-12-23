@@ -293,3 +293,32 @@ document.addEventListener('click', event => {
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
   reset();
 })();
+
+(() => {
+  const panel=document.getElementById('text-or-total');
+  if(!panel) return;
+  const left='8', right='4';
+  const joined=left+right, total=Number(left)+Number(right);
+  const practice=panel.parentElement.closest('details');
+  const buttons=[...panel.querySelectorAll('[data-text-total]')];
+  const results=panel.querySelector('#total-results'), feedback=panel.querySelector('#total-feedback');
+  panel.querySelector('#total-example').textContent=`left = "${left}"\nright = "${right}"\nprint(left + right)`;
+  panel.querySelector('#total-joined').textContent=joined;
+  panel.querySelector('#total-summed').textContent=total;
+  function reset() {
+    for(const button of buttons) button.setAttribute('aria-pressed','false');
+    results.hidden=true; feedback.textContent='';
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    for(const choice of buttons) choice.setAttribute('aria-pressed',String(choice===button));
+    results.hidden=false;
+    feedback.textContent=button.dataset.textTotal==='join'
+      ? 'נכון. סימן הפלוס מצמיד את שני קטעי הטקסט.'
+      : 'זה היה הסכום אילו שני הערכים היו מספרים. כאן שניהם טקסט, ולכן הפלוס מצמיד אותם.';
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open) reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open) close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+  reset();
+})();
