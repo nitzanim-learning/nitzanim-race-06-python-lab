@@ -607,3 +607,35 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('sort-dispatch');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const buttons=[...panel.querySelectorAll('[data-sort-guess]')];
+  const results=panel.querySelector('#sort-results'), note=panel.querySelector('#sort-note');
+  const reveal=panel.querySelector('#sort-reveal'), code=panel.querySelector('#sort-code');
+  const distances=['9','10','2'];
+  const lex=[...distances].sort(), numeric=[...distances].sort((a,b)=>Number(a)-Number(b));
+  const output=list=>`[${list.map(item=>`"${item}"`).join(', ')}]`;
+  function reset(){
+    results.hidden=true;reveal.hidden=true;reveal.open=false;note.textContent='';
+    buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    buttons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    panel.querySelector('#sort-text-out').textContent=output(lex);
+    panel.querySelector('#sort-num-out').textContent=output(numeric);
+    results.hidden=false;reveal.hidden=false;
+    code.textContent=['meters = ["9", "10", "2"]','print(sorted(meters))','print(sorted(meters, key=int))'].join('\n');
+    const lead=button.dataset.sortGuess===lex[0]?'נכון. ':'בפועל 10 מופיע ראשון. ';
+    note.textContent=`${lead}בהשוואת טקסט, הספרה הראשונה של 10 היא 1, והיא באה לפני 2 ו־9. עם key=int משווים ערכים מספריים, אבל הפריטים בתוצאה עדיין טקסט.`;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=results.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
