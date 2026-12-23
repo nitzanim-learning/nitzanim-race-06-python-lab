@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.31">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.31">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.32">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.32">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -368,6 +368,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   .race-finish-link { display: none; }
   body:has(#finish-code:not([hidden]):not(:empty)) .race-finish-link { display: inline-flex; }
   body:has(#demo-banner:not([hidden])) .race-finish-link { display: none; }
+  #trace-milestones { gap: .5rem; margin-block-start: .5rem; }
+  #trace-milestones [aria-current='step'] { outline: 2px solid #e7c0ff; outline-offset: 2px; }
   .race-finish-burst { position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
   .race-finish-burst span { position: absolute; width: 7px; height: 7px; clip-path: inset(0); }
   @media (prefers-reduced-motion: reduce) { .race-finish-burst { display: none; } }
@@ -595,8 +597,14 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     <div class="actions" id="queue-next-wrap" hidden><button class="secondary" id="queue-next" type="button"></button></div>
     <details id="queue-trace" hidden>
       <summary>בדקו איך הרובוט התקדם</summary>
-      <p class="forecast">חזרו לצעד קודם או עברו לצעד הבא כדי לראות את המיקום ואת מצב הסוללה בכל שלב.</p>
+      <p class="forecast">עברו צעד־צעד או קפצו לנקודה במסלול כדי לבדוק איפה הרובוט היה ומתי אסף את הסוללה.</p>
       <div class="actions"><button class="secondary" id="trace-prev" type="button" aria-disabled="true">צעד קודם</button><button class="secondary" id="trace-next" type="button" aria-disabled="true">צעד הבא</button></div>
+      <div class="actions" id="trace-milestones" role="group" aria-label="קפצו לנקודה במסלול" hidden>
+        <button type="button" class="secondary" data-trace-jump="start">התחלה</button>
+        <button type="button" class="secondary" data-trace-jump="checkpoint" hidden>נקודת בדיקה</button>
+        <button type="button" class="secondary" data-trace-jump="battery" hidden>איסוף סוללה</button>
+        <button type="button" class="secondary" data-trace-jump="end">סיום הרצה</button>
+      </div>
       <p id="trace-position" class="robot-info" role="status" aria-atomic="true"></p>
       <div id="trace-map" class="robot-grid" dir="ltr" aria-hidden="true"></div>
     </details>
@@ -1563,8 +1571,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.31"></script>
-<script src="./js/v5.js?v=5.0.31"></script>
+<script src="./js/v5-core.js?v=5.0.32"></script>
+<script src="./js/v5.js?v=5.0.32"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -2227,6 +2235,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   let pendingRoute='';
   const tracePanel=get('queue-trace'), tracePosition=get('trace-position');
   const tracePrev=get('trace-prev'), traceNext=get('trace-next'), traceMap=get('trace-map');
+  const milestones=get('trace-milestones'), jumps=[...milestones.querySelectorAll('button[data-trace-jump]')];
+  const jumpFrames = new Map();
   let trace=[], frame=0;
   const puzzles = {
     basic:{start:12,battery:14,goal:3,gate:-1,walls:new Set([6,8])},
@@ -2274,9 +2284,29 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     }));
     board.setAttribute('aria-label', Array.from({length:4},(_,i) => `שורה ${i+1} משמאל לימין: ${descriptions.slice(i*4,i*4+4).join(', ')}`).join('. '));
   }
-  function traceFrame(at, collected, visited, caption) {
-    trace.push({at,collected,visited:new Set(visited),caption});
+  function traceFrame(at, collected, visited, caption, stopped=false) {
+    trace.push({at,collected,visited:new Set(visited),caption,stopped});
   }
+  function rebuildMilestones() {
+    const checkpoint=puzzles[current].checkpoint;
+    jumpFrames.clear();
+    jumpFrames.set('start',0); jumpFrames.set('end',trace.length-1);
+    const charge=trace.findIndex(step=>step.collected);
+    const checked=checkpoint===undefined?-1:trace.findIndex(step=>step.visited.has(checkpoint));
+    if(checked>=0) jumpFrames.set('checkpoint',checked);
+    if(charge>=0) jumpFrames.set('battery',charge);
+    jumps.forEach(button=>{
+      const name=button.dataset.traceJump;
+      button.hidden=!jumpFrames.has(name);
+      if(name==='end') button.textContent=trace.at(-1).stopped?'מקום העצירה':'סיום הרצה';
+    });
+    milestones.hidden=false;
+  }
+  jumps.forEach(button=>button.addEventListener('click',()=>{
+    const next=jumpFrames.get(button.dataset.traceJump);
+    if(!tracePanel.open || button.hidden || next===undefined) return;
+    frame=next;showFrame();
+  }));
   function showFrame() {
     const point=trace[frame];
     if (!point) return;
@@ -2284,12 +2314,14 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     if (tracePanel.open) traceMap.replaceChildren(...Array.from(board.children, cell=>cell.cloneNode(true)));
     tracePrev.setAttribute('aria-disabled',String(frame===0));
     traceNext.setAttribute('aria-disabled',String(frame===trace.length-1));
+    const activeJump=jumps.slice().reverse().find(button=>jumpFrames.get(button.dataset.traceJump)===frame);
+    jumps.forEach(button=>{if(button===activeJump) button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current');});
     const checkpoint=puzzles[current].checkpoint;
     const checkpointInfo=checkpoint===undefined?'':point.visited.has(checkpoint)?' הרובוט ביקר בתחנת הבדיקה.':' עוד לא ביקר בתחנת הבדיקה.';
     tracePosition.textContent = `שלב ${frame+1} מתוך ${trace.length}. ${point.caption} שורה ${Math.floor(point.at/4)+1}, טור ${point.at%4+1} משמאל. ${point.collected?'הסוללה נאספה.':'בלי סוללה.'}${checkpointInfo}`;
   }
   function finishTrace() {
-    frame=trace.length-1; tracePanel.hidden=false; showFrame();
+    frame=trace.length-1; tracePanel.hidden=false; rebuildMilestones(); showFrame();
   }
   tracePrev.addEventListener('click',()=>{if(frame>0){frame--;showFrame();}});
   traceNext.addEventListener('click',()=>{if(frame<trace.length-1){frame++;showFrame();}});
@@ -2321,6 +2353,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   function update() {
     pendingRoute=''; nextWrap.hidden=true; nextRoute.textContent='';
     trace=[]; frame=0; tracePanel.hidden=true; tracePanel.open=false; tracePosition.textContent='';
+    milestones.hidden=true; jumpFrames.clear();
     const plan = program();
     const loop = current==='loop', helper=current==='helper', parameter=current==='parameter';
     const required = helper ? 3 : loop || parameter ? 2 : 0;
@@ -2405,7 +2438,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     function tellFailure(i,step,reason,turn,fixed=false) {
       select[i].setAttribute('aria-invalid','true'); select[i].setAttribute('aria-describedby','queue-status');
       status.textContent = `${actionName(i,turn,fixed)} נעצרה בצעד ${step}: ${reason}. ${parameter?'שנו את המספר בקריאה ובדקו שוב.':'תקנו את הפקודה והמשיכו לבדוק.'}`;
-      traceFrame(at,collected,visited,`${loop || helper || parameter?'':'ה'}${actionName(i,turn,fixed)} נעצרה בצעד ${step}.`); finishTrace(); showPrediction(at);
+      traceFrame(at,collected,visited,`${loop || helper || parameter?'':'ה'}${actionName(i,turn,fixed)} נעצרה בצעד ${step}.`,true); finishTrace(); showPrediction(at);
     }
     for (const [i,turn,fixed] of sequence) {
       const cmd = fixed || plan[i];

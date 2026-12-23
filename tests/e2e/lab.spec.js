@@ -778,3 +778,31 @@ test('optional repair checks the failing example and the example that already wo
   await fix.evaluate(el=>el.scrollIntoView({block:'center'})); await fix.screenshot({path:testInfo.outputPath('station-06-round22.png')});
   await card.locator('#compare-reset').click(); await expect(fix).toBeHidden(); await expect(rows).toHaveCount(0);
 });
+
+test('trace milestones jump to actual battery and stop frames without losing step controls',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const shop=page.locator('#robot-workshop'); await shop.locator(':scope > summary').click();
+  const level=shop.locator('#queue-level'), slots=shop.locator('#queue-slots select'), run=shop.locator('#queue-run');
+  const trace=shop.locator('#queue-trace'), jumps=trace.locator('#trace-milestones'), info=trace.locator('#trace-position');
+  const jump=name=>jumps.locator(`[data-trace-jump=${name}]`);
+  await slots.first().selectOption('left-1'); await run.click(); await trace.locator('summary').click();
+  await expect(jump('battery')).toBeHidden(); await expect(jump('checkpoint')).toBeHidden();
+  await expect(jump('end')).toHaveText('מקום העצירה'); await expect(jump('end')).toHaveAttribute('aria-current','step');
+  await jump('start').press('Enter'); await expect(info).toContainText('שלב 1 מתוך 2');
+  await trace.locator('#trace-next').click(); await expect(jump('end')).toHaveAttribute('aria-current','step');
+  await level.selectOption('gate'); await expect(jumps).toBeHidden();
+  for(const [i,cmd] of ['up-2','up-1','down-1','right-2','up-1'].entries()) await slots.nth(i).selectOption(cmd);
+  await run.click(); await trace.locator('summary').click(); await expect(jump('end')).toHaveText('סיום הרצה');
+  await jump('battery').click(); await expect(info).toContainText('שלב 4 מתוך 8'); await expect(info).toContainText('הסוללה נאספה');
+  await expect(jump('battery')).toBeFocused(); await expect(jump('battery')).toHaveAttribute('aria-current','step');
+  await trace.locator('#trace-prev').click(); await expect(info).toContainText('בלי סוללה');
+  await expect(jump('battery')).not.toHaveAttribute('aria-current','step');
+  await jump('battery').click(); await trace.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await trace.screenshot({path:testInfo.outputPath('station-06-round23.png')});
+  await jump('end').click(); await expect(info).toContainText('שלב 8 מתוך 8');
+  await level.selectOption('checkpoint');
+  for(const [i,cmd] of ['right-2','up-2','up-1','left-1','right-2'].entries()) await slots.nth(i).selectOption(cmd);
+  await run.click(); await trace.locator('summary').click(); await jump('checkpoint').click();
+  await expect(info).toContainText('שלב 4 מתוך 9'); await expect(info).toContainText('הרובוט ביקר בתחנת הבדיקה');
+  await expect(info).toContainText('בלי סוללה'); await expect(jump('checkpoint')).toHaveAttribute('aria-current','step');
+});
