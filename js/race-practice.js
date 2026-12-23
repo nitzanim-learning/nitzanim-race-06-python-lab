@@ -189,3 +189,44 @@ document.addEventListener('click', event => {
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
   reset();
 })();
+
+(() => {
+  const panel=document.getElementById('swap-trace');
+  if(!panel) return;
+  const get=id=>document.getElementById(`swap-${id}`);
+  const pick=get('pick'), run=get('run'), status=get('status'), table=get('table'), body=table.tBodies[0];
+  const save=['saved','x'], overwrite=['x','y'], restore=['y','saved'];
+  const programs={late:[overwrite,save,restore],early:[save,overwrite,restore]};
+  let step, values;
+  function clear() {
+    step=0; values={x:2,y:5,saved:'—'};
+    status.textContent=''; table.hidden=true; body.replaceChildren();
+    run.textContent='חשפו את השורה הראשונה'; run.disabled=!programs[pick.value];
+  }
+  function reset() { pick.value=''; clear(); }
+  pick.addEventListener('change',clear);
+  run.addEventListener('click',()=>{
+    const program=programs[pick.value];
+    if(!panel.open || !program || step>=program.length) return;
+    const [dest,source]=program[step];
+    values[dest]=values[source]; step++;
+    const row=body.insertRow();
+    for(const value of [`${dest} = ${source}`,values.x,values.y,values.saved]) {
+      const cell=row.insertCell(); cell.dir='ltr'; cell.textContent=String(value);
+    }
+    table.hidden=false;
+    if(step<program.length) {
+      run.textContent='חשפו את השורה הבאה';
+      status.textContent=step===1 && pick.value==='late'?'ה־2 אבד כבר בשורה הראשונה. אפשר להמשיך ולבדוק מה קרה.':`הטבלה מעודכנת אחרי שורה ${step} מתוך ${program.length}.`;
+      return;
+    }
+    run.textContent='כל השורות נחשפו'; run.disabled=true;
+    status.textContent=values.y===2?'הערכים התחלפו: שמרתן את ה־2 לפני שהערך של x השתנה.':'ה־2 אבד כבר בשורה הראשונה: x קיבל 5 לפני ששמרתן את הערך המקורי.';
+  });
+  const parent=panel.parentElement.closest('details');
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open) reset();});
+  parent.addEventListener('toggle',()=>{if(!parent.open) close();});
+  parent.querySelector('[data-practice-skip]').addEventListener('click',close);
+  reset();
+})();
