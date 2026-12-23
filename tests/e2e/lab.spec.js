@@ -692,3 +692,26 @@ test('optional variable trace predicts each assignment and preserves the unchang
   await practice.locator(':scope > summary').press('Enter'); await trace.locator('summary').press('Enter');
   await expect(row).toHaveCount(1); await expect(practice.locator('[data-practice-answer]')).toHaveCount(3);
 });
+
+test('parameter board uses two distinct inputs in the same function and keeps drafts separate',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload(); const shop=page.locator('#robot-workshop'); await shop.locator(':scope > summary').click();
+  const slots=shop.locator('#queue-slots select'), level=shop.locator('#queue-level'), run=shop.locator('#queue-run');
+  const code=shop.locator('#queue-code'), status=shop.locator('#queue-status'), trace=shop.locator('#queue-trace');
+  await slots.first().selectOption('right-2'); await level.selectOption('parameter');
+  await expect(shop.locator('#queue-parameter-note')).toBeVisible(); await expect(slots.nth(2)).toBeHidden();
+  await expect(slots.first().locator('option')).toHaveText(['בחרו מספר','1','2']);
+  await slots.first().selectOption('up-2'); await expect(run).toBeDisabled();
+  await slots.nth(1).selectOption('up-2'); await run.click();
+  await expect(status).toContainText('קריאה 1 לפונקציה, עלייה נעצרה בצעד 2'); await expect(slots.first()).toHaveAttribute('aria-invalid','true');
+  await slots.first().selectOption('up-1'); await slots.nth(1).selectOption('up-1'); await run.click();
+  await expect(status).toContainText('הסוללה נאספה. הרובוט עדיין לא ביעד');
+  await slots.nth(1).selectOption('up-2'); await expect(code).toHaveText('def climb(distance):\n    move("up", steps=distance)\n    move("right", steps=1)\n\nclimb(1)\nclimb(2)');
+  await run.click(); await expect(status).toContainText('הצלחתן');
+  await trace.locator('summary').click(); await expect(trace.getByRole('status')).toContainText('קריאה 2 לפונקציה, פנייה ימינה');
+  await expect(trace.getByRole('status')).toContainText('שלב 6 מתוך 6');
+  await code.screenshot({path:testInfo.outputPath('station-06-round19-code.png')});
+  await trace.screenshot({path:testInfo.outputPath('station-06-round19.png')});
+  await level.selectOption('basic'); await expect(slots.first()).toHaveValue('right-2');
+  await level.selectOption('parameter'); await expect(slots.first()).toHaveValue('up-1'); await expect(slots.nth(1)).toHaveValue('up-2');
+});
