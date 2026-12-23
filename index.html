@@ -286,7 +286,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 .robot-cell.blocked{color:var(--pink);background:repeating-linear-gradient(135deg,#352540,#352540 5px,#201e32 5px,#201e32 10px)}.robot-cell.special{color:var(--peach)}
 .robot-cell.current{border:2px solid var(--cyan);box-shadow:inset 0 0 0 2px #1d3559;background:#233e59}.robot-cell.current::before{content:'●';color:var(--cyan);font-size:1rem}.robot-cell.current:has(span:not(:empty)){gap:0;align-content:center}
 .queue-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:8px;padding:8px;border:1px solid var(--line);border-radius:8px}
-.queue-slots label{display:grid;gap:4px;font-size:.9rem}.queue-slots select{width:100%;min-height:44px;padding:4px;color:var(--text);background:#212a45;border:1px solid #687ba8;border-radius:6px}
+.queue-slots label{display:grid;gap:4px;font-size:.9rem}.queue-slots select,.queue-level select{width:100%;min-height:44px;padding:4px;color:var(--text);background:#212a45;border:1px solid #687ba8;border-radius:6px}
+.queue-level{display:grid;gap:4px;width:min(100%,260px);margin-block:8px;font-weight:700}
 .queue-slots select[aria-invalid=true]{border:2px solid var(--pink)}#queue-code{padding:8px;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--cyan)}
 .directions{display:grid;grid-template-columns:repeat(4,minmax(48px,1fr));gap:5px;width:min(100%,300px);margin:8px 0}.directions button{padding:4px;font:700 1.15rem var(--he)}
 .finale{background:radial-gradient(ellipse at 85% 0,#322052 0,transparent 45rem),#16192e}.finale .eyebrow{color:var(--pink)}
@@ -302,8 +303,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.15">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.15">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.16">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.16">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -491,7 +492,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 <details class="race-practice" id="practice-06" data-station-practice="6" hidden>
   <summary>בונוס לתרגול בלבד (רשות): הקלט שחושף את התקלה</summary>
   <div class="race-practice-body">
-    <p class="race-practice-note">אפשר לדלג. התרגול לא משנה את זמן המרוץ ולא נרשם בלוח התוצאות.</p>
+    <p class="race-practice-note">אם המרוץ עוד נמשך, הזמן הכללי ממשיך לרוץ גם אחרי סיום התחנה. המשיכו לתחנה הבאה ושמרו את הבונוס לאחרי המרוץ.</p>
     <p>הפונקציה אמורה להחזיר את הפריט האחרון, או <bdi dir="ltr">None</bdi> אם הרשימה ריקה. המימוש מנסה תמיד לקרוא <bdi dir="ltr">items[-1]</bdi>. בחרו קלט שמראה את התקלה.</p>
     <dl class="race-practice-items"><div><dt>המימוש הקיים</dt><dd><code dir="ltr">return items[-1]</code></dd></div><div><dt>מה מצפים</dt><dd>לרשימה ריקה מחזירים <bdi dir="ltr">None</bdi>, לא שגיאה.</dd></div></dl>
     <p>בחרו את הקלט והסבירו מה מצפים לקבל ומה יקרה בקוד כפי שהוא.</p>
@@ -502,12 +503,15 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 <details class="race-practice" id="robot-workshop" hidden>
   <summary>משימת בונוס: תכנתו מסלול לרובוט</summary>
   <div class="race-practice-body">
-    <p id="queue-rules">כתבו עד חמש פקודות כדי לאסוף סוללה ולהגיע ליעד. כל פקודה יכולה להזיז את הרובוט משבצת אחת או שתיים לאותו כיוון. הוא לא יכול לעבור דרך קיר. אפשר לדלג: זה לא משנה את תוצאת המרוץ.</p>
-    <div id="queue-map" class="robot-grid" dir="ltr" role="img" aria-label="מפת המסלול"></div>
-    <p class="legend">● רובוט · S התחלה · + סוללה · ✓ נאספה · F יעד · × קיר · ◦ מסלול</p>
+    <p class="race-practice-note">אם המרוץ עוד נמשך, הזמן הכללי ממשיך לרוץ גם אחרי סיום התחנה. המשיכו לתחנה הבאה ושמרו את הבונוס לאחרי המרוץ.</p>
+    <p id="queue-rules">כתבו עד חמש פקודות כדי לאסוף סוללה ולהגיע ליעד. כל פקודה יכולה להזיז את הרובוט משבצת אחת או שתיים לאותו כיוון. הוא לא יכול לעבור דרך קיר. אפשר לדלג.</p>
+    <label class="queue-level">בחרו מסלול <select id="queue-level"><option value="basic">1. איסוף סוללה</option><option value="gate">2. שער עם תנאי</option></select></label>
+    <p id="queue-gate-note" class="forecast" hidden><strong>שער עם תנאי:</strong> השער נפתח רק אחרי שאוספים סוללה. בקוד, <bdi dir="ltr"><code>if has_battery:</code></bdi> בודק אם התנאי מתקיים.</p>
+    <div id="queue-map" class="robot-grid" dir="ltr" role="img" tabindex="-1" aria-label="מפת המסלול"></div>
+    <p class="legend">● רובוט · S התחלה · + סוללה · ✓ נאספה · F יעד · × קיר · ◦ מסלול<span id="queue-gate-legend" hidden> · ║ שער סגור · ↔ שער פתוח</span></p>
     <fieldset id="queue-slots" class="queue-slots" aria-describedby="queue-rules"><legend>התוכנית לפי הסדר</legend></fieldset>
     <pre id="queue-code" class="code-shell" dir="ltr" tabindex="0" aria-label="התוכנית בקוד"></pre>
-    <div class="actions"><button class="secondary" id="queue-run" type="button" disabled>הריצו את התוכנית</button><button class="secondary" id="queue-reset" type="button">נקו את הפקודות</button></div>
+    <div class="actions"><button class="secondary" id="queue-run" type="button" disabled>הריצו את התוכנית</button><button class="secondary" id="queue-reset" type="button">נקו את הפקודות</button><button class="secondary" id="queue-view-map" type="button">חזרו ללוח</button></div>
     <p id="queue-status" class="robot-info" role="status" aria-atomic="true"></p>
   </div>
 </details>
@@ -549,8 +553,8 @@ for tile in route:
         ___</pre>בוחרות מתוך <bdi dir="ltr">== / !=</bdi>, <bdi dir="ltr">"diamond" / "rock"</bdi> ו־<bdi dir="ltr">collected.append(tile) / pass</bdi>. החליפו תפקידים ונסו גם תנאי שקול.</li><li><strong>שבע בדיקות:</strong> השלימו את הקוד. הריצו כל מקרה על הנייר ורשמו מה התקבל לפני שמשוות לתוצאה הצפויה.</li></ol><div id="paper-checks"></div><ol start="3"><li><strong>הדיבאגר:</strong> חלקו את השורות. רק בעלת שורת הבאג פותחת דיון. למה מתקבל 4 ולא 10?<pre dir="ltr">battery = 7
 battery = battery - 3
 print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יודפס ב־<code dir="ltr">print(5 * 3)</code> אם תחליפו את 3 ב־2 או ב־4? בחרו שינוי וכתבו ניבוי, ורק אז חשבו.</li><li><strong>פולס:</strong> תופפו יחד עשר פעימות (10% לפעימה). אחר כך בקשו אישור סיום מהמדריכה.</li></ol><p>שאלת שיח: באיזה שלב שיניתן כיוון אחרי ששמעתן מישהי אחרת?</p><p>תעודת סיום לקבוצה: ____________________  אישור מדריכה: ____________________</p></section>
-<dialog id="v5-trivia" aria-labelledby="trivia-title"><h2 id="trivia-title">שאלת בונוס</h2><p>לא חובה לענות. לחצו על ״דלגו וחזרו לתעודה״ כדי לראות מיד את הקוד.</p><p id="trivia-question"></p><p id="trivia-clock"></p><div id="trivia-choices" class="controls"></div><p id="trivia-status" role="status"></p><button id="trivia-skip" class="secondary" type="button">דלגו וחזרו לתעודה</button></dialog>
-<dialog id="v5-bonus" aria-labelledby="bonus-title"><h2 id="bonus-title">בונוס: ניבוי למתקדמות</h2><p>בכל סיבוב הסכום משתנה. האם גם סדר הרשימה משנה את התוצאה?</p><div id="predict-bonus"></div><div class="ux-predict-lock"><p class="ux-lock ux-change">בחרו שינוי כדי לפתוח את שדה התשובה וכפתור ההרצה.</p><p class="ux-lock ux-guess">כתבו מספר שלם כדי לפתוח את כפתור ההרצה.</p></div><button id="bonus-close" class="secondary" type="button">חזרה לתעודה</button></dialog>
+<dialog id="v5-trivia" aria-labelledby="trivia-title"><h2 id="trivia-title">שאלת בונוס</h2><p>אם המרוץ עוד נמשך, לחצו על ״דלגו וחזרו לתעודה״ כדי לראות את הקוד ולהמשיך. זמן המרוץ הכללי ממשיך לרוץ.</p><p id="trivia-question"></p><p id="trivia-clock"></p><div id="trivia-choices" class="controls"></div><p id="trivia-status" role="status"></p><button id="trivia-skip" class="secondary" type="button">דלגו וחזרו לתעודה</button></dialog>
+<dialog id="v5-bonus" aria-labelledby="bonus-title"><h2 id="bonus-title">בונוס: ניבוי למתקדמות</h2><p>אם המרוץ עוד נמשך, הזמן הכללי ממשיך לרוץ גם אחרי סיום התחנה. המשיכו לתחנה הבאה ושמרו את הבונוס לאחרי המרוץ.</p><p>בכל סיבוב הסכום משתנה. האם גם סדר הרשימה משנה את התוצאה?</p><div id="predict-bonus"></div><div class="ux-predict-lock"><p class="ux-lock ux-change">בחרו שינוי כדי לפתוח את שדה התשובה וכפתור ההרצה.</p><p class="ux-lock ux-guess">כתבו מספר שלם כדי לפתוח את כפתור ההרצה.</p></div><button id="bonus-close" class="secondary" type="button">חזרה לתעודה</button></dialog>
 <dialog id="v5-surprise" aria-labelledby="surprise-title"><img class="nitzi-bob" src="./assets/nitzi.svg" width="81" height="81" alt=""><h2 id="surprise-title">כל האותיות התחברו!</h2><p id="surprise-message" dir="auto"></p><button id="surprise-close" class="primary" type="button">חזרה לקו הסיום</button></dialog>
 <dialog id="v5-journey" aria-labelledby="journey-title"><article id="journey-sheet"><header><img class="nitzi-static" src="./assets/nitzi.svg" width="58" height="58" alt=""><div><p class="eyebrow">06 / סוף המסלול</p><h2 id="journey-title">המסע שלי</h2></div></header><h3>תעודת סיום · מרוץ יום הנערה</h3><p id="journey-team" dir="auto"></p><p id="journey-duration"></p><h3>המניפסט שלנו</h3><blockquote id="journey-manifesto" dir="auto"></blockquote><h3>תגי המרוץ במכשיר הזה</h3><ul id="journey-badges" class="v5-journey-badges"></ul><img id="journey-photo" alt="הכרטיס הקבוצתי מתחנה 02" hidden></article><div class="v5-journey-controls"><label for="journey-file">תמונת הכרטיס מתחנה 02 (לא חובה)</label><input id="journey-file" type="file" accept="image/png,image/jpeg,image/webp"><p id="journey-file-status" role="status"></p><p class="finish-note">קובץ שבחרתן ידנית מוצג כאן בלבד ולא נשמר.</p><div class="controls"><button id="journey-print" class="primary" type="button">הדפסה או שמירה כ־PDF</button><button id="journey-close" class="secondary" type="button">חזרה לתעודה</button></div></div></dialog>
 <dialog id="discussion" aria-labelledby="discussion-title" aria-describedby="discussion-question">
@@ -1461,8 +1465,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.15"></script>
-<script src="./js/v5.js?v=5.0.15"></script>
+<script src="./js/v5-core.js?v=5.0.16"></script>
+<script src="./js/v5.js?v=5.0.16"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -2087,8 +2091,13 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   const get = id => document.getElementById(id);
   const board = get('queue-map'), slots = get('queue-slots'), status = get('queue-status');
   const run = get('queue-run'), code = get('queue-code');
-  const start = 12, battery = 14, target = 3;
-  const walls = new Set([6,8]);
+  const level = get('queue-level');
+  const puzzles = {
+    basic:{start:12,battery:14,goal:3,gate:-1,walls:new Set([6,8])},
+    gate:{start:12,battery:0,goal:2,gate:6,walls:new Set([1,7,9,10,11,13,14])}
+  };
+  let current = 'basic';
+  const plans = new Map();
   const moves = {
     right: ['ימינה',0,1], left: ['שמאלה',0,-1], up: ['למעלה',-1,0], down: ['למטה',1,0]
   };
@@ -2099,15 +2108,16 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     field.append(new Option('לא נבחרה',''), ...commands.map(c => new Option(`${c.name} ${c.steps===1 ? 'פעם אחת' : 'פעמיים'}`,c.key)));
     slots.append(label); return field;
   });
-  function paint(at = start, collected = false, visited = new Set()) {
+  function paint(at = puzzles[current].start, collected = false, visited = new Set()) {
+    const {start,battery,goal,gate,walls} = puzzles[current];
     const descriptions = [];
     board.replaceChildren(...Array.from({length:16},(_,i) => {
       const cell = document.createElement('span');
       const marker = document.createElement('span');
-      cell.className = `robot-cell${walls.has(i)?' blocked':''}${i===battery||i===target||i===start?' special':''}${i===at?' current':''}`;
-      marker.textContent = walls.has(i) ? '×' : i===battery ? (collected ? '✓' : '+') : i===target ? 'F' : i===start ? 'S' : visited.has(i) ? '◦' : '';
+      cell.className = `robot-cell${walls.has(i)?' blocked':''}${i===battery||i===goal||i===gate||i===start?' special':''}${i===at?' current':''}`;
+      marker.textContent = walls.has(i) ? '×' : i===battery ? (collected ? '✓' : '+') : i===goal ? 'F' : i===gate ? (collected ? '↔' : '║') : i===start ? 'S' : visited.has(i) ? '◦' : '';
       cell.append(marker);
-      const place = walls.has(i) ? 'קיר' : i===battery ? (collected ? 'סוללה נאספה' : 'סוללה') : i===target ? 'יעד' : i===start ? 'התחלה' : visited.has(i) ? 'עבר כאן' : 'פנוי';
+      const place = walls.has(i) ? 'קיר' : i===battery ? (collected ? 'סוללה נאספה' : 'סוללה') : i===goal ? 'יעד' : i===gate ? (collected ? 'שער פתוח' : 'שער סגור') : i===start ? 'התחלה' : visited.has(i) ? 'עבר כאן' : 'פנוי';
       descriptions.push(`${place}${i===at?', רובוט':''}`);
       return cell;
     }));
@@ -2126,12 +2136,26 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     paint();
   }
   select.forEach(field => field.addEventListener('change',update));
+  level.addEventListener('change', () => {
+    plans.set(current,select.map(field=>field.value));
+    current = level.value;
+    select.forEach((field,i) => {field.value=plans.get(current)?.[i] ?? '';});
+    const gateLevel = current==='gate';
+    get('queue-gate-note').hidden = !gateLevel;
+    get('queue-gate-legend').hidden = !gateLevel;
+    status.textContent = ''; update();
+    status.textContent = gateLevel ? 'נבחר מסלול שער עם תנאי.' : 'נבחר מסלול איסוף סוללה.';
+  });
+  get('queue-view-map').addEventListener('click', () => {
+    board.focus({preventScroll:true}); board.scrollIntoView({block:'center',behavior:'instant'});
+  });
   get('queue-reset').addEventListener('click', () => {
     select.forEach(field => {field.value='';}); update();
     status.textContent = 'התוכנית נקייה. בחרו שוב פקודות.'; select[0].focus();
   });
   run.addEventListener('click', () => {
     clearFeedback();
+    const {start,battery,goal,gate,walls} = puzzles[current];
     const plan = program(), visited = new Set([start]);
     let at = start, collected = false;
     function tellFailure(i, step, reason) {
@@ -2147,11 +2171,12 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
         if (row<0 || row>3 || col<0 || col>3) return tellFailure(i,step,'מעבר לגבול הלוח');
         const next = row*4+col;
         if (walls.has(next)) return tellFailure(i,step,'יש קיר בדרך');
+        if (next===gate && !collected) return tellFailure(i,step,'השער סגור עד שתאספו סוללה');
         at = next; visited.add(at); collected ||= at===battery;
       }
     }
     paint(at,collected,visited);
-    status.textContent = at===target && collected ? 'הצלחתן! הרובוט אסף את הסוללה והגיע ליעד.' : at===target ? 'הרובוט הגיע ליעד בלי סוללה. שנו את המסלול כדי לעבור דרכה.' : `${collected?'הסוללה נאספה. ':''}הרובוט עדיין לא ביעד. בדקו איפה הוא עצר ושנו את הפקודות.`;
+    status.textContent = at===goal && collected ? 'הצלחתן! הרובוט אסף את הסוללה והגיע ליעד.' : at===goal ? 'הרובוט הגיע ליעד בלי סוללה. שנו את המסלול כדי לעבור דרכה.' : `${collected?'הסוללה נאספה. ':''}הרובוט עדיין לא ביעד. בדקו איפה הוא עצר ושנו את הפקודות.`;
   });
   update();
 })();
