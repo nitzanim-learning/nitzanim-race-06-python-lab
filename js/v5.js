@@ -71,7 +71,13 @@
     const run = element('button','הריצו את הדוגמה','primary'); run.id=`${id}-run`;
     const result = element('output'); result.setAttribute('role','status'); result.id=`${id}-result`;
     const actions = element('div','','controls'); actions.append(run);
-    host.append(changeLabel, selection, source, guessLabel, prediction, actions, result);
+    const trace = element('details', '', 'ux-more'); trace.id = `${id}-trace`;
+    const steps = element('ol', '', 'ux-steps');
+    trace.append(element('summary','עקבו אחרי החישוב, צעד צעד'), steps);
+    host.append(changeLabel, selection, source, guessLabel, prediction, actions, result, trace);
+    function clearResult() {
+      result.textContent=''; trace.open=false; trace.hidden=true; steps.replaceChildren();
+    }
     function update() {
       const variant = selection.value === '' ? null : variants[Number(selection.value)];
       source.textContent = (variant || variants[0]).source(!variant);
@@ -79,21 +85,37 @@
       run.disabled = !variant || !/^[+-]?\d+$/.test(prediction.value.trim());
       return variant;
     }
-    selection.addEventListener('change', () => { prediction.value=''; result.textContent=''; update(); });
-    prediction.addEventListener('input', () => { result.textContent=''; update(); });
+    selection.addEventListener('change', () => { prediction.value=''; clearResult(); update(); });
+    prediction.addEventListener('input', () => { clearResult(); update(); });
     run.addEventListener('click', () => {
       const variant = update();
       if (run.disabled || !variant) return;
-      const actual = variant.compute();
+      const {actual, lines} = variant.trace();
       const correct = Number(prediction.value) === actual;
       result.textContent = `הפלט: ${actual}. ${correct ? 'הניבוי תואם!' : 'הניבוי לא תאם הפעם.'}\n${variant.reason}`;
+      steps.replaceChildren(...lines.map(([label, expression]) => {
+        const li = element('li',`${label}: `);
+        const code = element('code',expression); code.dir='ltr'; li.append(code);
+        return li;
+      }));
+      trace.hidden=false;
       beep(correct ? 775 : 405); afterRun?.();
     });
-    function reset() { selection.value=''; prediction.value=''; result.textContent=''; update(); }
+    function reset() { selection.value=''; prediction.value=''; clearResult(); update(); }
     reset(); return reset;
   }
-  const resetMain = predictor('predict-main',[2,4].map(n=>({label:`החליפו את 3 ב־${n}`,source:original=>`battery = 5\nprint(battery * ${original ? 3 : n})`,compute:()=>5*n,reason:`מכפילות 5 ב־${n}.`})),()=>send('lab:team-predict'));
-  const resetBonus = predictor('predict-bonus',[[2,4,1],[4,2,1]].map((nums,i)=>({label:i ? 'התחילו ב־4' : 'שימו 4 לפני 1',source:original=>`score = 1\nfor n in [${(original ? [2,1,4] : nums).join(', ')}]:\n    score = score * 2 + n\nprint(score)`,compute:()=>nums.reduce((score,n)=>score*2+n,1),reason:'בכל סיבוב מכפילות את הסכום הקודם ב־2, ואז מוסיפות את המספר הבא. המספרים הראשונים משפיעים על יותר סיבובים.'})));
+  const resetMain = predictor('predict-main',[2,4].map(n=>({label:`החליפו את 3 ב־${n}`,source:original=>`battery = 5\nprint(battery * ${original ? 3 : n})`,trace:()=>({actual:5*n,lines:[['שומרות ערך במשתנה','battery = 5'],['מחשבות את הכפל',`5 * ${n} = ${5*n}`],['מדפיסות את התוצאה',String(5*n)]]}),reason:`מכפילות 5 ב־${n}.`})),()=>send('lab:team-predict'));
+  function traceLoop(nums) {
+    let score = 1;
+    const lines = [['מתחילות עם הערך','score = 1']];
+    nums.forEach((n,i) => {
+      const before = score; score = before * 2 + n;
+      lines.push([`סיבוב ${i+1}`,`${before} * 2 + ${n} = ${score}`]);
+    });
+    lines.push(['מדפיסות את התוצאה',String(score)]);
+    return {actual:score,lines};
+  }
+  const resetBonus = predictor('predict-bonus',[[2,4,1],[4,2,1]].map((nums,i)=>({label:i ? 'התחילו ב־4' : 'שימו 4 לפני 1',source:original=>`score = 1\nfor n in [${(original ? [2,1,4] : nums).join(', ')}]:\n    score = score * 2 + n\nprint(score)`,trace:()=>traceLoop(nums),reason:'בכל סיבוב מכפילות את הסכום הקודם ב־2, ואז מוסיפות את המספר הבא. המספרים הראשונים משפיעים על יותר סיבובים.'})));
   document.addEventListener('lab:team-state', event => {
     debugDone = event.detail.debug; renderDebug(); $('team-next').hidden = !event.detail.prediction;
   });
