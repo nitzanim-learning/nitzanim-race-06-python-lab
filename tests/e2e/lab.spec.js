@@ -437,3 +437,53 @@ test('victory chime occurs once on confirmed completion, not on restored or demo
   await expect(page.locator('#finish-title')).toBeVisible();
   expect(await page.evaluate(()=>window.victoryTones)).toEqual([]);
 });
+
+test('local six-station completion stops only the display and points to official results', async ({page}) => {
+  await page.goto('./');
+  await page.evaluate(() => {
+    const seed=(key,value)=>localStorage.setItem(`nitzanim_v1_${key}`,value);
+    seed('team_name','Local test'); seed('hub_registered_team','Local test'); seed('start_time',Date.now()-30000);
+    for(let i=1;i<=5;i++) seed(`station0${i}_complete`,i===1?'1':'true');
+  });
+  await page.reload();
+  const timer=page.locator('#race-time'), finish=page.locator('#race-local-finish');
+  await expect(timer).toBeVisible(); await expect(finish).toBeHidden();
+  const before=await timer.textContent(); await expect(timer).not.toHaveText(before);
+  await page.evaluate(() => {localStorage.setItem('nitzanim_v1_station06_complete','true');window.dispatchEvent(new Event('race:station-complete'));});
+  await expect(timer).toBeHidden(); await expect(timer).toHaveText('');
+  await expect(finish).toBeVisible(); await expect(finish).toContainText('6 מתוך 6 שמורות במכשיר');
+  await expect(finish.getByRole('link')).toHaveAttribute('href','https://nitzanim-learning.github.io/nitzanim-race-hub/scoreboard.html');
+  await expect(page.locator('[data-race-entry-summary]')).toContainText('6 מתוך 6 במכשיר');
+  await page.reload(); await expect(finish).toBeVisible(); await expect(timer).toBeHidden();
+  await page.evaluate(() => {localStorage.removeItem('nitzanim_v1_station06_complete');window.dispatchEvent(new Event('storage'));});
+  await expect(timer).toBeVisible(); await expect(finish).toBeHidden();
+});
+
+test('mobile persistent return is in a separate touch-safe workshop tray',async({page},testInfo)=>{
+  test.skip(!testInfo.project.name.includes('mobile'));
+  for(const width of [320,375]) {
+    await page.setViewportSize({width,height:width===320?568:812});
+    await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+    await page.reload();
+    const summary=page.locator('#robot-workshop > summary');
+    await summary.tap(); await expect(page.locator('body')).toHaveClass(/workshop-docked/);
+    const first=page.locator('#queue-slots select').first(), link=page.locator('.race-return-nav > .race-return-map');
+    const target=await first.evaluate(el=>{
+      const scroll=document.querySelector('.wrap'), tray=document.querySelector('.race-return-nav');
+      const desiredBottom=scroll.getBoundingClientRect().bottom-2;
+      scroll.scrollBy(0,el.getBoundingClientRect().bottom-desiredBottom);
+      const r=el.getBoundingClientRect();
+      const y=r.top+r.height/2, x=r.left+r.width*.1;
+      window.reached=false;el.addEventListener('touchstart',e=>{if(e.isTrusted) window.reached=true;},{once:true});
+      return {x,y,noOverlap:r.bottom<tray.getBoundingClientRect().top,pointIsControl:document.elementFromPoint(x,y)===el};
+    });
+    expect(target.noOverlap).toBe(true); expect(target.pointIsControl).toBe(true);
+    await page.touchscreen.tap(target.x,target.y);
+    await expect.poll(()=>page.evaluate(()=>window.reached)).toBe(true);
+    await expect(link).toBeInViewport();
+    await expect(link).toHaveAttribute('href','https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading');
+    await page.keyboard.press('Escape'); await summary.tap();
+    await expect(page.locator('body')).not.toHaveClass(/workshop-docked/);
+    await expect(summary).toBeInViewport();
+  }
+});
