@@ -62,3 +62,70 @@ document.addEventListener('click', event => {
   });
   reset();
 })();
+
+(() => {
+  const trace=document.getElementById('variable-trace');
+  if(!trace) return;
+  const get=id=>document.getElementById(id);
+  const code=get('variable-code'), table=get('variable-table').tBodies[0], status=get('variable-status');
+  const fields=[get('variable-x'),get('variable-y')];
+  const check=get('variable-check'), reveal=get('variable-reveal'), restart=get('variable-reset'), guesses=get('variable-guesses');
+  const initial={x:2,y:5};
+  const steps=[['x','x','+','y'],['y','x','-','y'],['x','x','-','y']];
+  let step=0, current={...initial};
+  function addRow(label,values) {
+    const row=table.insertRow(), heading=document.createElement('th');
+    heading.scope='row'; heading.textContent=label; row.append(heading);
+    for(const value of [values.x,values.y]) row.insertCell().textContent=String(value);
+  }
+  function paint() {
+    code.replaceChildren(document.createTextNode(`x = ${initial.x}\ny = ${initial.y}\n`));
+    for(const [i,[target,left,operator,right]] of steps.entries()) {
+      const line=document.createElement(i===step?'mark':'span');
+      line.textContent=`${target} = ${left} ${operator} ${right}`;
+      if(i===step) line.setAttribute('aria-current','step');
+      code.append(line);
+      if(i<steps.length-1) code.append('\n');
+    }
+    guesses.hidden=check.hidden=reveal.hidden=step===steps.length;
+    restart.hidden=!guesses.hidden;
+    const options=[2,5,7];
+    fields.forEach(field=>field.replaceChildren(new Option('בחרו ערך',''),...options.map(n=>new Option(String(n),String(n)))));
+    check.disabled=true;
+  }
+  function reset() {
+    current={...initial}; step=0; status.textContent=''; table.replaceChildren();
+    addRow('פתיחה',current); paint();
+  }
+  function advance(show) {
+    if(!trace.open || step>=steps.length || (!show && check.disabled)) return;
+    const [target,left,operator,right]=steps[step];
+    const value=operator==='+'?current[left]+current[right]:current[left]-current[right];
+    const result={...current,[target]:value};
+    const mismatch=['x','y'].filter((name,i)=>result[name]!==Number(fields[i].value));
+    if(!show && mismatch.length) {
+      status.textContent=mismatch.length===2?'בדקו שוב את שני הערכים לפי שורת המעקב האחרונה.':mismatch[0]===target?'בדקו שוב את החישוב עם הערכים בשורת המעקב האחרונה.':'רק המשתנה שמשמאל לסימן השווה משתנה.';
+      return;
+    }
+    current=result; step++; addRow(`שורת עדכון ${step}`,current); paint();
+    if(step===steps.length) {
+      status.textContent='סיימתן. הערכים התחלפו: איקס התחיל ב־2 וסיים ב־5, וואי התחיל ב־5 וסיים ב־2.';
+      restart.focus();
+    } else {
+      status.textContent=show?'הערכים מופיעים בטבלה. עברו לשורת העדכון הבאה.':'נכון. עברו לשורת העדכון הבאה.';
+      fields[0].focus();
+    }
+  }
+  fields.forEach(field=>field.addEventListener('change',()=>{check.disabled=fields.some(input=>!input.value);status.textContent='';}));
+  check.addEventListener('click',()=>advance(false));
+  reveal.addEventListener('click',()=>advance(true));
+  restart.addEventListener('click',()=>{reset();fields[0].focus();});
+  const practice=trace.parentElement.closest('details');
+  const close=()=>{trace.open=false;reset();};
+  trace.querySelector(':scope > summary').addEventListener('click',()=>{if(trace.open) reset();});
+  trace.addEventListener('toggle',()=>{if(!trace.open) reset();});
+  practice.querySelector(':scope > summary').addEventListener('click',()=>{if(practice.open) close();});
+  practice.addEventListener('toggle',()=>{if(!practice.open) close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+  reset();
+})();
