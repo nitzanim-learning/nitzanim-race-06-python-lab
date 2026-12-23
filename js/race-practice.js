@@ -129,3 +129,46 @@ document.addEventListener('click', event => {
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
   reset();
 })();
+
+(() => {
+  const card=document.getElementById('compare-programs');
+  if(!card) return;
+  const get=id=>document.getElementById(`compare-${id}`);
+  const input=get('input'), predict=get('predict'), run=get('run'), restart=get('reset');
+  const table=get('table').tBodies[0], status=get('status');
+  const a=x=>3*x+2, b=x=>2*(x+2);
+  get('a').textContent='print(3 * x + 2)';
+  get('b').textContent='print(2 * (x + 2))';
+  const checked=new Set();
+  function addRow(x) {
+    const row=table.insertRow(), heading=document.createElement('th');
+    heading.scope='row'; heading.textContent=String(x); row.append(heading);
+    for(const value of [a(x),b(x)]) row.insertCell().textContent=String(value);
+  }
+  function update() {run.disabled=!input.value || !predict.value;}
+  function reset() {
+    checked.clear(); table.replaceChildren(); addRow(2); input.value=predict.value='';
+    Array.from(input.options).forEach(option=>{option.disabled=false;});
+    get('choice').hidden=run.hidden=false; restart.hidden=true; status.textContent=''; update();
+  }
+  function runTest() {
+    if(!card.open || run.disabled) return;
+    const x=Number(input.value);
+    if(![1,4].includes(x) || checked.has(x)) return;
+    const same=a(x)===b(x), right=predict.value===(same?'same':'different');
+    checked.add(x); input.selectedOptions[0].disabled=true; addRow(x);
+    status.textContent=`${right?'נכון.':'הפעם הניבוי לא התאים.'} תוכנית א׳ מדפיסה ${a(x)}, ותוכנית ב׳ מדפיסה ${b(x)}. תוצאה זהה בקלט אחד לא מבטיחה תוצאה זהה בקלט אחר.`;
+    input.value=predict.value=''; update();
+    const finished=checked.size===2;
+    get('choice').hidden=run.hidden=finished; restart.hidden=false;
+    if(finished) restart.focus(); else input.focus();
+  }
+  [input,predict].forEach(control=>control.addEventListener('change',()=>{status.textContent='';update();}));
+  run.addEventListener('click',runTest);
+  restart.addEventListener('click',()=>{reset();input.focus();});
+  const practice=card.parentElement.closest('details'), close=()=>{card.open=false;reset();};
+  card.addEventListener('toggle',()=>{if(!card.open) reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open) close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+  reset();
+})();
