@@ -559,3 +559,25 @@ test('optional command budget distinguishes successful routes without blocking e
   await budget.getByRole('checkbox').uncheck(); await expect(result).toBeEmpty();
   await level.selectOption('gate'); await expect(budget).toBeHidden();
 });
+
+test('third workshop board requires a checkpoint before collecting the battery',async({page},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();const shop=page.locator('#robot-workshop');await shop.locator(':scope > summary').click();
+  const slots=shop.locator('#queue-slots select'), run=shop.locator('#queue-run'), level=shop.locator('#queue-level'), board=shop.locator('#queue-map');
+  const note=shop.locator('#queue-checkpoint-note'), status=shop.locator('#queue-status');
+  await slots.first().selectOption('right-1');await expect(note).toBeHidden();
+  await level.selectOption('checkpoint');await expect(note).toBeVisible();await expect(shop.locator('#queue-repair')).toBeHidden();
+  await expect(board).toHaveAttribute('aria-label',/תחנת בדיקה שטרם בוקר בה/);
+  const use=async steps=>{for(let i=0;i<5;i++) await slots.nth(i).selectOption(steps[i]||'');await run.click();};
+  await use(['up-2','up-1','right-1']);await expect(status).toContainText('צריך לבקר בתחנת הבדיקה לפני הסוללה');
+  await expect(slots.nth(2)).toHaveAttribute('aria-invalid','true');
+  await use(['right-2','up-2','up-1','left-1','right-2']);await expect(status).toContainText('הרובוט אסף את הסוללה והגיע ליעד');
+  await expect(board).toHaveAttribute('aria-label',/תחנת בדיקה שבוקר בה/);
+  const replay=shop.locator('#queue-trace'); await replay.locator('summary').click();
+  await expect(replay.getByRole('status')).toContainText('הרובוט ביקר בתחנת הבדיקה');
+  await replay.screenshot({path:testInfo.outputPath('station-06-round13.png')});
+  for(let i=0;i<7;i++) await replay.getByRole('button',{name:'צעד קודם'}).click();
+  await expect(replay.getByRole('status')).toContainText('עוד לא ביקר בתחנת הבדיקה');
+  await level.selectOption('basic');await expect(slots.first()).toHaveValue('right-1');
+  await expect(note).toBeHidden();await expect(shop.locator('#queue-repair')).toBeVisible();
+});
