@@ -427,3 +427,35 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('removal-row');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const buttons=[...panel.querySelectorAll('[data-removal-method]')];
+  const marks=[...panel.querySelectorAll('[data-removal-mark]')];
+  const result=panel.querySelector('#removal-result'), output=panel.querySelector('#removal-output');
+  const feedback=panel.querySelector('#removal-feedback'), code=panel.querySelector('#removal-code'), reveal=panel.querySelector('#removal-reveal');
+  const row=['lamp','map','lamp','key'];
+  const mark=(selected,removed)=>{
+    buttons.forEach(button=>button.setAttribute('aria-pressed',String(button===selected)));
+    marks.forEach((label,i)=>{label.hidden=i!==removed;label.parentElement.toggleAttribute('data-removed',i===removed);});
+  };
+  const reset=()=>{mark(null,-1);result.hidden=true;reveal.open=false;feedback.textContent='';output.textContent='';code.textContent='';};
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const remove=button.dataset.removalMethod==='remove', index=remove?row.indexOf('lamp'):2;
+    const rest=row.filter((_,i)=>i!==index);
+    mark(button,index);
+    output.textContent=`[${rest.map(item=>`'${item}'`).join(', ')}]`;
+    code.textContent=['row = [',`    ${JSON.stringify(row[0])}, ${JSON.stringify(row[1])},`,`    ${JSON.stringify(row[2])}, ${JSON.stringify(row[3])},`,']',remove?'row.remove("lamp")':'row.pop(2)','print(row)'].join('\n');
+    result.hidden=false;
+    feedback.textContent=remove?'יצא הפנס הראשון, ממקום 0. הפעולה מחפשת את הערך הראשון שמתאים.':'יצא הפנס ממקום 2. הפעולה מקבלת מקום, והספירה מתחילה ב־0.';
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=feedback.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
