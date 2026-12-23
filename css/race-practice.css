@@ -86,3 +86,11 @@
 #tray-slots > li[hidden] { display: none; }
 #tray-output { font-family: monospace; text-align: start; overflow-wrap: anywhere; }
 #packing-tray .robot-code { width: min(100%, 29rem); margin-left: auto; margin-right: 0; text-align: left; }
+
+#removal-original { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .3rem; margin-block: .4rem; padding: 0; list-style: none; }
+#removal-original > li { display: grid; align-content: start; gap: .1rem; min-width: 0; padding: .35rem .15rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; text-align: center; }
+#removal-original > li[data-removed] { border-style: dashed; background: #5d3d85; }
+#removal-original span { color: #efdcff; font-size: .87rem; }
+#removal-original b { color: #fff; }
+#removal-row .robot-code { width: min(100%, 28rem); margin-left: auto; margin-right: 0; text-align: left; }
+#removal-output { display: inline-block; overflow-wrap: anywhere; }
