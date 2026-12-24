@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.47">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.47">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.48">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.48">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -810,6 +810,24 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       </div>
       <p id="stock-result" role="status" aria-atomic="true"></p>
       <details id="stock-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="stock-code"></code></pre></details>
+    </details>
+    <details id="slice-trays">
+      <summary>אתגר רשות: לאיזה מגש הפריט עובר?</summary>
+      <p>הרובוט מחלק ארבעה פריטים בין שני מגשים. שני החיתוכים נפגשים בגבול 2. באיזה מגש יהיה הפנס שבמקום 2?</p>
+      <ol id="slice-shelf" class="race-practice-items" dir="ltr" aria-label="מקומות במדף לפי האינדקס">
+        <li><strong>0</strong><code>map</code></li><li><strong>1</strong><code>rope</code></li><li><strong>2</strong><code>lamp</code></li><li><strong>3</strong><code>key</code></li>
+      </ol>
+      <div class="race-practice-actions" role="group" aria-label="ניבוי: באיזה מגש יופיע הפנס?">
+        <button type="button" class="secondary" data-slice-guess="one" aria-pressed="false">רק בראשון</button>
+        <button type="button" class="secondary" data-slice-guess="two" aria-pressed="false">רק בשני</button>
+        <button type="button" class="secondary" data-slice-guess="both" aria-pressed="false">בשניהם</button>
+      </div>
+      <dl id="slice-results" class="race-practice-items" hidden>
+        <div><dt>מגש ראשון <code dir="ltr">[0:2]</code></dt><dd><code dir="ltr" id="slice-left"></code></dd></div>
+        <div><dt>מגש שני <code dir="ltr">[2:4]</code></dt><dd><code dir="ltr" id="slice-right"></code></dd></div>
+      </dl>
+      <p id="slice-note" role="status" aria-atomic="true"></p>
+      <details id="slice-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="slice-code"></code></pre></details>
     </details>
     <details id="compare-programs">
       <summary>אתגר רשות: קלט אחד לא מספיק</summary>
@@ -1838,8 +1856,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.47"></script>
-<script src="./js/v5.js?v=5.0.47"></script>
+<script src="./js/v5-core.js?v=5.0.48"></script>
+<script src="./js/v5.js?v=5.0.48"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
