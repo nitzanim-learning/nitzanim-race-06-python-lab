@@ -205,3 +205,9 @@
   #signal-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #signal-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+#bay-search .baysearch-track:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem; padding: 0; margin: .45rem 0; list-style: none; }
+#bay-search .baysearch-track li { display: grid; gap: .12rem; align-content: center; min-height: 49px; text-align: center; border: 1px solid #8d76ad; border-radius: .55rem; background: #302247; }
+#bay-search .baysearch-track li[data-search-kind='match'] { color: #fff3b1; border: 2px dashed #ead174; background: #462a63; }
+#bay-search .baysearch-track span { font-size: .8rem; }
+#bay-search .robot-code { width: min(100%, 25rem); margin-left: auto; margin-right: 0; text-align: left; }

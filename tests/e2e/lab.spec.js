@@ -1360,3 +1360,33 @@ test('optional signal groups explain how parentheses change the same robot input
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await group('or').click();await guess('off').click();
   await expect(note).toContainText('נכון');await expect(lamp).toContainText('כבויה');
 });
+
+test('optional last bay search marks identical visits but different loop else outcomes',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#bay-search'),heading=panel.locator(':scope > summary');await heading.click();
+  const choices=panel.locator('#baysearch-choices'),track=panel.locator('#baysearch-track'),note=panel.getByRole('status'),reveal=panel.locator('#baysearch-reveal');
+  const step=panel.locator('#baysearch-step'),target=key=>panel.locator(`[data-baysearch-target="${key}"]`),guess=key=>panel.locator(`[data-baysearch-guess=${key}]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(choices).toBeHidden();
+  await target(6).click();await expect(track).toBeHidden();
+  if(testInfo.project.use.hasTouch)await guess('yes').tap();else await guess('yes').press('Enter');
+  await expect(track.locator('[data-search-kind=pending]')).toHaveCount(3);
+  await step.click();await expect(note).toContainText('עמדה 2 לא מתאימה');await expect(reveal).toBeHidden();
+  await step.click();await expect(note).toContainText('עמדה 4 לא מתאימה');await expect(reveal).toBeHidden();
+  await step.click();await expect(step).toBeDisabled();await expect(track.locator('[data-search-kind=match] strong')).toHaveText('6');
+  await expect(note).toContainText('גם שם break עוצר');await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('target = 6');
+  await target(7).click();await expect(track).toBeHidden();await expect(guess('yes')).toHaveAttribute('aria-pressed','false');
+  await guess('yes').click();for(let i=0;i<3;i++)await step.click();
+  await expect(track.locator('[data-search-kind=checked] strong')).toHaveText(['2','4','6']);
+  await expect(step).toBeDisabled();await expect(note).toContainText('הלולאה הסתיימה בלי break');
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('else:\n    print("Not found")');
+  const audit=await new AxeBuilder({page}).include('#bay-search').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round45.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(choices).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await target(6).click();await guess('no').click();
+  for(let i=0;i<3;i++)await step.click();await expect(note).toContainText('נכון');await expect(track.locator('[data-search-kind=match] strong')).toHaveText('6');
+});
