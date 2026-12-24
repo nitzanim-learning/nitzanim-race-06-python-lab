@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.66">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.66">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.67">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.67">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -451,6 +451,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
   </details>
 </section>
 
+ <aside id="solo-banner" class="v5-demo" aria-labelledby="solo-title" hidden><strong id="solo-title">בדיקה לבד</strong><span>אפשר לנסות את כל המשימות מהמכשיר הזה, בלי רישום ובלי שינוי בהתקדמות של המרוץ. רענון מתחיל מחדש.</span><a class="secondary" href="./">חזרה למצב קבוצתי</a></aside>
  <aside id="demo-banner" class="v5-demo" hidden><strong>מצב הדגמה</strong><span>הפעולות לא נשמרות ולא מדווחות ללוח המרוץ.</span><button id="demo-exit" class="secondary" type="button">צאו מהדגמה</button></aside>
  <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><details class="ux-more"><summary>עוד על התחנה</summary><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p><div class="v5-greeting"><img class="nitzi-bob" src="./assets/nitzi.svg" width="49" height="49" alt=""><p id="team-welcome" dir="auto">ניצי כאן איתכן בתחנת מעבדת Python.</p></div><p id="race-global" class="finish-note" hidden></p></details></div>
  <section id="view-arcade" class="panel activity" aria-labelledby="arcade-title">
@@ -506,11 +507,13 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  </section>
  <section id="view-team" class="panel activity" aria-labelledby="team-title" hidden>
  <header><p class="eyebrow">שלב 3</p><h2 id="team-title" tabindex="-1">בדקו את הקוד יחד</h2></header>
+ <p id="solo-debug" class="ux-now" hidden>קראו וסמנו בעצמכן את שלוש השורות, ואז בחרו את השורה לתיקון. אין צורך בשותפה.</p>
  <section class="v5-card" aria-labelledby="debug-title"><h3 id="debug-title">מצאו את השורה השגויה</h3><p class="ux-now"><strong>מה עושים עכשיו</strong><span id="debug-action">לחצו על כפתור ליד כל אחת משלוש השורות כדי לסמן מי קוראת אותה.</span></p><ol class="ux-steps"><li>אפשר לסמן יותר משורה אחת לכל משתתפת.</li><li>הקוד מציג 4 במקום 10. אחרי שסימנתן את שלוש השורות, בחרו את השורה שצריך לתקן.</li></ol><details class="ux-more"><summary>עוד על חלוקת תפקידים</summary><p>אם אתן פחות משלוש, קראו יחד את השורה הנוספת. אם אתן יותר, החליפו תפקידים בסיבוב הבא.</p></details><ol class="v5-lines" id="debug-lines"><li><code dir="ltr">battery = 7</code><button type="button" class="secondary debug-claim" data-line="1" aria-pressed="false">אני על שורה 1</button></li><li><code dir="ltr">battery = battery - 3</code><button type="button" class="secondary debug-claim" data-line="2" aria-pressed="false">אני על שורה 2</button></li><li><code dir="ltr">print(battery)</code><button type="button" class="secondary debug-claim" data-line="3" aria-pressed="false">אני על שורה 3</button></li></ol><p id="debug-lock" class="ux-lock" role="status">לפני הבחירה סמנו את שורות 1, 2 ו־3.</p><fieldset id="debug-choice" disabled aria-describedby="debug-lock"><legend>איזו שורה תשנו? מי שקראה אותה פותחת את הדיון.</legend><div class="controls"><button type="button" class="secondary debug-pick">שורה 1</button><button type="button" class="secondary debug-pick">שורה 2</button><button type="button" class="secondary debug-pick">שורה 3</button></div></fieldset><p id="debug-status" role="status"></p></section>
  <section id="predict-card" class="v5-card" aria-labelledby="predict-title" hidden><h3 id="predict-title">נבאו מה יודפס</h3><p class="ux-now"><strong>מה עושים עכשיו</strong>בחרו מספר במקום 3.</p><ol class="ux-steps"><li>כתבו איזו תוצאה לדעתכן תופיע על המסך.</li><li>לחצו על ״הריצו את הדוגמה״. אפשר להמשיך גם אם הניחוש לא היה נכון.</li></ol><div id="predict-main"></div><div class="ux-predict-lock"><p class="ux-lock ux-change">בחרו שינוי כדי לפתוח את שדה התשובה וכפתור ההרצה.</p><p class="ux-lock ux-guess">כתבו מספר שלם כדי לפתוח את כפתור ההרצה.</p></div></section><button id="team-next" class="primary" type="button" hidden>להקשה בקצב</button><p id="team-lock" class="ux-lock">מצאו את השורה השגויה כדי לפתוח את משימת הניבוי.</p>
  </section>
  <section id="view-pulse" class="panel activity finale" aria-labelledby="pulse-title" hidden>
   <header><p class="eyebrow">שלב 4</p><h2 id="pulse-title" tabindex="-1">הקישו יחד בקצב</h2><p class="ux-now"><strong>מה עושים עכשיו</strong>בחרו אחת שתלחץ על העיגול. השאר מתופפות איתה על השולחן.</p><ol class="ux-steps"><li>לחצו פעם אחת כדי להתחיל, ואז לחצו בכל פעם שכתוב ״עכשיו!״.</li><li>רוצות בלי תזמון? לחצו על ״קצב חופשי״. ממשיכות עד 100%.</li></ol></header>
+  <p id="solo-pulse" class="ux-now" hidden>אפשר להקיש לבד, בקצב מתוזמן או בקצב חופשי. אין צורך בתיפוף נוסף.</p>
   <div class="pulse-pad"><div class="score"><span>אנרגיית הצוות</span><strong id="pulse-label"></strong></div><progress id="pulse-meter" max="100" aria-label="אנרגיית הצוות"></progress>
    <button id="pulse-tap" class="pulse-tap" type="button">הקישו להתחיל</button><p id="pulse-status" role="status" class="activity-status"></p>
    <button id="pulse-mode" class="secondary" type="button" aria-pressed="false">קצב חופשי</button>
@@ -1217,7 +1220,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  <canvas id="confetti" aria-hidden="true" hidden></canvas>
  <div id="v4-toast" class="toast" role="status" aria-live="polite"></div>
 </main>
-<footer class="footer"><span>התמונה, המניפסט והתעודה נשארים במכשיר. בסיום, שם הקבוצה ומספר התחנה נשלחים ללוח המרוץ.</span> <button class="secondary" id="paper-print" type="button">הדפיסו גיבוי נייר</button></footer>
+<footer class="footer"><span id="group-footer-note">התמונה, המניפסט והתעודה נשארים במכשיר. בסיום, שם הקבוצה ומספר התחנה נשלחים ללוח המרוץ.</span> <button class="secondary" id="paper-print" type="button">הדפיסו גיבוי נייר</button></footer>
 </div>
 <section id="v5-paper" aria-label="גיבוי נייר"><h1>תחנה 06 · מעבדת Python</h1><p>שם הקבוצה: ____________________</p><ol><li><strong>תכנות חללית:</strong> ציירו משמאל לימין: יהלום, סלע, סלע, יהלום, סלע, יהלום. אחת משלימה תנאי, השנייה עוברת בתורה על העצמים ואומרת מה נכנס לרשימה. היעד: שלושה יהלומים בלי סלעים.<pre dir="ltr">collected = []
 for tile in route:
@@ -1406,12 +1409,13 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   // Printed event convenience. This is not authentication or a protected secret.
   const NEXT_CODE = 'NIZ-6P8';
   const key = 'nitzanim_v1_station06_gate';
+  const solo = new URLSearchParams(location.search).get('solo') === '1';
   const get = id => document.getElementById(id);
   const badge = get('badge'), dialog = get('staff'), form = get('staff-form');
   const pin = get('staff-pin'), feedback = get('staff-feedback'), staffCode = get('staff-code');
   const next = get('next-station'), finishCode = get('finish-code');
   let attempt = 0;
-  let timer, x, y, pressed = false, completed = false, revealed = false, authorized = false, demo = false;
+  let timer, x, y, pressed = false, completed = false, revealed = false, authorized = false, demo = solo;
   const tools = get('v5-staff-tools');
   const notify = (name, detail) => document.dispatchEvent(new CustomEvent(name,{detail}));
   try { revealed = localStorage.getItem(key) === 'revealed'; } catch { /* private browser */ }
@@ -1419,7 +1423,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     clearTimeout(timer); pressed = false; badge.classList.remove('holding');
   }
   function open() {
-    if (dialog.open) return;
+    if (solo || dialog.open) return;
     ++attempt; cancel(); form.reset(); staffCode.hidden = true; tools.hidden = true; authorized = false; feedback.textContent = '';
     dialog.showModal(); pin.focus();
   }
@@ -1457,7 +1461,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   });
   function showFinishCode() { finishCode.hidden = false; finishCode.textContent = NEXT_CODE; }
   next.addEventListener('click', () => {
-    if (!completed && !demo) return;
+    if (solo ? get('finish').hidden : !completed && !demo) return;
     const first = !revealed || demo || finishCode.hidden;
     if (!demo) {
       revealed = true;
@@ -2137,8 +2141,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.66"></script>
-<script src="./js/v5.js?v=5.0.66"></script>
+<script src="./js/v5-core.js?v=5.0.67"></script>
+<script src="./js/v5.js?v=5.0.67"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -2150,20 +2154,21 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const stateKey = 'nitzanim_v1_station06_v3';
   const completionKey = 'nitzanim_v1_station06_complete';
-  const get = k => { try { return localStorage.getItem(`nitzanim_v1_${k}`); } catch { return null; } };
+  const solo = new URLSearchParams(location.search).get('solo') === '1';
+  const get = k => { if (solo) return null; try { return localStorage.getItem(`nitzanim_v1_${k}`); } catch { return null; } };
   const bound = (n, lo, hi, fallback = lo) => Number.isInteger(n) && n >= lo && n <= hi ? n : fallback;
   const equal = (a, b) => a[0] === b[0] && a[1] === b[1];
   const dirs = {left:[0,-1],up:[-1,0],down:[1,0],right:[0,1]};
   const modes = ['arcade','python','team','pulse','finish'];
   const notify = (name,detail) => document.dispatchEvent(new CustomEvent(name,{detail}));
-  let demo = false, realSnapshot = null;
+  let demo = solo, realSnapshot = null;
   const legacyData = JSON.parse($('offline-questions').textContent).map(q => {
     const options = q.type === 'choice' ? q.options : q.id === 3 ? ['0','5','10','55'] : ['orion:ready','ORION:READY','orion : ready','orion-ready'];
     return {...q, options, answer:options.indexOf(q.answer), hints:[...q.hints,`התשובה: ${q.answer}\n${q.explanation}`]};
   });
   const defaults = {phase:'arcade',routeVersion:2,teamDebug:false,teamPredict:false,flightOp:'',flightValue:'',flightCmd:'',flightDone:false,index:0,testChoice:-1,testRan:false,solved:false,hints:0,hintUntil:0,route:[],pulse:0,free:reduced.matches,finishedAt:0,certName:''};
   let raw = {};
-  try { raw = JSON.parse(localStorage.getItem(stateKey)) || {}; } catch { /* nonpersistent browser */ }
+  try { if (!solo) raw = JSON.parse(localStorage.getItem(stateKey)) || {}; } catch { /* nonpersistent browser */ }
   // A team already in the old seven-check phase keeps its exact saved exercise.
   // A team still flying the spaceship can safely start the new short route.
   const resumeFullRoute = raw.phase === 'python' && raw.routeVersion !== 2;
@@ -2188,7 +2193,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   function view(focus = true) {
     stopArcade(); stopPulse(); clearInterval(hintClock);
     const which = legacy ? 'python' : state.phase;
-    $('practice-06').hidden = which !== 'finish' || demo || state.pulse !== 100 || state.finishedAt <= 0;
+    $('practice-06').hidden = which !== 'finish' || (demo && !solo) || state.pulse !== 100 || state.finishedAt <= 0;
     $('robot-workshop').hidden = $('practice-06').hidden;
     for (const key of modes) $(key === 'finish' ? key : `view-${key}`).hidden = key !== which;
     for (const node of phaseNames) {
@@ -2235,14 +2240,14 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   }
 
   document.addEventListener('lab:demo-jump', event => {
-    if (!modes.includes(event.detail)) return;
+    if (solo || !modes.includes(event.detail)) return;
     if (!demo) realSnapshot = state;
     legacy = null; exitLegacy.hidden = true;
     demo = true; state = {...defaults, phase:event.detail, finishedAt:event.detail === 'finish' ? Date.now() : 0};
     $('demo-banner').hidden = false; notify('lab:demo-state', true); view();
   });
   $('demo-exit').addEventListener('click', () => {
-    if (!demo) return;
+    if (solo || !demo) return;
     legacy = null; exitLegacy.hidden = true;
     state = realSnapshot; realSnapshot = null; demo = false;
     $('demo-banner').hidden = true; notify('lab:demo-state', false); view();
@@ -2697,6 +2702,12 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
+  }
+  if (solo) {
+    for (const id of ['solo-banner','solo-debug','solo-pulse']) $(id).hidden = false;
+    $('group-footer-note').hidden = true;
+    $('badge').disabled = true;
+    notify('lab:demo-state', true);
   }
   view(false);
 })();
