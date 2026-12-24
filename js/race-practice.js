@@ -639,3 +639,52 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('sensor-vote');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const buttons=[...panel.querySelectorAll('[data-sensor-vote]')];
+  const readings=panel.querySelector('#sensor-vote-readings'), list=panel.querySelector('#sensor-vote-list');
+  const next=panel.querySelector('#sensor-vote-run'), note=panel.querySelector('#sensor-vote-note');
+  const results=panel.querySelector('#sensor-vote-results'), reveal=panel.querySelector('#sensor-vote-reveal');
+  const code=panel.querySelector('#sensor-vote-code');
+  const snapshots={one:[false,true,false],all:[true,true,true],none:[false,false,false]};
+  const pyBool=value=>value?'True':'False';
+  let current='';
+  function hideResults(){
+    results.hidden=true;reveal.hidden=true;reveal.open=false;note.textContent='';
+  }
+  function reset(){
+    current='';readings.hidden=true;next.hidden=true;hideResults();
+    buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    current=button.dataset.sensorVote;
+    hideResults();
+    buttons.forEach(choice=>choice.setAttribute('aria-pressed',String(choice===button)));
+    list.textContent=`[${snapshots[current].map(pyBool).join(', ')}]`;
+    readings.hidden=false;next.hidden=false;
+  }));
+  next.addEventListener('click',()=>{
+    if(!current)return;
+    const values=snapshots[current];
+    const any=pyBool(values.some(Boolean)), all=pyBool(values.every(Boolean));
+    panel.querySelector('#sensor-vote-any').textContent=`any(readings) → ${any}`;
+    panel.querySelector('#sensor-vote-all').textContent=`all(readings) → ${all}`;
+    note.textContent={
+      one:'חיישן אחד מספיק לבדיקה הראשונה, אבל לא לשנייה.',
+      all:'כולם מגיבים, ולכן גם לפחות אחד מגיב. שתי הבדיקות מחזירות אמת.',
+      none:'אף חיישן לא מגיב. אף אחת משתי הבדיקות לא מחזירה אמת.'
+    }[current];
+    code.textContent=[`readings = ${list.textContent}`,'print(any(readings))','print(all(readings))'].join('\n');
+    results.hidden=false;reveal.hidden=false;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=results.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();

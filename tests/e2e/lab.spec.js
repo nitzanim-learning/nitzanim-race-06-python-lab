@@ -1121,3 +1121,30 @@ test('optional sort dispatch compares string order against numeric keys',async({
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await guess(10).click();
   await expect(panel.locator('#sort-num-out')).toHaveText('["2", "9", "10"]');
 });
+
+test('optional sensor vote shows any and all against the same readings',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#sensor-vote'),heading=panel.locator(':scope > summary');await heading.click();
+  const next=panel.locator('#sensor-vote-run'),results=panel.locator('#sensor-vote-results'),reveal=panel.locator('#sensor-vote-reveal');
+  const choose=which=>panel.locator(`[data-sensor-vote=${which}]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(next).toBeHidden();
+  for(const [choice,a,b] of [['none','False','False'],['all','True','True'],['one','True','False']]){
+    await choose(choice).click();await expect(choose(choice)).toHaveAttribute('aria-pressed','true');
+    await expect(results).toBeHidden();await expect(reveal).toBeHidden();
+    if(testInfo.project.use.hasTouch)await next.tap();else await next.press('Enter');
+    await expect(panel.locator('#sensor-vote-any')).toHaveText(`any(readings) → ${a}`);
+    await expect(panel.locator('#sensor-vote-all')).toHaveText(`all(readings) → ${b}`);
+    if(choice==='all')await expect(panel.getByRole('status')).toContainText('גם לפחות אחד');
+  }
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('[False, True, False]');
+  const audit=await new AxeBuilder({page}).include('#sensor-vote').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round36.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(next).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await choose('one').click();await next.click();
+  await expect(panel.locator('#sensor-vote-all')).toHaveText('all(readings) → False');
+});
