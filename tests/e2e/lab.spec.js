@@ -1600,3 +1600,34 @@ test('optional closing check folds the three missing-key answers into one habit'
   await pick('1','bracket').click();await pick('2','member').click();await pick('3','try').click();await go.click();
   await expect(note).toContainText('כל השלוש נכונות');
 });
+
+test('optional key checklist preserves the successful robot program and opens the recap',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./')&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.goto('./');
+  const workshop=page.locator('#finish #robot-workshop'),panel=workshop.locator('#key-checklist');
+  const track=workshop.locator('#queue-code'),snapshot=panel.locator('#queue-success-code');
+  const slots=workshop.locator('#queue-slots select'),run=workshop.locator('#queue-run');
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));
+  await workshop.locator(':scope > summary').click();await expect(panel).toBeHidden();
+  await slots.nth(0).selectOption('up-1');await run.click();await expect(panel).toBeHidden();
+  for (const [i,move] of ['right-2','right-1','up-2','up-1'].entries()) await slots.nth(i).selectOption(move);
+  const successful=await track.textContent();expect(successful).toContain('move("right", steps=2)');
+  await run.click();await expect(panel).toBeVisible();await panel.locator(':scope > summary').click();
+  await expect(snapshot).toHaveText(successful);
+  await slots.nth(0).selectOption('up-1');await run.click();
+  await expect(track).not.toHaveText(successful);await expect(snapshot).toHaveText(successful);
+  const items=panel.locator('#checklist-items li');await expect(items).toHaveCount(3);
+  await expect(items.nth(0)).toContainText("parts['wheel']");await expect(items.nth(2)).toContainText('try / except');
+  const audit=await new AxeBuilder({page}).include('#key-checklist').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(await page.evaluate(()=>document.documentElement.clientWidth));
+  await panel.screenshot({path:testInfo.outputPath('station-06-round53.png')});
+  await panel.locator('#checklist-open-recap').click();
+  const recap=page.locator('#practice-06 #key-recap');
+  await expect(recap).toHaveAttribute('open','');await expect(recap.locator(':scope > summary')).toBeFocused();
+  await expect(recap.locator('#recap-go')).toBeDisabled();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await expect(page.locator('#next-station')).toBeEnabled();
+});
