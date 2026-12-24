@@ -1302,3 +1302,58 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+// Optional: one closing check that folds bracket access, membership test and try/except into a single habit.
+(() => {
+  const panel=document.getElementById('key-recap'),practice=document.getElementById('practice-06');
+  if(!panel||!practice)return;
+  const buttons=[...panel.querySelectorAll('[data-recap-item]')],go=panel.querySelector('#recap-go');
+  const track=panel.querySelector('#recap-track'),note=panel.querySelector('#recap-note');
+  const reveal=panel.querySelector('#recap-reveal'),snippet=panel.querySelector('#recap-snippet');
+  const right={1:'bracket',2:'member',3:'try'};
+  const label={
+    1:{bracket:"parts['wheel']",member:"if 'wheel' in parts",try:'try / except KeyError'},
+    2:{bracket:"parts['battery']",member:"if 'battery' in parts",try:'try / except KeyError'},
+    3:{bracket:"parts['battery']",member:"if 'battery' in parts",try:'try / except KeyError'}
+  };
+  const scenario={1:'המפתח בטוח במחסן',2:'אולי חסר, וממשיכים הלאה',3:'אולי חסר, ותופסים את זה'};
+  const picked={};
+  function clear(){track.replaceChildren();track.hidden=true;note.textContent='';reveal.open=false;reveal.hidden=true;snippet.textContent='';}
+  function reset(){Object.keys(picked).forEach(key=>delete picked[key]);buttons.forEach(b=>b.setAttribute('aria-pressed','false'));go.disabled=true;clear();}
+  function fit(el){
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=el.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    const item=button.dataset.recapItem;
+    picked[item]=button.dataset.recapPick;
+    buttons.filter(other=>other.dataset.recapItem===item).forEach(other=>other.setAttribute('aria-pressed',String(other===button)));
+    go.disabled=Object.keys(picked).length<3;
+    clear();
+  }));
+  go.addEventListener('click',()=>{
+    if(Object.keys(picked).length<3)return;
+    const rows=['1','2','3'].map(item=>{
+      const li=document.createElement('li'),name=document.createElement('b'),value=document.createElement('code');
+      name.textContent=picked[item]===right[item]?'מתאים':'לא מתאים';
+      value.textContent=label[item][picked[item]];
+      value.dir='ltr';
+      li.append(name,document.createTextNode(' · '+scenario[item]+': '),value);
+      li.dataset.recapItem=item;
+      li.dataset.recapOk=String(picked[item]===right[item]);
+      if(picked[item]===right[item])li.dataset.recapChosen='true';
+      return li;
+    });
+    track.replaceChildren(...rows);
+    track.hidden=false;
+    const score=rows.filter(row=>row.dataset.recapOk==='true').length;
+    note.textContent=(score===3?'כל השלוש נכונות. ':'נכון ב־'+score+' מתוך 3. ')+
+      'סוגריים ישרים כשהמפתח בטוח שם. בדיקת חברות כשאולי חסר וממשיכים הלאה. try ו־except כשאולי חסר ורוצים לתפוס את זה.';
+    snippet.textContent="parts = {'wheel': 2, 'lamp': 1}\nprint(parts['wheel'])\nif 'battery' in parts:\n    print(parts['battery'])\nelse:\n    print('no battery')\ntry:\n    print(parts['battery'])\nexcept KeyError:\n    print('no battery')";
+    reveal.hidden=false;fit(note);
+  });
+  const close=()=>{panel.open=false;reset();};
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',close));
+})();
