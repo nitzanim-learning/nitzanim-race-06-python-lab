@@ -1357,3 +1357,17 @@ document.addEventListener('click', event => {
   panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
   document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',close));
 })();
+// Optional: keep the three key rules next to the robot's program, with a jump back into the recap.
+(() => {
+  const panel=document.getElementById('key-checklist');
+  if(!panel)return;
+  const jump=panel.querySelector('#checklist-open-recap');
+  jump.addEventListener('click',()=>{
+    const practice=document.getElementById('practice-06'),recap=document.getElementById('key-recap');
+    if(!practice||!recap)return;
+    practice.open=true;recap.open=true;
+    const heading=recap.querySelector(':scope > summary');
+    heading?.focus({preventScroll:true});
+    heading?.scrollIntoView({block:'center',behavior:'instant'});
+  });
+})();
