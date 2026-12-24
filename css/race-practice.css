@@ -160,3 +160,11 @@
 #packing-note:empty { padding: 0; margin: 0; border: 0; }
 #packing-remainder .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
 #packing-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#bay-guesses { margin-top: .55rem; }
+#bay-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#bay-guesses[hidden], #bay-results[hidden], #bay-reveal[hidden] { display: none; }
+#bay-note { padding: .45rem .65rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
+#bay-note:empty { padding: 0; margin: 0; border: 0; }
+#bay-labels .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
+#bay-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
