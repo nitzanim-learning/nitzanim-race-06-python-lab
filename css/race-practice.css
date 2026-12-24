@@ -194,3 +194,14 @@
 @media (min-width: 760px) {
   #landing-track { grid-template-columns: repeat(8,minmax(0,1fr)); }
 }
+
+#signal-groups .signal-choices button { min-height: 44px; max-width: 100%; }
+#signal-groups .signal-choices code { display: block; white-space: normal; overflow-wrap: anywhere; }
+#signal-groups .robot-code { width: min(100%, 27rem); margin-left: auto; margin-right: 0; text-align: left; }
+#signal-lamp[data-signal-state='on'] { font-weight: 800; color: #fff3b1; }
+#signal-inputs > div, #signal-results > div { display: flex; justify-content: space-between; align-items: center; gap: .45rem; }
+#signal-inputs dd, #signal-results dd { margin: 0; }
+@media (min-width: 650px) {
+  #signal-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #signal-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

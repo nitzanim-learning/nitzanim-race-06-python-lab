@@ -1334,3 +1334,29 @@ test('optional range landing moves the boundary without changing the step length
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select(8).click();await guess('no').click();
   await expect(note).toContainText('נכון');await expect(visited).toHaveText(['2','5']);
 });
+
+test('optional signal groups explain how parentheses change the same robot inputs',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#signal-groups'),heading=panel.locator(':scope > summary');await heading.click();
+  const choices=panel.locator('#signal-guesses'),results=panel.locator('#signal-results'),note=panel.getByRole('status'),reveal=panel.locator('#signal-reveal');
+  const value=panel.locator('#signal-group-value'),lamp=panel.locator('#signal-lamp');
+  const group=key=>panel.locator(`[data-signal-group=${key}]`),guess=key=>panel.locator(`[data-signal-guess=${key}]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(choices).toBeHidden();
+  await group('or').click();await expect(results).toBeHidden();
+  if(testInfo.project.use.hasTouch)await guess('on').tap();else await guess('on').press('Enter');
+  await expect(value).toHaveText('True');await expect(lamp).toContainText('כבויה');await expect(note).toContainText('דורש גם תנועה');
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('    (call or dark) and moving');
+  await group('and').click();await expect(results).toBeHidden();await expect(guess('on')).toHaveAttribute('aria-pressed','false');
+  await guess('on').click();await expect(value).toHaveText('False');await expect(lamp).toContainText('דולקת');await expect(note).toContainText('קדימות');
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('    call or (dark and moving)');
+  const audit=await new AxeBuilder({page}).include('#signal-groups').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round44.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(choices).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await group('or').click();await guess('off').click();
+  await expect(note).toContainText('נכון');await expect(lamp).toContainText('כבויה');
+});
