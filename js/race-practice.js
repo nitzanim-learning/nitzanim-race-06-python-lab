@@ -866,3 +866,38 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('toolkit-sets');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const rules=[...panel.querySelectorAll('[data-toolkit-rule]')],guesses=[...panel.querySelectorAll('[data-toolkit-guess]')];
+  const choices=panel.querySelector('#toolkit-guesses'),result=panel.querySelector('#toolkit-result');
+  const note=panel.querySelector('#toolkit-note'),reveal=panel.querySelector('#toolkit-reveal'),code=panel.querySelector('#toolkit-code');
+  const a=['key','lamp','map'],b=['key','lamp','rope'];
+  const labels={key:'מפתח',lamp:'פנס',map:'מפה',rope:'חבל'};
+  let rule='';
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clear(){mark(guesses,null);note.textContent='';result.replaceChildren();result.hidden=true;reveal.open=false;reveal.hidden=true;code.textContent='';}
+  function reset(){rule='';mark(rules,null);choices.hidden=true;clear();}
+  rules.forEach(button=>button.addEventListener('click',()=>{
+    rule=button.dataset.toolkitRule;mark(rules,button);clear();choices.hidden=false;
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!rule)return;
+    const both=rule==='both',items=(both?a.filter(item=>b.includes(item)):[...new Set([...a,...b])]).sort();
+    mark(guesses,button);
+    result.replaceChildren(...items.map(item=>{const li=document.createElement('li');li.textContent=labels[item];return li;}));
+    const lead=String(items.length)===button.dataset.toolkitGuess?'נכון. ':'';
+    note.textContent=lead+(both?'רק מפתח ופנס נמצאים בשתי הערכות.':'יש ארבעה סוגים שונים. מפתח ופנס מופיעים בשתי הערכות, אבל סופרים כל סוג פעם אחת.');
+    code.textContent=['a = {"key", "lamp", "map"}','b = {"key", "lamp", "rope"}',`print(sorted(a ${both?'&':'|'} b))`].join('\n');
+    result.hidden=false;reveal.hidden=false;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
