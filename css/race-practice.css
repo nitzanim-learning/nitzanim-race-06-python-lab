@@ -241,3 +241,11 @@
 #missing-key #missing-track li { border: 1px solid rgba(255,255,255,.22); border-radius: .4rem; padding: .4rem .6rem; }
 #missing-key #missing-track b { margin-inline-start: .25rem; }
 #missing-key #missing-note:not(:empty) { padding: .5rem .65rem; border-inline-start: 3px solid #8fb3d9; }
+
+#catch-key .missing-code { display: flex; justify-content: flex-end; max-width: 100%; }
+#catch-key .missing-code code { display: block; max-width: 100%; font-size: .9rem; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+#catch-key [data-catch-check] { max-width: 100%; text-align: start; }
+#catch-key #catch-track { display: grid; gap: .35rem; margin-block: .5rem; }
+#catch-key #catch-track li { border: 1px solid rgba(255,255,255,.22); border-radius: .4rem; padding: .4rem .6rem; }
+#catch-key #catch-track li[data-catch-chosen] { border-color: #c9a7ea; background: #3a2a55; font-weight: 700; }
+#catch-key #catch-note:not(:empty) { padding: .5rem .65rem; border-inline-start: 3px solid #8fb3d9; }
