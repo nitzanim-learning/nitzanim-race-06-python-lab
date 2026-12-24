@@ -168,3 +168,13 @@
 #bay-note:empty { padding: 0; margin: 0; border: 0; }
 #bay-labels .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
 #bay-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#toolkit-inventory { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#toolkit-guesses { margin-top: .55rem; }
+#toolkit-result { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,4rem),1fr)); padding: 0; list-style: none; }
+#toolkit-result li { padding: .28rem .35rem; text-align: center; color: #fff; background: #523469; border: 1px solid #b795d3; border-radius: .45rem; }
+#toolkit-guesses[hidden], #toolkit-result[hidden], #toolkit-reveal[hidden] { display: none; }
+#toolkit-note { padding: .45rem .65rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
+#toolkit-note:empty { padding: 0; margin: 0; border: 0; }
+#toolkit-sets .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
+#toolkit-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
