@@ -217,3 +217,11 @@
 #readfilter-track li[data-readfilter-kind='kept'] { color: #fff3b1; border-style: dashed; border-color: #ead174; background: #462a63; }
 #readfilter-track span { font-size: .8rem; }
 #reading-filter .robot-code { width: min(100%, 24rem); margin-left: auto; margin-right: 0; text-align: left; }
+
+#split-spaces .split-input { display: flex; align-items: center; width: fit-content; gap: .3rem; margin: .45rem 0; }
+#split-spaces .split-input > span { color: #ffeab4; font: inherit; border: 1px dashed #c1a96d; padding: .08rem .22rem; }
+#split-track:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(4.2rem, 1fr)); gap: .4rem; padding: 0; margin: .55rem 0; list-style: none; }
+#split-track li { display: grid; gap: .12rem; align-content: center; min-height: 46px; padding: .2rem; text-align: center; border: 1px solid #a187c5; border-radius: .5rem; background: #302247; }
+#split-track li[data-split-empty='true'] { color: #fff3b1; border-style: dashed; border-color: #ead174; background: #462a63; }
+#split-track span { font-size: .8rem; overflow-wrap: anywhere; }
+#split-spaces .robot-code { width: min(100%, 24rem); margin-left: auto; margin-right: 0; text-align: left; }
