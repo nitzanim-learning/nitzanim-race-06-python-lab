@@ -233,3 +233,11 @@
 #prefix-check #prefix-track li { border: 1px solid rgba(255,255,255,.22); border-radius: .4rem; padding: .4rem .6rem; }
 #prefix-check #prefix-track b { margin-inline-start: .25rem; }
 #prefix-check #prefix-note:not(:empty) { padding: .5rem .65rem; border-inline-start: 3px solid #8fb3d9; }
+
+#missing-key .missing-code { display: flex; justify-content: flex-end; max-width: 100%; }
+#missing-key .missing-code code { display: block; max-width: 100%; font-size: .9rem; white-space: normal; overflow-wrap: anywhere; text-align: left; }
+#missing-key [data-missing-check] { max-width: 100%; text-align: start; }
+#missing-key #missing-track { display: grid; gap: .35rem; margin-block: .5rem; }
+#missing-key #missing-track li { border: 1px solid rgba(255,255,255,.22); border-radius: .4rem; padding: .4rem .6rem; }
+#missing-key #missing-track b { margin-inline-start: .25rem; }
+#missing-key #missing-note:not(:empty) { padding: .5rem .65rem; border-inline-start: 3px solid #8fb3d9; }
