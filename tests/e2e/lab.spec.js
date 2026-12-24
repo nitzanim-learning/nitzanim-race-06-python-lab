@@ -1538,3 +1538,32 @@ test('optional catch key shows try except keeping the robot going',async({page,c
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await check('try').click();await guess('fallback').click();await go.click();
   await expect(note).toContainText('הרובוט ממשיך');
 });
+
+test('optional member check guards the missing key with membership',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#member-check'),heading=panel.locator(':scope > summary');await heading.click();
+  const predict=panel.locator('#member-predict'),track=panel.locator('#member-track'),note=panel.getByRole('status');
+  const go=panel.locator('#member-go'),reveal=panel.locator('#member-reveal'),snippet=panel.locator('#member-snippet');
+  const check=key=>panel.locator(`[data-member-check=${key}]`),guess=key=>panel.locator(`[data-member-guess=${key}]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(predict).toBeHidden();
+  await check('guard').click();await expect(go).toBeDisabled();
+  if(testInfo.project.use.hasTouch)await guess('else').tap();else await guess('else').press('Enter');
+  await go.click();
+  await expect(track.locator('li')).toHaveCount(2);
+  await expect(track.locator('li').nth(1)).toHaveAttribute('data-member-chosen','true');
+  await expect(note).toContainText('נכון');await expect(note).toContainText('else');
+  await reveal.locator('summary').click();
+  expect(await snippet.textContent()).toBe("parts = {'wheel': 2, 'lamp': 1}\nif 'battery' in parts:\n    print(parts['battery'])\nelse:\n    print('no battery')");
+  await check('plain').click();await expect(track).toBeHidden();
+  await guess('else').click();await go.click();await expect(note).toContainText('KeyError');
+  const audit=await new AxeBuilder({page}).include('#member-check').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round51.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(predict).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await check('guard').click();await guess('else').click();await go.click();
+  await expect(note).toContainText('הרובוט ממשיך');
+});
