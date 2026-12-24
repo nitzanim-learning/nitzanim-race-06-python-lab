@@ -1070,3 +1070,45 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('split-spaces'),practice=document.getElementById('practice-06');
+  if(!panel||!practice)return;
+  const methods=[...panel.querySelectorAll('[data-split-method]')],guesses=[...panel.querySelectorAll('[data-split-count]')];
+  const predict=panel.querySelector('#split-predict'),check=panel.querySelector('#split-check'),track=panel.querySelector('#split-track');
+  const note=panel.querySelector('#split-note'),reveal=panel.querySelector('#split-reveal'),code=panel.querySelector('#split-code');
+  const example='GO  LEFT';
+  let method='',guess=0;
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clear(){track.replaceChildren();track.hidden=true;note.textContent='';reveal.open=false;reveal.hidden=true;code.textContent='';}
+  function reset(){method='';guess=0;mark(methods,null);mark(guesses,null);check.disabled=true;predict.hidden=true;clear();}
+  function fit(el){
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=el.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  methods.forEach(button=>button.addEventListener('click',()=>{
+    method=button.dataset.splitMethod;guess=0;mark(methods,button);mark(guesses,null);check.disabled=true;clear();predict.hidden=false;fit(check);
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!method)return;
+    guess=Number(button.dataset.splitCount);mark(guesses,button);check.disabled=false;clear();
+  }));
+  check.addEventListener('click',()=>{
+    if(!method||!guess)return;
+    const space=method==='space',tokens=space?example.split(' '):example.split(/\s+/);
+    track.replaceChildren(...tokens.map(token=>{
+      const li=document.createElement('li'),word=document.createElement('code');
+      word.textContent=`'${token}'`;li.append(word);
+      if(!token){const label=document.createElement('span');label.textContent='מחרוזת ריקה';label.dir='rtl';li.dataset.splitEmpty='true';li.append(label);}
+      return li;
+    }));
+    track.hidden=false;
+    note.textContent=(guess===tokens.length?'נכון. ':'')+(space?'יש 3 חלקים. כל רווח הוא מפריד משלו, ובין שני המפרידים אין אף תו.':'יש 2 חלקים. שני הרווחים הרצופים נחשבים למפריד אחד.');
+    code.textContent=`text = 'GO  LEFT'\nprint(text.split(${space?"' '":''}))`;reveal.hidden=false;fit(note);
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
