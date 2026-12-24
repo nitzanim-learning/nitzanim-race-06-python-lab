@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.51">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.51">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.52">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.52">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -888,6 +888,21 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       <ul id="toolkit-result" class="race-practice-items" aria-label="סוגי הכלים שמתאימים לכלל" hidden></ul>
       <p id="toolkit-note" role="status" aria-atomic="true"></p>
       <details id="toolkit-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="toolkit-code"></code></pre></details>
+    </details>
+    <details id="range-landing">
+      <summary>אתגר רשות: האם הרובוט יגיע לסימון 8?</summary>
+      <p>הרובוט מתחיל בסימון 2 ומתקדם בקפיצות של 3. בחרו גבול שלא נכלל במסלול, ונבאו אם הרובוט יגיע לסימון 8.</p>
+      <div class="race-practice-actions" role="group" aria-label="בחרו את הגבול שלא נכלל במסלול">
+        <button type="button" class="secondary" data-landing-stop="8" aria-pressed="false">גבול 8</button>
+        <button type="button" class="secondary" data-landing-stop="9" aria-pressed="false">גבול 9</button>
+      </div>
+      <div id="landing-guesses" class="race-practice-actions" role="group" aria-label="האם הרובוט יגיע לסימון 8?" hidden>
+        <button type="button" class="secondary" data-landing-guess="yes" aria-pressed="false">יגיע ל־8</button>
+        <button type="button" class="secondary" data-landing-guess="no" aria-pressed="false">לא יגיע ל־8</button>
+      </div>
+      <ol id="landing-track" dir="ltr" aria-label="סימוני המסלול מ־2 עד 9" hidden></ol>
+      <p id="landing-note" role="status" aria-atomic="true"></p>
+      <details id="landing-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="landing-code"></code></pre></details>
     </details>
     <details id="compare-programs">
       <summary>אתגר רשות: קלט אחד לא מספיק</summary>
@@ -1916,8 +1931,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.51"></script>
-<script src="./js/v5.js?v=5.0.51"></script>
+<script src="./js/v5-core.js?v=5.0.52"></script>
+<script src="./js/v5.js?v=5.0.52"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
