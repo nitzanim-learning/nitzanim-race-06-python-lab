@@ -832,3 +832,37 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('bay-labels');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const values=[...panel.querySelectorAll('[data-bay-value]')],guesses=[...panel.querySelectorAll('[data-bay-guess]')];
+  const choices=panel.querySelector('#bay-guesses'),results=panel.querySelector('#bay-results');
+  const note=panel.querySelector('#bay-note'),reveal=panel.querySelector('#bay-reveal'),code=panel.querySelector('#bay-code');
+  let number='';
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clear(){mark(guesses,null);note.textContent='';results.hidden=true;reveal.open=false;reveal.hidden=true;code.textContent='';}
+  function reset(){number='';mark(values,null);choices.hidden=true;clear();}
+  values.forEach(button=>button.addEventListener('click',()=>{
+    number=button.dataset.bayValue;mark(values,button);clear();choices.hidden=false;
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!number)return;
+    const padded=number.padStart(2,'0');
+    mark(guesses,button);
+    panel.querySelector('#bay-plain').textContent=`BAY-${number}`;
+    panel.querySelector('#bay-padded').textContent=`BAY-${padded}`;
+    const feedback=number.length===1?'בתווית נוספה ספרה אפס משמאל.':'כבר יש שתי ספרות, ולכן לא נוסף אפס.';
+    note.textContent=`${padded===button.dataset.bayGuess?'נכון. ':''}${feedback} המספר השמור נשאר ${number}.`;
+    code.textContent=[`bay = ${number}`,'print(f"BAY-{bay}")','print(f"BAY-{bay:02d}")'].join('\n');
+    results.hidden=false;reveal.hidden=false;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
