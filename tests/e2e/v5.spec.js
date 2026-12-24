@@ -82,7 +82,7 @@ test('journey reads the offline opt-in photo for the current nickname only and p
   await expect(page.locator('#journey-photo')).toBeHidden();
   await page.locator('#journey-close').click();
   await page.emulateMedia({media:'print'}); await expect(page.locator('#v5-paper')).toBeVisible();
-  await expect(page.locator('#paper-checks article')).toHaveCount(7);
+  await expect(page.locator('#paper-checks article > strong')).toHaveText(['1. תנאי עם גבול', '2. ספירה ברשימה', '3. ניווט ב׳: הרובוט חוזר הביתה']);
   if(info.project.name==='desktop-1440') await page.pdf({path:info.outputPath('paper.pdf'),printBackground:false,preferCSSPageSize:true});
 });
 

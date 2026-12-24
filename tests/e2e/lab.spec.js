@@ -83,6 +83,7 @@ test('persistent race return does not cover a focused mobile activity control',a
   await page.evaluate(({key,choice})=>localStorage.setItem(key,JSON.stringify({phase:'python',index:0,solved:true,testRan:true,testChoice:choice})),{key:stateKey,choice:fixtures.checks[0].answer});
   await page.reload();
   await expect(page.locator('#check-next')).toBeEnabled();
+  await expect(page.locator('#check-counter')).toContainText('1 מתוך 7');
   const result=await page.evaluate(() => {
     const target=document.querySelector('#check-next');
     document.activeElement.blur();
@@ -138,7 +139,7 @@ test('robot undoes a single step, restores the count, and still finishes',async(
   await expect(page.locator('#check-next')).toBeEnabled(); await expect(undo).toBeHidden();
 });
 
-test('offline full activity, timed hints, seven checks, finale and certificate',async({page,context},testInfo)=>{
+test('offline full activity, timed hints, three core checks, finale and certificate',async({page,context},testInfo)=>{
   test.setTimeout(90000);
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(([p])=>{
@@ -172,8 +173,11 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
   await page.locator('#flight-next').click();
   await expect(page.locator('#check-title')).toBeVisible();
   await page.clock.install();
-  for(const q of fixtures.checks){
-    if(q.id===1){
+  const core=fixtures.checks.filter(q=>[2,5,7].includes(q.id));
+  await expect(page.locator('#paper-checks > *')).toHaveCount(3);
+  for(const [index,q] of core.entries()){
+    await expect(page.locator('#check-counter')).toContainText(`${index+1} מתוך 3`);
+    if(index===0){
       await page.locator('#hint-next').click();
       await expect(page.locator('#hint-log li')).toHaveCount(1);
       await expect(page.locator('#hint-next')).toBeDisabled();
@@ -190,6 +194,7 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
     await expect(page.locator('#check-title')).toHaveText(q.title);
     if(q.grid){
       const path=pathFor(q.grid);expect(path).toHaveLength(6);
+      await page.locator('#grid-area').screenshot({path:testInfo.outputPath('station-06-r54-robot.png')});
       for(const direction of path) await page.locator(`[data-dir=${direction}]`).click();
     } else if (q.tests) {
       const incorrect = (q.answer + 1) % q.options.length;
@@ -202,7 +207,7 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
       const failureNumber=await failure.locator('strong').textContent();
       await expect(page.locator('#check-feedback')).toContainText(failureNumber.match(/\d+/)[0]);
       expect(await page.locator('#check-feedback').evaluate(node=>Boolean(node.compareDocumentPosition(document.querySelector('#check-test-results')) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
-      if (q.id===2) await page.locator('.check-actions').screenshot({path:testInfo.outputPath('station-06-round3.png')});
+      if (q.id===2) await page.locator('#view-python').screenshot({path:testInfo.outputPath('station-06-r54-boundary.png')});
       await expect(page.locator('#check-next')).toBeDisabled();
       await page.reload();
       await expect(page.locator('#check-test-results [data-pass=false]').first()).toBeVisible();
@@ -235,6 +240,7 @@ test('offline full activity, timed hints, seven checks, finale and certificate',
   if((await page.locator('#pulse-mode').getAttribute('aria-pressed'))==='false')await page.locator('#pulse-mode').click();
   for(let i=0;i<10;i++)await page.locator('#pulse-tap').click();
   await expect(page.locator('#finish-title')).toBeVisible();
+  await expect(page.locator('.race-return-nav > .race-return-map')).toBeVisible();
   await expect(page.locator('#cert-team')).toHaveText('צוות בדיקה');
   await expect(page.locator('#cert-duration')).toContainText('זמן מתחילת המרוץ עד לסיום תחנה 06:');
   await expect(page.locator('#cert-manifesto')).toHaveText('לומדות יחד בהקשבה.');
@@ -1605,7 +1611,18 @@ test('optional key checklist preserves the successful robot program and opens th
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
   await page.reload();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./')&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.goto('./');
+  // A cached asset and a controller do not prove the browser is routing requests through the worker yet.
+  const practiceURL=new URL('./js/race-practice.js',page.url()).href;
+  await expect.poll(async()=>{
+    const [response]=await Promise.all([
+      page.waitForResponse(r=>r.url()===practiceURL,{timeout:2000}),
+      page.evaluate(async url=>{await (await fetch(url)).text();},practiceURL)
+    ]);
+    return response.fromServiceWorker();
+  },{message:'the active service worker is serving the practice asset',timeout:6000}).toBe(true);
+  await context.setOffline(true);
+  const offlineDocument=await page.goto('./');
+  expect(offlineDocument?.fromServiceWorker()).toBe(true);
   const workshop=page.locator('#finish #robot-workshop'),panel=workshop.locator('#key-checklist');
   const track=workshop.locator('#queue-code'),snapshot=panel.locator('#queue-success-code');
   const slots=workshop.locator('#queue-slots select'),run=workshop.locator('#queue-run');
