@@ -152,3 +152,11 @@
 #slice-note { padding: .45rem .65rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
 #slice-trays .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
 #slice-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#packing-guesses { margin-top: .55rem; }
+#packing-results { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 7rem),1fr)); }
+#packing-guesses[hidden], #packing-results[hidden], #packing-reveal[hidden] { display: none; }
+#packing-note { padding: .45rem .65rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
+#packing-note:empty { padding: 0; margin: 0; border: 0; }
+#packing-remainder .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
+#packing-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }

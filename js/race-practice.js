@@ -799,3 +799,36 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('packing-remainder');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const totals=[...panel.querySelectorAll('[data-packing-total]')],guesses=[...panel.querySelectorAll('[data-packing-guess]')];
+  const choices=panel.querySelector('#packing-guesses'),results=panel.querySelector('#packing-results');
+  const note=panel.querySelector('#packing-note'),reveal=panel.querySelector('#packing-reveal'),code=panel.querySelector('#packing-code');
+  const size=4;
+  let total=0;
+  function mark(list,selected){list.forEach(button=>button.setAttribute('aria-pressed',String(button===selected)));}
+  function clearResult(){mark(guesses,null);results.hidden=true;note.textContent='';reveal.open=false;reveal.hidden=true;code.textContent='';}
+  function reset(){total=0;mark(totals,null);choices.hidden=true;clearResult();}
+  totals.forEach(button=>button.addEventListener('click',()=>{
+    total=Number(button.dataset.packingTotal);mark(totals,button);clearResult();choices.hidden=false;
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!total)return;
+    const boxes=Math.floor(total/size),remainder=total%size,guess=Number(button.dataset.packingGuess);
+    mark(guesses,button);panel.querySelector('#packing-left').textContent=`${remainder} חלקים`;
+    const lead=guess===remainder?'נכון. ':guess===size?'אם נשארים 4 חלקים, אפשר למלא עוד קופסה. ':'ספרו את החלקים שלא נכנסו לקופסאות. ';
+    note.textContent=lead+`מתוך ${total} חלקים, שמונה נכנסו ל־${boxes} קופסאות מלאות, ונשארו ${remainder} מחוץ להן.`;
+    code.textContent=[`parts = ${total}`,`size = ${size}`,'print(parts // size)','print(parts % size)'].join('\n');
+    results.hidden=false;reveal.hidden=false;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
