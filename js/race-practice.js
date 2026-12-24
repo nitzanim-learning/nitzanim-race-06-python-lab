@@ -977,3 +977,49 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('bay-search'),practice=document.getElementById('practice-06');
+  if(!panel||!practice)return;
+  const targets=[...panel.querySelectorAll('[data-baysearch-target]')],guesses=[...panel.querySelectorAll('[data-baysearch-guess]')];
+  const choices=panel.querySelector('#baysearch-choices'),track=panel.querySelector('#baysearch-track'),controls=panel.querySelector('#baysearch-controls');
+  const step=panel.querySelector('#baysearch-step'),note=panel.querySelector('#baysearch-note'),reveal=panel.querySelector('#baysearch-reveal'),code=panel.querySelector('#baysearch-code');
+  const bays=[2,4,6],labels={pending:'עוד לא נבדקה',checked:'לא מתאימה',match:'נמצאה'};
+  let target=0,guess='',checked=0,match=false,done=false;
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clear(){guess='';checked=0;match=false;done=false;mark(guesses,null);track.replaceChildren();track.hidden=true;controls.hidden=true;step.disabled=false;note.textContent='';reveal.open=false;reveal.hidden=true;code.textContent='';}
+  function reset(){target=0;mark(targets,null);choices.hidden=true;clear();}
+  function fit(el){
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=el.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  function render(){
+    track.replaceChildren(...bays.map((bay,i)=>{
+      const kind=i>=checked?'pending':bay===target?'match':'checked';
+      const li=document.createElement('li'),n=document.createElement('strong'),label=document.createElement('span');
+      n.textContent=String(bay);label.textContent=labels[kind];label.dir='rtl';li.dataset.searchKind=kind;li.append(n,label);return li;
+    }));
+  }
+  targets.forEach(button=>button.addEventListener('click',()=>{
+    target=Number(button.dataset.baysearchTarget);mark(targets,button);clear();choices.hidden=false;
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!target)return;
+    clear();guess=button.dataset.baysearchGuess;mark(guesses,button);render();track.hidden=false;controls.hidden=false;fit(step);
+  }));
+  step.addEventListener('click',()=>{
+    if(!guess||done)return;
+    const bay=bays[checked];checked+=1;match=bay===target;done=match||checked===bays.length;render();
+    if(!done){note.textContent=`עמדה ${bay} לא מתאימה. ממשיכות לעמדה הבאה.`;fit(note);return;}
+    step.disabled=true;
+    const prefix=(guess==='yes')===!match?'נכון. ':'';
+    note.textContent=prefix+(match?'הרובוט מצא את 6 בעמדה האחרונה. גם שם break עוצר את הלולאה ומדלג על ה־else.':'הרובוט לא מצא את 7. הלולאה הסתיימה בלי break, ולכן ה־else הופעל.');
+    code.textContent=`target = ${target}\nfor bay in [2, 4, 6]:\n    if bay == target:\n        print("Found", bay)\n        break\nelse:\n    print("Not found")`;
+    reveal.hidden=false;fit(note);
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
