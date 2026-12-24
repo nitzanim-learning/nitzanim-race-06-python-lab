@@ -3,7 +3,8 @@
   const $ = id => document.getElementById(id);
   const all = (selector, root = document) => [...root.querySelectorAll(selector)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const get = key => { try { return localStorage.getItem(`nitzanim_v1_${key}`); } catch { return null; } };
+  const solo = new URLSearchParams(location.search).get('solo') === '1';
+  const get = key => { if (solo) return null; try { return localStorage.getItem(`nitzanim_v1_${key}`); } catch { return null; } };
   const send = name => document.dispatchEvent(new Event(name));
   const beep = detail => document.dispatchEvent(new CustomEvent('lab:feedback',{detail}));
   const buzz = () => { if (!reduce.matches) try { navigator.vibrate?.(32); } catch { /* unsupported */ } };
@@ -283,7 +284,7 @@
   async function countTeams() {
     const current=++countRevision;
     $('race-global').hidden=true;
-    if (!navigator.onLine || location.protocol==='file:') return;
+    if (solo || !navigator.onLine || location.protocol==='file:') return;
     try {
       const teams=new Map(), signal=deadline();
       let after=0, finished=false;
