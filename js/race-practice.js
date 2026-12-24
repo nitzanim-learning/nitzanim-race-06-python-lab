@@ -727,3 +727,45 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('stock-lookup');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const keys=[...panel.querySelectorAll('[data-stock-key]')];
+  const guesses=[...panel.querySelectorAll('[data-stock-guess]')];
+  const choices=panel.querySelector('#stock-guesses');
+  const result=panel.querySelector('#stock-result');
+  const reveal=panel.querySelector('#stock-reveal'),code=panel.querySelector('#stock-code');
+  const stock=new Map([['lamp',4],['map',0]]);
+  let item='';
+  function mark(buttons,chosen){buttons.forEach(button=>button.setAttribute('aria-pressed',String(button===chosen)));}
+  function clearResult(){
+    mark(guesses,null);result.textContent='';code.textContent='';reveal.open=false;reveal.hidden=true;
+  }
+  function reset(){item='';mark(keys,null);choices.hidden=true;clearResult();}
+  keys.forEach(button=>button.addEventListener('click',()=>{
+    item=button.dataset.stockKey;
+    mark(keys,button);clearResult();choices.hidden=false;
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!item)return;
+    mark(guesses,button);
+    const value=String(stock.get(item)??'missing');
+    const lead=button.dataset.stockGuess===value?'נכון. ':'בדקו שוב את הטבלה. ';
+    result.textContent=lead+{
+      4:'התקבל 4. זה המספר שרשום ליד פנס.',
+      0:'התקבל 0. יש רישום למפה, והכמות הרשומה היא אפס.',
+      missing:'התקבל ״אין רישום״. מפתח לא מופיע בטבלה, ולכן מוחזר הערך החלופי, בלי להוסיף רישום.'
+    }[value];
+    code.textContent=['stock = {"lamp": 4, "map": 0}',`item = "${item}"`,'fallback = "NO RECORD"','print(stock.get(item, fallback))'].join('\n');
+    reveal.hidden=false;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=result.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();

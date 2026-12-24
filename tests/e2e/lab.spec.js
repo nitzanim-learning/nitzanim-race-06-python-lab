@@ -1175,3 +1175,30 @@ test('optional conversion route follows both handled ValueError and a valid inte
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await choose('OFF').click();await next.click();
   await expect(cells.nth(0)).toContainText('ValueError');
 });
+
+test('optional stock lookup distinguishes a stored zero from a missing key',async({page,context},testInfo)=>{
+  const writes=[];page.on('request',request=>{if(!['GET','HEAD','OPTIONS'].includes(request.method()))writes.push(request.method());});
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#stock-lookup'),heading=panel.locator(':scope > summary');await heading.click();
+  const guesses=panel.locator('#stock-guesses'),result=panel.getByRole('status'),reveal=panel.locator('#stock-reveal');
+  const key=which=>panel.locator(`[data-stock-key=${which}]`),guess=which=>panel.locator(`[data-stock-guess="${which}"]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(guesses).toBeHidden();
+  for(const [item,option,text] of [['lamp','4','התקבל 4'],['map','missing','התקבל 0'],['key','missing','מפתח לא מופיע']]){
+    await key(item).click();await expect(key(item)).toHaveAttribute('aria-pressed','true');await expect(reveal).toBeHidden();
+    if(testInfo.project.use.hasTouch)await guess(option).tap();else await guess(option).press('Enter');
+    await expect(guess(option)).toHaveAttribute('aria-pressed','true');await expect(result).toContainText(text);
+    await expect(panel.locator('#stock-records > div')).toHaveCount(2);
+  }
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('item = "key"');
+  await expect(reveal.locator('code')).toContainText('stock.get(item, fallback)');
+  const audit=await new AxeBuilder({page}).include('#stock-lookup').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round38.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(guesses).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await key('map').click();await guess('0').click();
+  await expect(result).toContainText('התקבל 0');expect(writes).toEqual([]);
+});

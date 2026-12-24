@@ -137,3 +137,10 @@
 #conversion-next[aria-disabled='true'] { opacity: .7; cursor: default; }
 #conversion-route .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
 #conversion-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#stock-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#stock-guesses { margin-top: .55rem; }
+#stock-guesses[hidden], #stock-reveal[hidden], #stock-result:empty { display: none; }
+#stock-result { padding: .45rem .65rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
+#stock-lookup .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
+#stock-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
