@@ -942,3 +942,38 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('signal-groups'),practice=document.getElementById('practice-06');
+  if(!panel||!practice)return;
+  const groups=[...panel.querySelectorAll('[data-signal-group]')],guesses=[...panel.querySelectorAll('[data-signal-guess]')];
+  const choices=panel.querySelector('#signal-guesses'),result=panel.querySelector('#signal-results');
+  const value=panel.querySelector('#signal-group-value'),lamp=panel.querySelector('#signal-lamp'),note=panel.querySelector('#signal-note');
+  const reveal=panel.querySelector('#signal-reveal'),code=panel.querySelector('#signal-code');
+  const call=true,dark=false,moving=false;
+  const py=bool=>bool?'True':'False';
+  let group='';
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clear(){mark(guesses,null);result.hidden=true;value.textContent='';lamp.textContent='';delete lamp.dataset.signalState;note.textContent='';reveal.open=false;reveal.hidden=true;code.textContent='';}
+  function reset(){group='';mark(groups,null);choices.hidden=true;clear();}
+  groups.forEach(button=>button.addEventListener('click',()=>{
+    group=button.dataset.signalGroup;mark(groups,button);clear();choices.hidden=false;
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!group)return;
+    const andFirst=group==='and',inside=andFirst?(dark&&moving):(call||dark),on=andFirst?(call||inside):(inside&&moving);
+    const expr=andFirst?'call or (dark and moving)':'(call or dark) and moving';
+    mark(guesses,button);value.textContent=py(inside);lamp.textContent=(on?'דולקת · ':'כבויה · ')+py(on);lamp.dataset.signalState=on?'on':'off';
+    const prefix=(button.dataset.signalGuess==='on')===on?'נכון. ':'';
+    note.textContent=prefix+(andFirst?'בקשת העזרה לבדה מספיקה להדליק. בלי סוגריים, פייתון גם נותנת ל־and קדימות על פני or.':'בקשת העזרה מספיקה לקבוצה בסוגריים. אבל מחוץ לה, and דורש גם תנועה, ולכן הנורה כבויה.');
+    code.textContent=`call = ${py(call)}\ndark = ${py(dark)}\nmoving = ${py(moving)}\nprint(\n    ${expr}\n)`;
+    result.hidden=false;reveal.hidden=false;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
