@@ -232,11 +232,17 @@ test('offline full activity, timed hints, three core checks, finale and certific
   }
   if (await page.locator('#view-team').count()) {
     await expect(page.locator('#team-title')).toBeVisible();
+    const correction = page.locator('#debug-status code');
     await expect(page.locator('.debug-pick').first()).toBeDisabled();
+    await expect(correction).toHaveCount(0);
     for (const claim of await page.locator('.debug-claim').all()) await claim.click();
     await page.locator('.debug-pick').first().click();
     await expect(page.locator('#predict-card')).toBeHidden();
+    await expect(correction).toHaveCount(0);
     await page.locator('.debug-pick').nth(1).click();
+    await expect(page.locator('#debug-lines code').nth(1)).toHaveText('battery = battery - 3');
+    await expect(correction).toHaveText(['battery = battery + 3','10']);
+    await expect(page.locator('#predict-card')).toBeVisible();
     await expect(page.locator('#predict-main-run')).toBeDisabled();
     await page.locator('#predict-main-change').selectOption('1');
     await expect(page.locator('#predict-main-run')).toBeDisabled();
@@ -246,6 +252,7 @@ test('offline full activity, timed hints, three core checks, finale and certific
     await expect(page.locator('#predict-main-result')).toContainText('הפלט: 20');
     await axe(page);
     await page.reload();
+    await expect(correction).toHaveText(['battery = battery + 3','10']);
     await page.locator('#team-next').click();
   }
   await expect(page.locator('#pulse-title')).toBeVisible();
