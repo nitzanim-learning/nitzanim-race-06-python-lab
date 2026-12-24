@@ -1112,3 +1112,51 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('prefix-check'),practice=document.getElementById('practice-06');
+  if(!panel||!practice)return;
+  const code='STOP-LEFT';
+  const checks=[...panel.querySelectorAll('[data-prefix-check]')],guesses=[...panel.querySelectorAll('[data-prefix-guess]')];
+  const predict=panel.querySelector('#prefix-predict'),go=panel.querySelector('#prefix-go'),track=panel.querySelector('#prefix-track');
+  const note=panel.querySelector('#prefix-note'),reveal=panel.querySelector('#prefix-reveal'),snippet=panel.querySelector('#prefix-snippet');
+  let check='',guess='';
+  const answers={start:false,inside:true};
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clear(){track.replaceChildren();track.hidden=true;note.textContent='';reveal.open=false;reveal.hidden=true;snippet.textContent='';}
+  function reset(){check='';guess='';mark(checks,null);mark(guesses,null);go.disabled=true;predict.hidden=true;clear();}
+  function fit(el){
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=el.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  checks.forEach(button=>button.addEventListener('click',()=>{
+    check=button.dataset.prefixCheck;guess='';mark(checks,button);mark(guesses,null);go.disabled=true;clear();predict.hidden=false;fit(go);
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!check)return;
+    guess=button.dataset.prefixGuess;mark(guesses,button);go.disabled=false;clear();
+  }));
+  go.addEventListener('click',()=>{
+    if(!check||!guess)return;
+    const opens=answers[check];
+    const rows=[['code.startswith(\'LEFT\')',answers.start],["'LEFT' in code",answers.inside]];
+    track.replaceChildren(...rows.map(([label,value])=>{
+      const li=document.createElement('li'),name=document.createElement('code'),result=document.createElement('b');
+      name.textContent=label;result.textContent=value?'True':'False';li.append(name,document.createTextNode(' → '),result);
+      if(label.startsWith(check==='start'?'code':"'"))li.dataset.prefixChosen='true';
+      return li;
+    }));
+    track.hidden=false;
+    const correct=(opens?'open':'closed')===guess;
+    note.textContent=(correct?'נכון. ':'')+(check==='start'
+      ?'startswith בודק רק את תחילת המחרוזת. LEFT נמצא בסוף, ולכן השער נשאר סגור.'
+      :'in בודק אם LEFT מופיע בכל מקום במחרוזת. הוא מופיע בסוף, ולכן השער נפתח.');
+    snippet.textContent="code = 'STOP-LEFT'\nprint(code.startswith('LEFT'))\nprint('LEFT' in code)";
+    reveal.hidden=false;fit(note);
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();

@@ -225,3 +225,11 @@
 #split-track li[data-split-empty='true'] { color: #fff3b1; border-style: dashed; border-color: #ead174; background: #462a63; }
 #split-track span { font-size: .8rem; overflow-wrap: anywhere; }
 #split-spaces .robot-code { width: min(100%, 24rem); margin-left: auto; margin-right: 0; text-align: left; }
+
+#prefix-check .prefix-code { display: flex; gap: .4rem; align-items: center; }
+#prefix-check .prefix-code code { font-size: 1.05rem; letter-spacing: 0; white-space: nowrap; }
+#prefix-check [data-prefix-check] { max-width: 100%; text-align: start; }
+#prefix-check #prefix-track { display: grid; gap: .35rem; margin-block: .5rem; }
+#prefix-check #prefix-track li { border: 1px solid rgba(255,255,255,.22); border-radius: .4rem; padding: .4rem .6rem; }
+#prefix-check #prefix-track b { margin-inline-start: .25rem; }
+#prefix-check #prefix-note:not(:empty) { padding: .5rem .65rem; border-inline-start: 3px solid #8fb3d9; }
