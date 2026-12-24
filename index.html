@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.46">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.46">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.47">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.47">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -790,6 +790,26 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       <button type="button" class="secondary" id="conversion-next" hidden>הריצו צעד</button>
       <p id="conversion-note" role="status" aria-atomic="true"></p>
       <details id="conversion-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="conversion-code"></code></pre></details>
+    </details>
+    <details id="stock-lookup">
+      <summary>אתגר רשות: אפס או שאין רישום?</summary>
+      <p>במחסן של הרובוט רשומים 4 פנסים ו־0 מפות. מפתח לא מופיע בטבלה. בחרו פריט ונבאו מה תחזיר הבדיקה.</p>
+      <dl class="race-practice-items" id="stock-records" aria-label="הרישומים במחסן">
+        <div><dt>פנס <code dir="ltr">lamp</code></dt><dd>4</dd></div>
+        <div><dt>מפה <code dir="ltr">map</code></dt><dd>0</dd></div>
+      </dl>
+      <div class="race-practice-actions" role="group" aria-label="פריט לבדיקה">
+        <button type="button" class="secondary" data-stock-key="lamp" aria-pressed="false">פנס</button>
+        <button type="button" class="secondary" data-stock-key="map" aria-pressed="false">מפה</button>
+        <button type="button" class="secondary" data-stock-key="key" aria-pressed="false">מפתח</button>
+      </div>
+      <div id="stock-guesses" class="race-practice-actions" role="group" aria-label="מה תחזיר הבדיקה?" hidden>
+        <button type="button" class="secondary" data-stock-guess="4" aria-pressed="false">4</button>
+        <button type="button" class="secondary" data-stock-guess="0" aria-pressed="false">0</button>
+        <button type="button" class="secondary" data-stock-guess="missing" aria-pressed="false">אין רישום</button>
+      </div>
+      <p id="stock-result" role="status" aria-atomic="true"></p>
+      <details id="stock-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="stock-code"></code></pre></details>
     </details>
     <details id="compare-programs">
       <summary>אתגר רשות: קלט אחד לא מספיק</summary>
@@ -1818,8 +1838,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.46"></script>
-<script src="./js/v5.js?v=5.0.46"></script>
+<script src="./js/v5-core.js?v=5.0.47"></script>
+<script src="./js/v5.js?v=5.0.47"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
