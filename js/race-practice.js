@@ -1206,3 +1206,51 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('catch-key'),practice=document.getElementById('practice-06');
+  if(!panel||!practice)return;
+  const checks=[...panel.querySelectorAll('[data-catch-check]')],guesses=[...panel.querySelectorAll('[data-catch-guess]')];
+  const predict=panel.querySelector('#catch-predict'),go=panel.querySelector('#catch-go'),track=panel.querySelector('#catch-track');
+  const note=panel.querySelector('#catch-note'),reveal=panel.querySelector('#catch-reveal'),snippet=panel.querySelector('#catch-snippet');
+  const outcome={plain:'error',try:'fallback'};
+  let check='',guess='';
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clear(){track.replaceChildren();track.hidden=true;note.textContent='';reveal.open=false;reveal.hidden=true;snippet.textContent='';}
+  function reset(){check='';guess='';mark(checks,null);mark(guesses,null);go.disabled=true;predict.hidden=true;clear();}
+  function fit(el){
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=el.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  checks.forEach(button=>button.addEventListener('click',()=>{
+    check=button.dataset.catchCheck;guess='';mark(checks,button);mark(guesses,null);go.disabled=true;clear();predict.hidden=false;fit(go);
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!check)return;
+    guess=button.dataset.catchGuess;mark(guesses,button);go.disabled=false;clear();
+  }));
+  go.addEventListener('click',()=>{
+    if(!check||!guess)return;
+    const rows=[["בלי try: parts['battery']",'KeyError, הרובוט עוצר'],['עם try / except','השורה שבתוך except רצה, והרובוט ממשיך']];
+    track.replaceChildren(...rows.map(([label,value],index)=>{
+      const li=document.createElement('li'),name=document.createElement('code'),result=document.createElement('b');
+      name.textContent=label;result.textContent=value;li.append(name,document.createTextNode(' → '),result);
+      if((check==='plain')===(index===0))li.dataset.catchChosen='true';
+      return li;
+    }));
+    track.hidden=false;
+    const correct=outcome[check]===guess;
+    note.textContent=(correct?'נכון. ':'')+(check==='plain'
+      ?'בלי try המפתח החסר עוצר את הרובוט עם KeyError, וכל השורות שאחריו לא רצות.'
+      :'try מריץ את השורה, except KeyError תופס את השגיאה, והרובוט ממשיך לשורה הבאה.');
+    snippet.textContent=check==='plain'
+      ?"parts = {'wheel': 2, 'lamp': 1}\nprint(parts['battery'])"
+      :"parts = {'wheel': 2, 'lamp': 1}\ntry:\n    print(parts['battery'])\nexcept KeyError:\n    print('no battery')";
+    reveal.hidden=false;fit(note);
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
