@@ -243,11 +243,13 @@
   $('journey-print').addEventListener('click',()=>print('journey'));
   $('paper-print').addEventListener('click',()=>print('paper'));
   const data=JSON.parse($('challenges-v3').textContent);
+  const printPythonValue = value => typeof value === 'boolean' ? (value ? 'True' : 'False') : JSON.stringify(value);
   $('paper-checks').replaceChildren(...data.checks.filter(check=>[2,5,7].includes(check.id)).map((check,i)=>{
     const node=element('article'), pre=element('pre',check.code);pre.dir='ltr';
-    node.append(element('strong',`${i+1}. ${check.title}`),element('p',check.prompt),pre);
+    const title=check.id === 7 ? check.title.replace(/^ניווט ב׳:\s*/, 'ניווט: ') : check.title;
+    node.append(element('strong',`${i+1}. ${title}`),element('p',check.prompt),pre);
     if (Array.isArray(check.options)) node.append(element('p',check.options.join(' · ')));
-    if (check.tests) for (const [args, expected] of check.tests) node.append(element('p',`קלט: ${JSON.stringify(args)} | צפוי: ${JSON.stringify(expected)}`));
+    if (check.tests) for (const [args, expected] of check.tests) node.append(element('p',`קלט: ${JSON.stringify(args)} | צפוי: ${printPythonValue(expected)}`));
     if (check.grid) {
       const g=check.grid, map=element('pre');map.dir='ltr';
       const same=(point,r,c)=>point[0]===r&&point[1]===c;
