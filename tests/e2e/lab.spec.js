@@ -1306,3 +1306,31 @@ test('optional toolkit sets distinguish shared types from types present in eithe
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select('both').click();await guess(2).click();
   await expect(note).toContainText('נכון');await expect(result.locator('li')).toHaveText(['מפתח','פנס']);
 });
+
+test('optional range landing moves the boundary without changing the step length',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#range-landing'),heading=panel.locator(':scope > summary');await heading.click();
+  const choices=panel.locator('#landing-guesses'),track=panel.locator('#landing-track'),note=panel.getByRole('status'),reveal=panel.locator('#landing-reveal');
+  const select=which=>panel.locator(`[data-landing-stop="${which}"]`),guess=which=>panel.locator(`[data-landing-guess="${which}"]`);
+  const visited=track.locator('[data-landing-kind=visit] strong'),edge=track.locator('[data-landing-kind=edge] strong');
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(choices).toBeHidden();
+  await select(8).click();await expect(track).toBeHidden();
+  if(testInfo.project.use.hasTouch)await guess('yes').tap();else await guess('yes').press('Enter');
+  await expect(note).toContainText('הגבול לא נכלל');await expect(visited).toHaveText(['2','5']);await expect(edge).toHaveText('8');
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('range(2, 8, 3)');
+  await select(9).click();await expect(track).toBeHidden();await expect(guess('yes')).toHaveAttribute('aria-pressed','false');
+  await guess('yes').click();await expect(note).toContainText('סימון 8 מגיע לפני הגבול 9');
+  await expect(visited).toHaveText(['2','5','8']);await expect(edge).toHaveText('9');
+  await expect(track.locator('[data-landing-kind=skip] strong')).toHaveText(['3','4','6','7']);
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('range(2, 9, 3)');
+  const audit=await new AxeBuilder({page}).include('#range-landing').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round43.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(choices).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select(8).click();await guess('no').click();
+  await expect(note).toContainText('נכון');await expect(visited).toHaveText(['2','5']);
+});
