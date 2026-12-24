@@ -1390,3 +1390,33 @@ test('optional last bay search marks identical visits but different loop else ou
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await target(6).click();await guess('no').click();
   for(let i=0;i<3;i++)await step.click();await expect(note).toContainText('נכון');await expect(track.locator('[data-search-kind=match] strong')).toHaveText('6');
 });
+
+test('optional reading filter tests each original reading before doubling',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#reading-filter'),heading=panel.locator(':scope > summary');await heading.click();
+  const predict=panel.locator('#readfilter-predict'),code=panel.locator('#readfilter-code'),track=panel.locator('#readfilter-track');
+  const check=panel.locator('#readfilter-check'),note=panel.getByRole('status'),output=note.locator('bdi');
+  const mode=key=>panel.locator(`[data-readfilter-mode=${key}]`),guess=key=>panel.locator(`[data-readfilter-guess=${key}]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(predict).toBeHidden();
+  await mode('high').click();await expect(check).toBeDisabled();await expect(code).toContainText('if n >= 3');
+  await expect(guess('second')).toHaveText('[4, 6, 10]');
+  if(testInfo.project.use.hasTouch)await guess('second').tap();else await guess('second').press('Enter');
+  await expect(track).toBeHidden();await check.click();
+  await expect(track.locator('li code')).toHaveText(['2','3','5']);
+  await expect(track.locator('[data-readfilter-kind=kept] code')).toHaveText(['3','5']);
+  await expect(output).toHaveText('[6, 10]');await expect(note).not.toContainText('נכון');
+  await mode('low').click();await expect(track).toBeHidden();await expect(guess('second')).toHaveAttribute('aria-pressed','false');
+  await expect(guess('first')).toHaveText('[]');await guess('second').click();await check.click();
+  await expect(track.locator('[data-readfilter-kind=kept] code')).toHaveText('2');await expect(output).toHaveText('[4]');
+  await expect(note).toContainText('נכון');await expect(code).toContainText('if n < 3');
+  const audit=await new AxeBuilder({page}).include('#reading-filter').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round46.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(predict).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await mode('high').click();await guess('first').click();await check.click();
+  await expect(output).toHaveText('[6, 10]');await expect(note).toContainText('נכון');
+});
