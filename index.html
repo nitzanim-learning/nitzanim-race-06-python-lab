@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.62">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.62">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.63">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.63">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -454,7 +454,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  <aside id="demo-banner" class="v5-demo" hidden><strong>מצב הדגמה</strong><span>הפעולות לא נשמרות ולא מדווחות ללוח המרוץ.</span><button id="demo-exit" class="secondary" type="button">צאו מהדגמה</button></aside>
  <div class="intro"><span class="kicker" dir="ltr">NITZANIM / LAB_06</span><h1>מעבדת <bdi dir="ltr">Python</bdi></h1><details class="ux-more"><summary>עוד על התחנה</summary><p class="value-card"><strong>ערך ניצנים: סקרנות ודיוק</strong><span>משערות, בודקות ומגיעות לקו הסיום כצוות.</span></p><div class="v5-greeting"><img class="nitzi-bob" src="./assets/nitzi.svg" width="49" height="49" alt=""><p id="team-welcome" dir="auto">ניצי כאן איתכן בתחנת מעבדת Python.</p></div><p id="race-global" class="finish-note" hidden></p></details></div>
  <section id="view-arcade" class="panel activity" aria-labelledby="arcade-title">
-  <header><p class="eyebrow">שלב 1</p><h2 id="arcade-title" tabindex="-1">תכנתו חללית לאיסוף יהלומים</h2><p class="ux-now"><strong>המשימה</strong><span id="arcade-action">השלימו שלושה חלקים בקוד. החללית צריכה לאסוף את כל היהלומים בלי לאסוף סלעים.</span></p></header>
+  <header><p class="eyebrow">שלב 1</p><h2 id="arcade-title" tabindex="-1">תכנתו חללית לאיסוף יהלומים</h2><p class="flight-intro">עד 10 דקות בתחנה: חללית, שלוש בדיקות רובוט, אתגר צוות וסיום. את התרגול הנוסף שומרים לאחרי המרוץ.</p><p class="ux-now"><strong>המשימה</strong><span id="arcade-action">השלימו שלושה חלקים בקוד. החללית צריכה לאסוף את כל היהלומים בלי לאסוף סלעים.</span></p></header>
   <div class="arcade-layout flight-layout">
    <div class="code-shell flight-code">
     <div class="code-title" dir="ltr">flight.py · Python</div>
@@ -1218,7 +1218,7 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
 <section id="v5-paper" aria-label="גיבוי נייר"><h1>תחנה 06 · מעבדת Python</h1><p>שם הקבוצה: ____________________</p><ol><li><strong>תכנות חללית:</strong> ציירו משמאל לימין: יהלום, סלע, סלע, יהלום, סלע, יהלום. אחת משלימה תנאי, השנייה עוברת בתורה על העצמים ואומרת מה נכנס לרשימה. היעד: שלושה יהלומים בלי סלעים.<pre dir="ltr">collected = []
 for tile in route:
     if tile ___ ___:
-        ___</pre>בוחרות מתוך <bdi dir="ltr">== / !=</bdi>, <bdi dir="ltr">"diamond" / "rock"</bdi> ו־<bdi dir="ltr">collected.append(tile) / pass</bdi>. החליפו תפקידים ונסו גם תנאי שקול.</li><li><strong>שבע בדיקות:</strong> השלימו את הקוד. הריצו כל מקרה על הנייר ורשמו מה התקבל לפני שמשוות לתוצאה הצפויה.</li></ol><div id="paper-checks"></div><ol start="3"><li><strong>הדיבאגר:</strong> חלקו את השורות. רק בעלת שורת הבאג פותחת דיון. למה מתקבל 4 ולא 10?<pre dir="ltr">battery = 7
+        ___</pre>בוחרות מתוך <bdi dir="ltr">== / !=</bdi>, <bdi dir="ltr">"diamond" / "rock"</bdi> ו־<bdi dir="ltr">collected.append(tile) / pass</bdi>. החליפו תפקידים ונסו גם תנאי שקול.</li><li><strong>שלוש בדיקות:</strong> השלימו את הקוד. בדקו על הנייר והשוו לתוצאה הצפויה. במפה תכננו שישה צעדים בלבד.</li></ol><div id="paper-checks"></div><ol start="3"><li><strong>הדיבאגר:</strong> חלקו את השורות. רק בעלת שורת הבאג פותחת דיון. למה מתקבל 4 ולא 10?<pre dir="ltr">battery = 7
 battery = battery - 3
 print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יודפס ב־<code dir="ltr">print(5 * 3)</code> אם תחליפו את 3 ב־2 או ב־4? בחרו שינוי וכתבו ניבוי, ורק אז חשבו.</li><li><strong>פולס:</strong> תופפו יחד עשר פעימות (10% לפעימה). אחר כך בקשו אישור סיום מהמדריכה.</li></ol><p>שאלת שיח: באיזה שלב שיניתן כיוון אחרי ששמעתן מישהי אחרת?</p><p>תעודת סיום לקבוצה: ____________________  אישור מדריכה: ____________________</p></section>
 <dialog id="v5-trivia" aria-labelledby="trivia-title"><h2 id="trivia-title">שאלת בונוס</h2><p>אם המרוץ עוד נמשך, לחצו על ״דלגו וחזרו לתעודה״ כדי לראות את הקוד ולהמשיך. זמן המרוץ הכללי ממשיך לרוץ.</p><p id="trivia-question"></p><p id="trivia-clock"></p><div id="trivia-choices" class="controls"></div><p id="trivia-status" role="status"></p><button id="trivia-skip" class="secondary" type="button">דלגו וחזרו לתעודה</button></dialog>
@@ -2133,14 +2133,16 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.62"></script>
-<script src="./js/v5.js?v=5.0.62"></script>
+<script src="./js/v5-core.js?v=5.0.63"></script>
+<script src="./js/v5.js?v=5.0.63"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
   const $ = id => document.getElementById(id);
   const all = (s, root = document) => [...root.querySelectorAll(s)];
   const data = JSON.parse($('challenges-v3').textContent);
+  // Stable exercise IDs keep the race path independent of the full bank order.
+  const coreChecks = [2, 5, 7].map(id => data.checks.find(q => q.id === id));
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const stateKey = 'nitzanim_v1_station06_v3';
   const completionKey = 'nitzanim_v1_station06_complete';
@@ -2155,16 +2157,20 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     const options = q.type === 'choice' ? q.options : q.id === 3 ? ['0','5','10','55'] : ['orion:ready','ORION:READY','orion : ready','orion-ready'];
     return {...q, options, answer:options.indexOf(q.answer), hints:[...q.hints,`התשובה: ${q.answer}\n${q.explanation}`]};
   });
-  const defaults = {phase:'arcade',teamDebug:false,teamPredict:false,flightOp:'',flightValue:'',flightCmd:'',flightDone:false,index:0,testChoice:-1,testRan:false,solved:false,hints:0,hintUntil:0,route:[],pulse:0,free:reduced.matches,finishedAt:0,certName:''};
+  const defaults = {phase:'arcade',routeVersion:2,teamDebug:false,teamPredict:false,flightOp:'',flightValue:'',flightCmd:'',flightDone:false,index:0,testChoice:-1,testRan:false,solved:false,hints:0,hintUntil:0,route:[],pulse:0,free:reduced.matches,finishedAt:0,certName:''};
   let raw = {};
   try { raw = JSON.parse(localStorage.getItem(stateKey)) || {}; } catch { /* nonpersistent browser */ }
+  // A team already in the old seven-check phase keeps its exact saved exercise.
+  // A team still flying the spaceship can safely start the new short route.
+  const resumeFullRoute = raw.phase === 'python' && raw.routeVersion !== 2;
   let state = {...defaults,
+    routeVersion:resumeFullRoute ? 1 : 2,
     phase:modes.includes(raw.phase) ? raw.phase : 'arcade',
     flightOp:['==','!='].includes(raw.flightOp) ? raw.flightOp : '',
     flightValue:['diamond','rock'].includes(raw.flightValue) ? raw.flightValue : '',
     flightCmd:['append','pass'].includes(raw.flightCmd) ? raw.flightCmd : '',
     flightDone:raw.flightDone === true,
-    index:bound(raw.index,0,data.checks.length-1), testChoice:bound(raw.testChoice,-1,3), testRan:raw.testRan === true, solved:raw.solved === true, hints:bound(raw.hints,0,3),
+    index:bound(raw.index,0,(resumeFullRoute ? data.checks : coreChecks).length-1), testChoice:bound(raw.testChoice,-1,3), testRan:raw.testRan === true, solved:raw.solved === true, hints:bound(raw.hints,0,3),
     hintUntil:bound(raw.hintUntil,0,Date.now()+15000), route:Array.isArray(raw.route) ? raw.route.slice(0,6).filter(d => Object.hasOwn(dirs,d)) : [],
     pulse:bound(raw.pulse,0,100), free:typeof raw.free === 'boolean' ? raw.free : defaults.free, finishedAt:bound(raw.finishedAt,0,Date.now()),
     teamDebug:raw.teamDebug === true, teamPredict:raw.teamDebug === true && raw.teamPredict === true,
@@ -2343,7 +2349,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   // Python: no keyboard input. Navigation checks replay the stored moves against the same rules on refresh.
   const hintNames = ['רמז קל','מבנה הקוד','פתרון מלא'];
   const active = () => legacy || state;
-  const question = () => (legacy ? legacyData : data.checks)[active().index];
+  const raceChecks = () => state.routeVersion === 1 ? data.checks : coreChecks;
+  const question = () => (legacy ? legacyData : raceChecks())[active().index];
   function simulate(grid,path) {
     let pos = grid.start, marker = 0, error = '';
     const stops = [grid.charge,grid.collect,grid.target];
@@ -2442,7 +2449,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   });
   function renderCheck() {
     const q = question(), a = active();
-    $('check-counter').textContent = legacy ? `תרגול נוסף · ${q.id} מתוך ${legacyData.length}` : `שלב 2 · בדיקה ${q.id} מתוך ${data.checks.length}`;
+    $('check-counter').textContent = legacy ? `תרגול נוסף · ${q.id} מתוך ${legacyData.length}` : `שלב 2 · בדיקה ${a.index+1} מתוך ${raceChecks().length}`;
     $('check-action').textContent = q.grid ? 'השתמשו בחיצים: קודם לסוללה, אחר כך ליהלום, ובסוף למטרה.' : q.tests ? 'השלימו את השורה החסרה והריצו בדיקות על כמה סוגי קלט.' : 'קראו את השאלה ולחצו על אחת התשובות.';
     $('check-title').textContent=q.title; $('check-prompt').textContent=legacy ? q.prompt.replace(/כתבו את/g,'בחרו את') : q.prompt;
     $('code-area').hidden=Boolean(q.grid); $('grid-area').hidden=!q.grid;
@@ -2467,7 +2474,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
       });return button;
     }));
     showAnswer(a.solved,a.solved?`הושלם! ${q.explanation}`:'');
-    $('check-next').textContent=legacy && a.index===legacyData.length-1?'חזרה לתעודה':!legacy && a.index===data.checks.length-1?'לאתגרי הצוות':'לבדיקה הבאה';
+    $('check-next').textContent=legacy && a.index===legacyData.length-1?'חזרה לתעודה':!legacy && a.index===raceChecks().length-1?'לאתגרי הצוות':'לבדיקה הבאה';
     if (a.solved) $('check-action').textContent=`לחצו על ״${$('check-next').textContent}״ כדי להמשיך.`;
     $('check-next').disabled=!a.solved;
     $('check-lock').hidden=a.solved;
@@ -2515,7 +2522,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   $('check-next').addEventListener('click',()=>{
     if (!legacy && state.phase !== 'python') return;
     const a=active();if(!a.solved)return;
-    if (!legacy && a.index===data.checks.length-1) { advancePhase('team');return; }
+    if (!legacy && a.index===raceChecks().length-1) { advancePhase('team');return; }
     if (legacy && a.index===legacyData.length-1) { legacy=null;view();return; }
     Object.assign(a,{index:a.index+1,route:[],solved:false,testChoice:-1,testRan:false,hints:0,hintUntil:0});save();renderCheck();$('check-title').focus();
   });
@@ -2532,7 +2539,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
       if (step==='arcade') advancePhase('python');
       else if (step.startsWith('legacy-') || step.startsWith('python-')) {
         const a=active();
-        if (!legacy && a.index===data.checks.length-1) advancePhase('team');
+        if (!legacy && a.index===raceChecks().length-1) advancePhase('team');
         else if (legacy && a.index===legacyData.length-1) {legacy=null; exitLegacy.hidden=true; view();}
         else {Object.assign(a,{index:a.index+1,route:[],solved:false,testChoice:-1,testRan:false,hints:0,hintUntil:0});save();renderCheck();$('check-title').focus();}
       } else if (step==='team-debug') {
