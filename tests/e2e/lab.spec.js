@@ -1567,3 +1567,36 @@ test('optional member check guards the missing key with membership',async({page,
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await check('guard').click();await guess('else').click();await go.click();
   await expect(note).toContainText('הרובוט ממשיך');
 });
+
+test('optional closing check folds the three missing-key answers into one habit',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#key-recap'),heading=panel.locator(':scope > summary');await heading.click();
+  const track=panel.locator('#recap-track'),note=panel.getByRole('status'),go=panel.locator('#recap-go');
+  const reveal=panel.locator('#recap-reveal'),snippet=panel.locator('#recap-snippet');
+  const pick=(item,key)=>panel.locator(`[data-recap-item="${item}"][data-recap-pick="${key}"]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));
+  await expect(go).toBeDisabled();await expect(track).toBeHidden();
+  await pick('1','bracket').click();await expect(go).toBeDisabled();
+  await pick('2','member').click();await expect(go).toBeDisabled();
+  await pick('3','try').click();await expect(go).toBeEnabled();
+  await go.click();
+  await expect(track.locator('li')).toHaveCount(3);
+  await expect(track.locator('li[data-recap-ok="true"]')).toHaveCount(3);
+  await expect(note).toContainText('כל השלוש נכונות');
+  await reveal.locator('summary').click();
+  expect(await snippet.textContent()).toContain("except KeyError:");
+  await pick('3','bracket').click();await expect(track).toBeHidden();
+  await go.click();await expect(note).toContainText('2 מתוך 3');
+  await expect(track.locator('li[data-recap-ok="false"]')).toHaveCount(1);
+  const audit=await new AxeBuilder({page}).include('#key-recap').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round52.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(track).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();
+  await pick('1','bracket').click();await pick('2','member').click();await pick('3','try').click();await go.click();
+  await expect(note).toContainText('כל השלוש נכונות');
+});
