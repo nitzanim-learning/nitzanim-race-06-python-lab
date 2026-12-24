@@ -1255,3 +1255,28 @@ test('optional packing remainder keeps whole boxes separate from leftover parts'
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await total(8).click();await guess(0).click();
   await expect(note).toContainText('נכון');await expect(panel.locator('#packing-left')).toHaveText('0 חלקים');
 });
+
+test('optional bay labels change display width without changing the saved number',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#bay-labels'),heading=panel.locator(':scope > summary');await heading.click();
+  const choices=panel.locator('#bay-guesses'),results=panel.locator('#bay-results'),note=panel.getByRole('status'),reveal=panel.locator('#bay-reveal');
+  const select=which=>panel.locator(`[data-bay-value="${which}"]`),guess=which=>panel.locator(`[data-bay-guess="${which}"]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(choices).toBeHidden();
+  await select(12).click();await expect(results).toBeHidden();
+  if(testInfo.project.use.hasTouch)await guess('012').tap();else await guess('012').press('Enter');
+  await expect(note).toContainText('לא נוסף אפס');await expect(results.locator('code')).toHaveText(['BAY-12','BAY-12']);
+  await select(7).click();await expect(results).toBeHidden();await expect(guess('012')).toHaveAttribute('aria-pressed','false');
+  await guess('07').click();await expect(note).toContainText('המספר השמור נשאר 7');
+  await expect(results.locator('code')).toHaveText(['BAY-7','BAY-07']);
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('print(f"BAY-{bay:02d}")');
+  const audit=await new AxeBuilder({page}).include('#bay-labels').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round41.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(choices).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select(12).click();await guess('12').click();
+  await expect(note).toContainText('נכון');await expect(results.locator('code')).toHaveText(['BAY-12','BAY-12']);
+});
