@@ -688,3 +688,42 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('conversion-route');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const buttons=[...panel.querySelectorAll('[data-conversion]')];
+  const steps=panel.querySelector('#conversion-steps'), cells=[...steps.querySelectorAll('li')];
+  const initial=cells.map(cell=>cell.querySelector('span').textContent);
+  const next=panel.querySelector('#conversion-next'), note=panel.querySelector('#conversion-note');
+  const reveal=panel.querySelector('#conversion-reveal'), code=panel.querySelector('#conversion-code');
+  let mode='',frame=0;
+  function reset(){
+    frame=0;mode='';steps.hidden=true;next.hidden=true;next.removeAttribute('aria-disabled');next.textContent='הריצו צעד';
+    note.textContent='';reveal.hidden=true;reveal.open=false;code.textContent='';
+    cells.forEach((cell,i)=>{delete cell.dataset.conversionStep;cell.querySelector('span').textContent=initial[i];});
+    buttons.forEach(button=>button.setAttribute('aria-pressed','false'));
+  }
+  buttons.forEach(button=>button.addEventListener('click',()=>{
+    reset();mode=button.dataset.conversion;button.setAttribute('aria-pressed','true');steps.hidden=false;next.hidden=false;
+  }));
+  next.addEventListener('click',()=>{
+    if(!mode||frame>=cells.length)return;
+    const bad=mode==='OFF';
+    const labels=bad?['ההמרה נכשלה: ValueError','except: מדפיסים BAD READING','מדפיסים NEXT STEP']:['ההמרה הצליחה: 12','else: מדפיסים 12','מדפיסים NEXT STEP'];
+    const messages=bad?['אי אפשר להמיר את הקריאה הזאת למספר שלם.','הקוד מטפל בשגיאה במקום לעצור.','אחרי הטיפול, התוכנית ממשיכה לצעד הבא.']:['אפשר להמיר את הקריאה למספר שלם.','לא הייתה שגיאה, ולכן רצים במסלול ההצלחה.','גם במסלול ההצלחה ממשיכים לצעד הבא.'];
+    cells[frame].dataset.conversionStep='done';cells[frame].querySelector('span').textContent=labels[frame];note.textContent=messages[frame++];
+    if(frame===cells.length){
+      next.setAttribute('aria-disabled','true');next.textContent='המעקב הסתיים';reveal.hidden=false;
+      code.textContent=[`reading = "${mode}"`,'try:','    value = int(reading)','except ValueError:','    print("BAD READING")','else:','    print(value)','print("NEXT STEP")'].join('\n');
+    }
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
