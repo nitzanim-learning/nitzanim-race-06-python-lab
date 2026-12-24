@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.63">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.63">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.64">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.64">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -493,7 +493,11 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
     <select id="check-token" dir="ltr"></select>
     <button id="check-run" class="primary" type="button">הריצו בדיקות</button>
    </div><div id="check-options" class="options" role="group" aria-label="אפשרויות תשובה"></div><div id="check-feedback" class="feedback" role="status"></div>
-    <ol id="check-test-results" class="python-test-results" aria-label="תוצאות הבדיקות" hidden></ol>
+    <ol id="check-first-failure" class="python-test-results" aria-label="הבדיקה הראשונה שלא עברה" hidden></ol>
+    <details id="check-test-details" class="python-test-details" hidden>
+      <summary id="check-test-summary">פירוט הבדיקות</summary>
+      <ol id="check-test-results" class="python-test-results" aria-label="תוצאות הבדיקות"></ol>
+    </details>
     <div class="controls"><button id="hint-next" class="secondary" type="button">רמז קל</button><button id="check-next" class="primary" type="button" aria-describedby="check-lock" disabled>המשך</button></div>
     <p id="check-lock" class="ux-lock"></p>
     <p id="hint-wait" class="hint-wait"></p><ol id="hint-log" class="hints" aria-live="polite" hidden></ol>
@@ -2133,8 +2137,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.63"></script>
-<script src="./js/v5.js?v=5.0.63"></script>
+<script src="./js/v5-core.js?v=5.0.64"></script>
+<script src="./js/v5.js?v=5.0.64"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
@@ -2389,12 +2393,12 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   function showAnswer(success,text) {
     const note=$('check-feedback'); note.classList.toggle('good',success); note.textContent=text;
   }
-  function solve() {
+  function solve(message) {
     active().solved=true;save();feedbackSound(660);
     all('#check-options button').forEach(b=>b.disabled=true);
     $('check-token').disabled=true; $('check-run').disabled=true;
     if (question().grid) renderRobot();
-    showAnswer(true,`הושלם! ${question().explanation}`);
+    showAnswer(true,message ?? `הושלם! ${question().explanation}`);
     $('check-action').textContent=`לחצו על ״${$('check-next').textContent}״ כדי להמשיך.`;
     $('check-lock').hidden=true; $('check-next').disabled=false; $('check-next').focus();
   }
@@ -2414,6 +2418,11 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     return x.filter(number => compareValue(((number % 2)+2)%2,token,0)).length;
   }
   const pythonValue = v => typeof v === 'boolean' ? (v?'True':'False') : v === undefined ? 'IndexError' : JSON.stringify(v);
+  function resetTestResults() {
+    $('check-first-failure').replaceChildren(); $('check-first-failure').hidden=true;
+    $('check-test-results').replaceChildren();
+    $('check-test-details').open=false; $('check-test-details').hidden=true;
+  }
   function testResult(q,a) {
     const choice = q.options[a.testChoice];
     if (choice === undefined) { showAnswer(false,'בחרו קוד לשורה החסרה לפני ההרצה.'); $('check-token').focus(); return; }
@@ -2431,16 +2440,28 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
       }
       return li;
     });
-    $('check-test-results').replaceChildren(...items); $('check-test-results').hidden=false;
-    if (passed === q.tests.length) { if (!a.solved) solve(); }
-    else showAnswer(false,`${passed} מתוך ${q.tests.length} בדיקות עברו. התחילו מבדיקה ${firstFailure}: השוו בין הצפוי לתוצאה בפועל.`);
+    resetTestResults();
+    const count = `${passed} מתוך ${q.tests.length} בדיקות עברו.`;
+    if (firstFailure !== null) {
+      const [first] = items.splice(firstFailure - 1, 1);
+      $('check-first-failure').append(first); $('check-first-failure').hidden=false;
+      showAnswer(false,`${count} התחילו מבדיקה ${firstFailure}: השוו בין הצפוי לתוצאה בפועל.`);
+    } else {
+      const message = `${count} ${q.explanation}`;
+      if (!a.solved) solve(message);
+      else showAnswer(true,message);
+    }
+    if (items.length) {
+      $('check-test-summary').textContent=firstFailure === null ? 'הצגת כל תוצאות הבדיקות' : 'הצגת תוצאות שאר הבדיקות';
+      $('check-test-results').append(...items); $('check-test-details').hidden=false;
+    }
   }
   $('check-token').addEventListener('change', () => {
     const q = question(), a = active();
     if (!q.tests || a.solved) return;
     a.testChoice = Number($('check-token').value);a.testRan = false;
     $('check-code').textContent=q.code.replace('___',q.options[a.testChoice] ?? '___');
-    $('check-test-results').replaceChildren();$('check-test-results').hidden=true;showAnswer(false,'');save();
+    resetTestResults();showAnswer(false,'');save();
   });
   $('check-run').addEventListener('click', () => {
     const q = question(), a = active();
@@ -2456,7 +2477,7 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
     $('check-code').textContent=(q.code || '').replace('___',q.tests ? (q.options[a.testChoice] ?? '___') : '___');
     $('check-file').textContent = legacy ? 'practice.py · תרגול נוסף' : 'practice.py · Python';
     $('python-tests').hidden=!q.tests;
-    $('check-test-results').replaceChildren(); $('check-test-results').hidden=true;
+    resetTestResults();
     if (q.tests) {
       $('check-token').replaceChildren(new Option('___','-1'), ...q.options.map((token,index)=>new Option(token,String(index))));
       $('check-token').value=String(q.options[a.testChoice] === undefined ? -1 : a.testChoice);
