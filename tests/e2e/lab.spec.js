@@ -1420,3 +1420,31 @@ test('optional reading filter tests each original reading before doubling',async
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await mode('high').click();await guess('first').click();await check.click();
   await expect(output).toHaveText('[6, 10]');await expect(note).toContainText('נכון');
 });
+
+test('optional split spaces distinguishes two words from an empty middle item',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#split-spaces'),heading=panel.locator(':scope > summary');await heading.click();
+  const predict=panel.locator('#split-predict'),track=panel.locator('#split-track'),note=panel.getByRole('status');
+  const check=panel.locator('#split-check'),reveal=panel.locator('#split-reveal'),code=panel.locator('#split-code');
+  const method=key=>panel.locator(`[data-split-method=${key}]`),guess=key=>panel.locator(`[data-split-count="${key}"]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(predict).toBeHidden();
+  await method('auto').click();await expect(check).toBeDisabled();await expect(panel.locator('.split-input span')).toHaveCount(2);
+  if(testInfo.project.use.hasTouch)await guess(3).tap();else await guess(3).press('Enter');
+  await expect(track).toBeHidden();await check.click();await expect(track.locator('li code')).toHaveText(["'GO'","'LEFT'"]);
+  await expect(note).toContainText('למפריד אחד');await expect(note).not.toContainText('נכון');
+  await reveal.locator('summary').click();expect(await code.textContent()).toContain("text = 'GO  LEFT'\nprint(text.split())");
+  await method('space').click();await expect(track).toBeHidden();await expect(guess(3)).toHaveAttribute('aria-pressed','false');
+  await guess(3).click();await check.click();await expect(track.locator('li code')).toHaveText(["'GO'","''","'LEFT'"]);
+  await expect(track.locator('[data-split-empty]')).toContainText('מחרוזת ריקה');await expect(note).toContainText('נכון');
+  await reveal.locator('summary').click();expect(await code.textContent()).toContain("text = 'GO  LEFT'\nprint(text.split(' '))");
+  const audit=await new AxeBuilder({page}).include('#split-spaces').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round47.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(predict).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await method('space').click();await guess(3).click();await check.click();
+  await expect(track.locator('[data-split-empty]')).toContainText('מחרוזת ריקה');
+});
