@@ -1202,3 +1202,29 @@ test('optional stock lookup distinguishes a stored zero from a missing key',asyn
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await key('map').click();await guess('0').click();
   await expect(result).toContainText('התקבל 0');expect(writes).toEqual([]);
 });
+
+test('optional slice trays put the boundary item only in the second slice',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#slice-trays'),heading=panel.locator(':scope > summary');await heading.click();
+  const results=panel.locator('#slice-results'),note=panel.getByRole('status'),reveal=panel.locator('#slice-reveal');
+  const guess=which=>panel.locator(`[data-slice-guess=${which}]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(results).toBeHidden();
+  if(testInfo.project.use.hasTouch)await guess('both').tap();else await guess('both').press('Enter');
+  await expect(note).toContainText('רק במגש השני');
+  await expect(panel.locator('#slice-left')).toHaveText('["map","rope"]');
+  await expect(panel.locator('#slice-right')).toHaveText('["lamp","key"]');
+  await expect(panel.locator('#slice-shelf li').nth(2)).toHaveText('2lamp');
+  await guess('one').click();await expect(guess('both')).toHaveAttribute('aria-pressed','false');
+  await guess('two').click();await expect(note).toContainText('נכון');
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('print(shelf[2:4])');
+  const audit=await new AxeBuilder({page}).include('#slice-trays').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round39.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(results).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await guess('two').click();
+  await expect(panel.locator('#slice-right')).toHaveText('["lamp","key"]');
+});
