@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.57">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.57">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.58">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.58">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -943,6 +943,25 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       <ol id="prefix-track" dir="ltr" aria-label="מה מחזירות שתי הבדיקות" hidden></ol>
       <p id="prefix-note" role="status" aria-atomic="true"></p>
       <details id="prefix-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="prefix-snippet"></code></pre></details>
+    </details>
+    <details id="missing-key">
+      <summary>אתגר רשות: מה קורה כשמבקשים חלק שאין?</summary>
+      <p>לרובוט יש מחסן <bdi dir="ltr">{'wheel': 2, 'lamp': 1}</bdi>. בחרו איך לבקש את הסוללה, שאינה במחסן, ושערו מה יקרה.</p>
+      <div class="missing-code" dir="ltr" role="img" aria-label="wheel 2 lamp 1"><code>parts = {'wheel': 2, 'lamp': 1}</code></div>
+      <div class="race-practice-actions" role="group" aria-label="בחירת דרך הבקשה">
+        <button type="button" class="secondary" data-missing-check="bracket" aria-pressed="false"><code dir="ltr">parts['battery']</code></button>
+        <button type="button" class="secondary" data-missing-check="get" aria-pressed="false"><code dir="ltr">parts.get('battery', 0)</code></button>
+      </div>
+      <div id="missing-predict" hidden>
+        <div class="race-practice-actions" role="group" aria-label="מה יקרה">
+          <button type="button" class="secondary" data-missing-guess="error" aria-pressed="false">הרובוט יעצור עם שגיאה</button>
+          <button type="button" class="secondary" data-missing-guess="zero" aria-pressed="false">הרובוט יקבל 0</button>
+        </div>
+        <button type="button" class="secondary" id="missing-go" disabled>בדקו את הניבוי</button>
+      </div>
+      <ol id="missing-track" dir="ltr" aria-label="מה מחזירות שתי הבקשות" hidden></ol>
+      <p id="missing-note" role="status" aria-atomic="true"></p>
+      <details id="missing-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="missing-snippet"></code></pre></details>
     </details>
     <details id="reading-filter">
       <summary>אתגר רשות: מסננות ואז מכפילות</summary>
@@ -2031,8 +2050,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.57"></script>
-<script src="./js/v5.js?v=5.0.57"></script>
+<script src="./js/v5-core.js?v=5.0.58"></script>
+<script src="./js/v5.js?v=5.0.58"></script>
 <script id="v3-runner">
 'use strict';
 (() => {

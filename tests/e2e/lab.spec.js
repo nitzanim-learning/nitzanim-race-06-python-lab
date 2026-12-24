@@ -1477,3 +1477,34 @@ test('optional prefix check separates startswith from membership',async({page,co
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await check('inside').click();await guess('open').click();await go.click();
   await expect(note).toContainText('השער נפתח');
 });
+
+test('optional missing key separates brackets from get',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#missing-key'),heading=panel.locator(':scope > summary');await heading.click();
+  const predict=panel.locator('#missing-predict'),track=panel.locator('#missing-track'),note=panel.getByRole('status');
+  const go=panel.locator('#missing-go'),reveal=panel.locator('#missing-reveal'),snippet=panel.locator('#missing-snippet');
+  const check=key=>panel.locator(`[data-missing-check=${key}]`),guess=key=>panel.locator(`[data-missing-guess=${key}]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(predict).toBeHidden();
+  await check('bracket').click();await expect(go).toBeDisabled();
+  if(testInfo.project.use.hasTouch)await guess('error').tap();else await guess('error').press('Enter');
+  await expect(track).toBeHidden();await go.click();
+  await expect(track.locator('li')).toHaveCount(2);
+  await expect(track.locator('li').first()).toContainText("parts['battery'] → KeyError");
+  await expect(track.locator('li').nth(1)).toContainText("parts.get('battery', 0) → 0");
+  await expect(note).toContainText('נכון');await expect(note).toContainText('KeyError');
+  await reveal.locator('summary').click();expect(await snippet.textContent()).toBe("parts = {'wheel': 2, 'lamp': 1}\nprint(parts['battery'])");
+  await check('get').click();await expect(track).toBeHidden();await expect(guess('error')).toHaveAttribute('aria-pressed','false');
+  await guess('zero').click();await go.click();
+  await expect(note).toContainText('get מחזיר ערך ברירת מחדל');await expect(note).toContainText('נכון');
+  expect(await snippet.textContent()).toContain("print(parts.get('battery', 0))");
+  const audit=await new AxeBuilder({page}).include('#missing-key').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round49.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(predict).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await check('get').click();await guess('zero').click();await go.click();
+  await expect(note).toContainText('הרובוט ממשיך');
+});
