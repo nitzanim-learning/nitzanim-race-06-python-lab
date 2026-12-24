@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.48">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.48">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.49">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.49">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -828,6 +828,26 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       </dl>
       <p id="slice-note" role="status" aria-atomic="true"></p>
       <details id="slice-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="slice-code"></code></pre></details>
+    </details>
+    <details id="packing-remainder">
+      <summary>אתגר רשות: כמה חלקים נשארו מחוץ לקופסה?</summary>
+      <p>הרובוט מכניס 4 חלקים לכל קופסה מלאה. בחרו כמה חלקים יש במחסן ונבאו כמה יישארו אחרי מילוי הקופסאות.</p>
+      <div class="race-practice-actions" role="group" aria-label="כמות התחלתית של חלקים">
+        <button type="button" class="secondary" data-packing-total="8" aria-pressed="false">8 חלקים</button>
+        <button type="button" class="secondary" data-packing-total="10" aria-pressed="false">10 חלקים</button>
+      </div>
+      <div id="packing-guesses" class="race-practice-actions" role="group" aria-label="ניבוי מספר החלקים שנשארו" hidden>
+        <button type="button" class="secondary" data-packing-guess="0" aria-pressed="false">יישארו 0</button>
+        <button type="button" class="secondary" data-packing-guess="2" aria-pressed="false">יישארו 2</button>
+        <button type="button" class="secondary" data-packing-guess="4" aria-pressed="false">יישארו 4</button>
+      </div>
+      <dl id="packing-results" class="race-practice-items" hidden>
+        <div><dt>קופסה ראשונה</dt><dd>4 חלקים</dd></div>
+        <div><dt>קופסה שנייה</dt><dd>4 חלקים</dd></div>
+        <div><dt>מחוץ לקופסאות</dt><dd id="packing-left"></dd></div>
+      </dl>
+      <p id="packing-note" role="status" aria-atomic="true"></p>
+      <details id="packing-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="packing-code"></code></pre></details>
     </details>
     <details id="compare-programs">
       <summary>אתגר רשות: קלט אחד לא מספיק</summary>
@@ -1856,8 +1876,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.48"></script>
-<script src="./js/v5.js?v=5.0.48"></script>
+<script src="./js/v5-core.js?v=5.0.49"></script>
+<script src="./js/v5.js?v=5.0.49"></script>
 <script id="v3-runner">
 'use strict';
 (() => {
