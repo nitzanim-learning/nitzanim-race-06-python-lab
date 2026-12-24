@@ -1228,3 +1228,30 @@ test('optional slice trays put the boundary item only in the second slice',async
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await guess('two').click();
   await expect(panel.locator('#slice-right')).toHaveText('["lamp","key"]');
 });
+
+test('optional packing remainder keeps whole boxes separate from leftover parts',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#packing-remainder'),heading=panel.locator(':scope > summary');await heading.click();
+  const choices=panel.locator('#packing-guesses'),results=panel.locator('#packing-results');
+  const note=panel.locator('#packing-note'),reveal=panel.locator('#packing-reveal');
+  const total=which=>panel.locator(`[data-packing-total="${which}"]`),guess=which=>panel.locator(`[data-packing-guess="${which}"]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(choices).toBeHidden();
+  await total(8).click();await expect(results).toBeHidden();
+  if(testInfo.project.use.hasTouch)await guess(4).tap();else await guess(4).press('Enter');
+  await expect(note).toContainText('אפשר למלא עוד קופסה');await expect(panel.locator('#packing-left')).toHaveText('0 חלקים');
+  await total(10).click();await expect(results).toBeHidden();await expect(guess(4)).toHaveAttribute('aria-pressed','false');
+  await guess(2).click();await expect(note).toContainText('נכון');await expect(panel.locator('#packing-left')).toHaveText('2 חלקים');
+  await expect(results.locator('dd')).toHaveText(['4 חלקים','4 חלקים','2 חלקים']);
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('print(parts // size)');
+  await expect(reveal.locator('code')).toContainText('print(parts % size)');
+  const audit=await new AxeBuilder({page}).include('#packing-remainder').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round40.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(choices).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await total(8).click();await guess(0).click();
+  await expect(note).toContainText('נכון');await expect(panel.locator('#packing-left')).toHaveText('0 חלקים');
+});
