@@ -1448,3 +1448,32 @@ test('optional split spaces distinguishes two words from an empty middle item',a
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await method('space').click();await guess(3).click();await check.click();
   await expect(track.locator('[data-split-empty]')).toContainText('מחרוזת ריקה');
 });
+
+test('optional prefix check separates startswith from membership',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#prefix-check'),heading=panel.locator(':scope > summary');await heading.click();
+  const predict=panel.locator('#prefix-predict'),track=panel.locator('#prefix-track'),note=panel.getByRole('status');
+  const go=panel.locator('#prefix-go'),reveal=panel.locator('#prefix-reveal'),snippet=panel.locator('#prefix-snippet');
+  const check=key=>panel.locator(`[data-prefix-check=${key}]`),guess=key=>panel.locator(`[data-prefix-guess=${key}]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(predict).toBeHidden();
+  await check('start').click();await expect(go).toBeDisabled();await expect(panel.locator('.prefix-code code')).toHaveText('STOP-LEFT');
+  if(testInfo.project.use.hasTouch)await guess('closed').tap();else await guess('closed').press('Enter');
+  await expect(track).toBeHidden();await go.click();
+  await expect(track.locator('li')).toHaveCount(2);await expect(track.locator('li').first()).toContainText("code.startswith('LEFT') → False");
+  await expect(track.locator('li').nth(1)).toContainText("'LEFT' in code → True");
+  await expect(note).toContainText('נכון');await expect(note).toContainText('LEFT נמצא בסוף');
+  await reveal.locator('summary').click();expect(await snippet.textContent()).toBe("code = 'STOP-LEFT'\nprint(code.startswith('LEFT'))\nprint('LEFT' in code)");
+  await check('inside').click();await expect(track).toBeHidden();await expect(guess('closed')).toHaveAttribute('aria-pressed','false');
+  await guess('open').click();await go.click();
+  await expect(note).toContainText('in בודק אם LEFT מופיע בכל מקום');await expect(note).toContainText('נכון');await expect(note).toContainText('השער נפתח');
+  const audit=await new AxeBuilder({page}).include('#prefix-check').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round48.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(predict).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await check('inside').click();await guess('open').click();await go.click();
+  await expect(note).toContainText('השער נפתח');
+});
