@@ -901,3 +901,44 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('range-landing');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const stops=[...panel.querySelectorAll('[data-landing-stop]')],guesses=[...panel.querySelectorAll('[data-landing-guess]')];
+  const choices=panel.querySelector('#landing-guesses'),track=panel.querySelector('#landing-track');
+  const note=panel.querySelector('#landing-note'),reveal=panel.querySelector('#landing-reveal'),code=panel.querySelector('#landing-code');
+  const start=2,step=3;
+  const labels={visit:'ביקור',skip:'דילוג',edge:'גבול',beyond:'מחוץ לטווח'};
+  let stop=0;
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clear(){mark(guesses,null);note.textContent='';track.replaceChildren();track.hidden=true;reveal.open=false;reveal.hidden=true;code.textContent='';}
+  function reset(){stop=0;mark(stops,null);choices.hidden=true;clear();}
+  stops.forEach(button=>button.addEventListener('click',()=>{
+    stop=Number(button.dataset.landingStop);mark(stops,button);clear();choices.hidden=false;
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!stop)return;
+    const visits=[];
+    for(let pos=start;pos<stop;pos+=step)visits.push(pos);
+    const reachesEight=visits.includes(8);
+    mark(guesses,button);
+    track.replaceChildren(...Array.from({length:8},(_,i)=>{
+      const pos=i+start,kind=pos===stop?'edge':pos>stop?'beyond':visits.includes(pos)?'visit':'skip';
+      const li=document.createElement('li'),number=document.createElement('strong'),label=document.createElement('span');
+      number.textContent=String(pos);label.textContent=labels[kind];label.dir='rtl';li.dataset.landingKind=kind;li.append(number,label);return li;
+    }));
+    const lead=(button.dataset.landingGuess==='yes')===reachesEight?'נכון. ':'';
+    note.textContent=lead+(reachesEight?'המסלול כולל 2, 5 ו־8. סימון 8 מגיע לפני הגבול 9.':'המסלול כולל 2 ו־5. הקפיצה הבאה הייתה מגיעה לגבול 8, והגבול לא נכלל.');
+    code.textContent=`print(list(range(${start}, ${stop}, ${step})))`;
+    track.hidden=false;reveal.hidden=false;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
