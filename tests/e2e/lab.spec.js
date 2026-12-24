@@ -1611,7 +1611,18 @@ test('optional key checklist preserves the successful robot program and opens th
   await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
   await page.reload();
   await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./')&&await caches.match('./js/race-practice.js')));
-  await context.setOffline(true);await page.goto('./');
+  // A cached asset and a controller do not prove the browser is routing requests through the worker yet.
+  const practiceURL=new URL('./js/race-practice.js',page.url()).href;
+  await expect.poll(async()=>{
+    const [response]=await Promise.all([
+      page.waitForResponse(r=>r.url()===practiceURL,{timeout:2000}),
+      page.evaluate(async url=>{await (await fetch(url)).text();},practiceURL)
+    ]);
+    return response.fromServiceWorker();
+  },{message:'the active service worker is serving the practice asset',timeout:6000}).toBe(true);
+  await context.setOffline(true);
+  const offlineDocument=await page.goto('./');
+  expect(offlineDocument?.fromServiceWorker()).toBe(true);
   const workshop=page.locator('#finish #robot-workshop'),panel=workshop.locator('#key-checklist');
   const track=workshop.locator('#queue-code'),snapshot=panel.locator('#queue-success-code');
   const slots=workshop.locator('#queue-slots select'),run=workshop.locator('#queue-run');
