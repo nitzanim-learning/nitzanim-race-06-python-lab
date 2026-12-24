@@ -55,7 +55,13 @@
     $('debug-choice').disabled = debugDone || !claim.every(button => button.getAttribute('aria-pressed') === 'true');
     $('predict-card').hidden = !debugDone;
     for (const b of claim) b.disabled = debugDone;
-    if (debugDone) $('debug-status').textContent = 'נמצא הבאג בשורה 2! החלפת מינוס בפלוס נותנת 10.';
+    const status = $('debug-status');
+    if (!debugDone && status.firstElementChild) status.replaceChildren();
+    if (debugDone && !status.firstElementChild) {
+      const correction = element('code', 'battery = battery + 3'); correction.dir = 'ltr';
+      const output = element('code', '10'); output.dir = 'ltr';
+      status.replaceChildren('תיקון בשורה 2: ', correction, '. הפלט הצפוי: ', output, '.');
+    }
   }
   claim.forEach(button => button.addEventListener('click', () => {
     const picked = button.getAttribute('aria-pressed') !== 'true';
