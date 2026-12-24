@@ -310,8 +310,8 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
  .forecast,.activity-status,.legend,.robot-info{margin-block:.26rem}.footer{margin-top:8px}
 }
 </style>
-<link rel="stylesheet" href="./css/tokens.css?v=5.0.54">
-<link rel="stylesheet" href="./css/v5.css?v=5.0.54">
+<link rel="stylesheet" href="./css/tokens.css?v=5.0.55">
+<link rel="stylesheet" href="./css/v5.css?v=5.0.55">
 <style>
 @media screen {
  .ux-now{margin:.45rem 0 .65rem;padding:.55rem .7rem;border-inline-start:3px solid var(--cyan);background:#211f3d;border-radius:.5rem;color:var(--text);line-height:1.42}
@@ -903,6 +903,25 @@ progress{width:100%;height:12px;accent-color:var(--cyan)}
       <ol id="landing-track" dir="ltr" aria-label="סימוני המסלול מ־2 עד 9" hidden></ol>
       <p id="landing-note" role="status" aria-atomic="true"></p>
       <details id="landing-reveal" hidden><summary>הראו את הקוד</summary><pre class="robot-code" dir="ltr"><code id="landing-code"></code></pre></details>
+    </details>
+    <details id="reading-filter">
+      <summary>אתגר רשות: מסננות ואז מכפילות</summary>
+      <p>הרובוט קורא <bdi dir="ltr">[2, 3, 5]</bdi>. בחרו תנאי לרשימה חדשה שבה כל מספר שנבחר מוכפל ב־2.</p>
+      <div class="race-practice-actions" role="group" aria-label="תנאי לבחירת הקריאות">
+        <button type="button" class="secondary" data-readfilter-mode="high" aria-pressed="false">מ־3 ומעלה</button>
+        <button type="button" class="secondary" data-readfilter-mode="low" aria-pressed="false">פחות מ־3</button>
+      </div>
+      <div id="readfilter-predict" hidden>
+        <pre class="robot-code" dir="ltr"><code id="readfilter-code"></code></pre>
+        <p>מה תדפיס השורה האחרונה?</p>
+        <div class="race-practice-actions" role="group" aria-label="ניבוי התוצאה">
+          <button type="button" class="secondary" data-readfilter-guess="first" dir="ltr" aria-pressed="false"></button>
+          <button type="button" class="secondary" data-readfilter-guess="second" dir="ltr" aria-pressed="false"></button>
+        </div>
+        <button type="button" class="secondary" id="readfilter-check" disabled>בדקו את הניבוי</button>
+      </div>
+      <ol id="readfilter-track" dir="ltr" aria-label="כל קריאה לפני ואחרי הסינון" hidden></ol>
+      <p id="readfilter-note" role="status" aria-atomic="true"></p>
     </details>
     <details id="bay-search">
       <summary>אתגר רשות: מתי פייתון מגיעה ל־else של הלולאה?</summary>
@@ -1972,8 +1991,8 @@ print(battery)</pre></li><li><strong>נבאו את הפלט:</strong> מה יו�
   ]
 }
 </script>
-<script src="./js/v5-core.js?v=5.0.54"></script>
-<script src="./js/v5.js?v=5.0.54"></script>
+<script src="./js/v5-core.js?v=5.0.55"></script>
+<script src="./js/v5.js?v=5.0.55"></script>
 <script id="v3-runner">
 'use strict';
 (() => {

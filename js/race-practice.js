@@ -1023,3 +1023,50 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('reading-filter'),practice=document.getElementById('practice-06');
+  if(!panel||!practice)return;
+  const modes=[...panel.querySelectorAll('[data-readfilter-mode]')],guesses=[...panel.querySelectorAll('[data-readfilter-guess]')];
+  const predict=panel.querySelector('#readfilter-predict'),code=panel.querySelector('#readfilter-code'),check=panel.querySelector('#readfilter-check');
+  const track=panel.querySelector('#readfilter-track'),note=panel.querySelector('#readfilter-note');
+  const values=[2,3,5],rules={high:{op:'>=',pass:n=>n>=3},low:{op:'<',pass:n=>n<3}};
+  const format=items=>`[${items.join(', ')}]`;
+  let mode='',answer='',pick='';
+  function mark(items,picked){items.forEach(button=>button.setAttribute('aria-pressed',String(button===picked)));}
+  function clearResult(){track.replaceChildren();track.hidden=true;note.textContent='';}
+  function reset(){mode='';answer='';pick='';mark(modes,null);mark(guesses,null);code.textContent='';check.disabled=true;predict.hidden=true;clearResult();}
+  function fit(el){
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=el.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }
+  modes.forEach(button=>button.addEventListener('click',()=>{
+    mode=button.dataset.readfilterMode;
+    const rule=rules[mode],other=format(values.map(n=>2*n).filter(rule.pass));
+    answer=format(values.filter(rule.pass).map(n=>2*n));
+    guesses.forEach((guess,i)=>{guess.textContent=(mode==='high'?i===0:i===1)?answer:other;});
+    code.textContent=`readings = [2, 3, 5]\nresult = [\n    n * 2 for n in readings\n    if n ${rule.op} 3\n]\nprint(result)`;
+    mark(modes,button);mark(guesses,null);pick='';check.disabled=true;clearResult();predict.hidden=false;fit(check);
+  }));
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    if(!mode)return;
+    mark(guesses,button);pick=button.textContent;clearResult();check.disabled=false;
+  }));
+  check.addEventListener('click',()=>{
+    if(!mode||!pick)return;
+    const rule=rules[mode];
+    track.replaceChildren(...values.map(n=>{
+      const li=document.createElement('li'),from=document.createElement('code'),end=document.createElement('span');
+      const chosen=rule.pass(n);li.dataset.readfilterKind=chosen?'kept':'skipped';from.textContent=String(n);
+      end.textContent=chosen?`נבחר והוכפל ל־${n*2}`:'לא נבחר';end.dir='rtl';li.append(from,end);return li;
+    }));
+    track.hidden=false;
+    note.replaceChildren(document.createTextNode((answer===pick?'נכון. ':'')+'בודקים את המספר המקורי ומכפילים רק את מה שנבחר. התוצאה: '));
+    const output=document.createElement('bdi');output.dir='ltr';output.textContent=answer;note.append(output);fit(note);
+  });
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
