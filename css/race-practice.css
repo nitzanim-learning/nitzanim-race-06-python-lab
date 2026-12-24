@@ -144,3 +144,11 @@
 #stock-result { padding: .45rem .65rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
 #stock-lookup .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
 #stock-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#slice-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; list-style: none; }
+#slice-shelf li { display: grid; border: 1px solid #a988c8; border-radius: .45rem; padding: .22rem .12rem; margin: 0; color: #fff; text-align: center; background: #302247; }
+#slice-shelf li:nth-child(3) { border-inline-start: 3px solid #f8d882; }
+#slice-results[hidden], #slice-reveal[hidden], #slice-note:empty { display: none; }
+#slice-note { padding: .45rem .65rem; border: 1px solid #a988c8; border-radius: .5rem; background: #302247; }
+#slice-trays .robot-code { width: min(100%, 26rem); margin-left: auto; margin-right: 0; text-align: left; }
+#slice-code { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }

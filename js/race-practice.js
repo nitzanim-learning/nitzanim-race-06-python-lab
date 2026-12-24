@@ -769,3 +769,33 @@ document.addEventListener('click', event => {
   practice.addEventListener('toggle',()=>{if(!practice.open)close();});
   practice.querySelector('[data-practice-skip]').addEventListener('click',close);
 })();
+
+(() => {
+  const panel=document.getElementById('slice-trays');
+  if(!panel)return;
+  const practice=panel.closest('[data-station-practice]');
+  const guesses=[...panel.querySelectorAll('[data-slice-guess]')];
+  const results=panel.querySelector('#slice-results'),note=panel.querySelector('#slice-note');
+  const reveal=panel.querySelector('#slice-reveal'),code=panel.querySelector('#slice-code');
+  const shelf=['map','rope','lamp','key'];
+  function reset(){
+    guesses.forEach(button=>button.setAttribute('aria-pressed','false'));
+    results.hidden=true;reveal.open=false;reveal.hidden=true;note.textContent='';code.textContent='';
+  }
+  guesses.forEach(button=>button.addEventListener('click',()=>{
+    guesses.forEach(choice=>choice.setAttribute('aria-pressed',String(button===choice)));
+    panel.querySelector('#slice-left').textContent=JSON.stringify(shelf.slice(0,2));
+    panel.querySelector('#slice-right').textContent=JSON.stringify(shelf.slice(2,4));
+    const lead=button.dataset.sliceGuess==='two'?'נכון. ':'הפנס נמצא רק במגש השני. ';
+    note.textContent=lead+'בחיתוך הראשון עוצרים לפני מקום 2. בחיתוך השני מתחילים במקום 2, והפנס נכלל בו.';
+    code.textContent=['shelf = ["map", "rope",','         "lamp", "key"]','print(shelf[0:2])','print(shelf[2:4])'].join('\n');
+    results.hidden=false;reveal.hidden=false;
+    const top=document.querySelector('.race-return-nav .race-return-map')?.getBoundingClientRect().top??innerHeight;
+    const shift=note.getBoundingClientRect().bottom-top+8;
+    if(shift>0)window.scrollBy({top:shift,behavior:'instant'});
+  }));
+  const close=()=>{panel.open=false;reset();};
+  panel.addEventListener('toggle',()=>{if(!panel.open)reset();});
+  practice.addEventListener('toggle',()=>{if(!practice.open)close();});
+  practice.querySelector('[data-practice-skip]').addEventListener('click',close);
+})();
