@@ -68,4 +68,7 @@ h1,h2,h3,#v5-splash strong{font-family:"Secular One",var(--he,Arial),sans-serif;
 .python-test-results li { padding: .4rem .56rem; background: #181d2e; border-inline-start: 3px solid var(--peach); border-radius: .3rem; }
 .python-test-results li[data-pass='true'] { border-inline-start-color: var(--mint); }
 .python-test-results bdi { color: var(--mint); font-family: var(--mono); overflow-wrap: anywhere; }
+.python-test-details { flex: 1 0 100%; min-width: 0; border: 1px solid var(--line); border-radius: .45rem; padding: .15rem .55rem; }
+.python-test-details summary { cursor: pointer; min-height: 44px; padding: .55rem .15rem; }
+.python-test-details[open] .python-test-results { margin-block-end: .45rem; }
 #view-python .primary:disabled { border-color: var(--thin); background: #252940; color: #bfc4dc; cursor: not-allowed; }
