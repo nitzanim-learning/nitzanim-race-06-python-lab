@@ -1280,3 +1280,29 @@ test('optional bay labels change display width without changing the saved number
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select(12).click();await guess('12').click();
   await expect(note).toContainText('נכון');await expect(results.locator('code')).toHaveText(['BAY-12','BAY-12']);
 });
+
+test('optional toolkit sets distinguish shared types from types present in either kit',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#toolkit-sets'),heading=panel.locator(':scope > summary');await heading.click();
+  const choices=panel.locator('#toolkit-guesses'),result=panel.locator('#toolkit-result'),note=panel.getByRole('status'),reveal=panel.locator('#toolkit-reveal');
+  const select=which=>panel.locator(`[data-toolkit-rule="${which}"]`),guess=which=>panel.locator(`[data-toolkit-guess="${which}"]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(choices).toBeHidden();
+  await select('both').click();await expect(result).toBeHidden();
+  if(testInfo.project.use.hasTouch)await guess(3).tap();else await guess(3).press('Enter');
+  await expect(note).toContainText('רק מפתח ופנס');await expect(result.locator('li')).toHaveText(['מפתח','פנס']);
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('sorted(a & b)');
+  await select('either').click();await expect(result).toBeHidden();await expect(guess(3)).toHaveAttribute('aria-pressed','false');
+  await guess(4).click();await expect(note).toContainText('סופרים כל סוג פעם אחת');
+  await expect(result.locator('li')).toHaveText(['מפתח','פנס','מפה','חבל']);
+  await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText('sorted(a | b)');
+  const audit=await new AxeBuilder({page}).include('#toolkit-sets').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round42.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(choices).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await select('both').click();await guess(2).click();
+  await expect(note).toContainText('נכון');await expect(result.locator('li')).toHaveText(['מפתח','פנס']);
+});
