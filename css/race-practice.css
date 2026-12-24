@@ -258,3 +258,7 @@
 #member-check #member-track li[data-member-chosen] { border-color: #c9a7ea; background: #3a2a55; font-weight: 700; }
 #member-check #member-note:not(:empty) { padding: .5rem .65rem; border-inline-start: 3px solid #8fb3d9; }
 #key-recap #recap-track code { white-space: nowrap; }
+
+.key-checklist-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.key-checklist-grid > div { min-width: 0; }
+#checklist-items bdi { white-space: nowrap; }
