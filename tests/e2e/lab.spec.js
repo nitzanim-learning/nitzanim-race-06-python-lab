@@ -1148,3 +1148,30 @@ test('optional sensor vote shows any and all against the same readings',async({p
   await context.setOffline(true);await page.reload();await outer.click();await heading.click();await choose('one').click();await next.click();
   await expect(panel.locator('#sensor-vote-all')).toHaveText('all(readings) → False');
 });
+
+test('optional conversion route follows both handled ValueError and a valid integer',async({page,context},testInfo)=>{
+  await page.evaluate(key=>localStorage.setItem(key,JSON.stringify({phase:'finish',pulse:100,finishedAt:Date.now()})),stateKey);
+  await page.reload();
+  const practice=page.locator('#practice-06'),outer=practice.locator(':scope > summary');await outer.click();
+  const panel=practice.locator('#conversion-route'),heading=panel.locator(':scope > summary');await heading.click();
+  const next=panel.locator('#conversion-next'),cells=panel.locator('#conversion-steps li'),reveal=panel.locator('#conversion-reveal');
+  const choose=which=>panel.locator(`[data-conversion="${which}"]`);
+  const state=await page.evaluate(()=>JSON.stringify(localStorage));await expect(next).toBeHidden();
+  for(const [choice,first,second] of [['12','ההמרה הצליחה','else'],['OFF','ValueError','except']]){
+    await choose(choice).click();await expect(reveal).toBeHidden();
+    if(testInfo.project.use.hasTouch)await next.tap();else await next.press('Enter');
+    await expect(cells.nth(0)).toContainText(first);await expect(panel.locator('[data-conversion-step=done]')).toHaveCount(1);
+    await next.press('Enter');await expect(cells.nth(1).locator('span')).toContainText(second);
+    await expect(cells.nth(2)).toContainText('עוד לא הגענו');await next.press('Enter');
+    await expect(cells.nth(2)).toContainText('NEXT STEP');await expect(next).toHaveAttribute('aria-disabled','true');
+    await reveal.locator('summary').click();await expect(reveal.locator('code')).toContainText(`reading = "${choice}"`);
+  }
+  const audit=await new AxeBuilder({page}).include('#conversion-route').withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  expect(audit.violations.map(issue=>issue.id)).toEqual([]);
+  await panel.screenshot({path:testInfo.outputPath('station-06-round37.png')});
+  await practice.locator('[data-practice-skip]').click();await outer.click();await heading.click();await expect(next).toBeHidden();
+  expect(await page.evaluate(()=>JSON.stringify(localStorage))).toBe(state);
+  await page.waitForFunction(async()=>Boolean(navigator.serviceWorker.controller&&await caches.match('./js/race-practice.js')));
+  await context.setOffline(true);await page.reload();await outer.click();await heading.click();await choose('OFF').click();await next.click();
+  await expect(cells.nth(0)).toContainText('ValueError');
+});
