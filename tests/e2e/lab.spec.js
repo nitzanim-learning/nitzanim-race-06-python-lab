@@ -1717,6 +1717,10 @@ test('one participant can complete the whole isolated solo lab and open post-fin
   await expect(page.locator('#cert-team')).toBeHidden();
   await expect(page.locator('#practice-06')).toBeVisible();
   await expect(page.locator('#robot-workshop')).toBeVisible();
+  const order=await page.evaluate(() => {const items=['.ux-finish','.certificate','.v5-letter','#practice-06','#robot-workshop'].map(sel=>document.querySelector(sel));return items.slice(1).every((item,i)=>Boolean(items[i].compareDocumentPosition(item)&Node.DOCUMENT_POSITION_FOLLOWING));});
+  expect(order).toBe(true);
+  await expect(page.locator('#save-certificate')).toBeVisible();
+  await page.locator('.certificate').screenshot({path:testInfo.outputPath('r61-certificate-before-practice.png')});
   await page.locator('#robot-workshop summary').first().click();
   await expect(page.locator('#queue-map')).toBeVisible();
   const slots=page.locator('#queue-slots select');
