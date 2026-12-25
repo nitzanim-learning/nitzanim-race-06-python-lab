@@ -261,6 +261,7 @@ test('offline full activity, timed hints, three core checks, finale and certific
   for(let i=0;i<10;i++)await page.locator('#pulse-tap').click();
   await expect(page.locator('#finish-title')).toBeVisible();
   await expect(page.locator('.race-return-nav > .race-return-map')).toBeVisible();
+  await expect(page.locator('#finish .race-finish-link')).toHaveAttribute('href','https://nitzanim-learning.github.io/nitzanim-race-hub/#stations-heading');
   await expect(page.locator('#cert-team')).toHaveText('צוות בדיקה');
   await expect(page.locator('#cert-duration')).toContainText('זמן מתחילת המרוץ עד לסיום תחנה 06:');
   await expect(page.locator('#cert-manifesto')).toHaveText('לומדות יחד בהקשבה.');
