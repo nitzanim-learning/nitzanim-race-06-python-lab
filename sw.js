@@ -1,5 +1,5 @@
 'use strict';
-const VERSION = '5.0.70';
+const VERSION = '5.0.71';
 const CACHE = `nitzanim-race-06-v${VERSION}`;
 const scope = new URL(self.registration.scope);
 const urlFor = file => new URL(file, scope).href;
@@ -15,7 +15,6 @@ const shell = [
 ];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
     const responses = await Promise.all(shell.map(async file => {
       const request = new Request(urlFor(file), {cache:'reload'});
       const response = await fetch(request);
@@ -24,6 +23,7 @@ self.addEventListener('install', event => {
         !(await response.clone().text()).includes(`tokens.css?v=${VERSION}`))) throw new Error('Station shell versions differ');
       return [request, response];
     }));
+    const cache = await caches.open(CACHE);
     await Promise.all(responses.map(([request, response]) => cache.put(request, response)));
     await self.skipWaiting();
   })());
@@ -40,17 +40,9 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
   if (request.mode === 'navigate' && [HOME, INDEX].includes(url.origin + url.pathname)) {
-    event.respondWith((async () => {
-      const cache = await caches.open(CACHE);
-      try {
-        const response = await fetch(request);
-        if (response.ok && (response.headers.get('content-type') || '').includes('text/html')) {
-          if ((await response.clone().text()).includes(`tokens.css?v=${VERSION}`)) await cache.put(HOME, response.clone());
-          return response;
-        }
-        return await cache.match(HOME) || response;
-      } catch { return await cache.match(HOME) || Response.error(); }
-    })());
+    // Serve the HTML paired with this active worker's verified shell. Browsers
+    // check the worker for updates on navigation; a fresh install owns its own shell.
+    event.respondWith(caches.open(CACHE).then(async cache => await cache.match(HOME) || fetch(request)));
     return;
   }
   if (url.pathname.endsWith('.json')) {
