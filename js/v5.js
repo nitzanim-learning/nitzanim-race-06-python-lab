@@ -60,8 +60,8 @@
     if (!debugDone && status.firstElementChild) status.replaceChildren();
     if (debugDone && !status.firstElementChild) {
       const correction = element('code', 'battery = battery + 3'); correction.dir = 'ltr';
-      const output = element('code', '10'); output.dir = 'ltr';
-      status.replaceChildren('תיקון בשורה 2: ', correction, '. הפלט הצפוי: ', output, '.');
+      const trace = element('code', '7 + 3 = 10'); trace.dir = 'ltr';
+      status.replaceChildren('תיקון בשורה 2: ', correction, '. עכשיו החישוב הוא ', trace, ', וזה הערך שמודפס בשורה 3.');
     }
   }
   claim.forEach(button => button.addEventListener('click', () => {

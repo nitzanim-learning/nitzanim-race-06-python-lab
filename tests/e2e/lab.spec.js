@@ -241,7 +241,7 @@ test('offline full activity, timed hints, three core checks, finale and certific
     await expect(correction).toHaveCount(0);
     await page.locator('.debug-pick').nth(1).click();
     await expect(page.locator('#debug-lines code').nth(1)).toHaveText('battery = battery - 3');
-    await expect(correction).toHaveText(['battery = battery + 3','10']);
+    await expect(correction).toHaveText(['battery = battery + 3','7 + 3 = 10']);
     await expect(page.locator('#predict-card')).toBeVisible();
     await expect(page.locator('#predict-main-run')).toBeDisabled();
     await page.locator('#predict-main-change').selectOption('1');
@@ -252,7 +252,7 @@ test('offline full activity, timed hints, three core checks, finale and certific
     await expect(page.locator('#predict-main-result')).toContainText('הפלט: 20');
     await axe(page);
     await page.reload();
-    await expect(correction).toHaveText(['battery = battery + 3','10']);
+    await expect(correction).toHaveText(['battery = battery + 3','7 + 3 = 10']);
     await page.locator('#team-next').click();
   }
   await expect(page.locator('#pulse-title')).toBeVisible();
@@ -1700,7 +1700,10 @@ test('one participant can complete the whole isolated solo lab and open post-fin
   await expect(page.locator('#predict-card')).toBeHidden();
   for(const claim of await page.locator('.debug-claim').all())await claim.click();
   await page.locator('.debug-pick').nth(1).click();
-  await expect(page.locator('#debug-status code')).toHaveText(['battery = battery + 3','10']);
+  await expect(page.locator('#debug-status code')).toHaveText(['battery = battery + 3','7 + 3 = 10']);
+  await expect(page.locator('#debug-status')).toContainText('וזה הערך שמודפס בשורה 3');
+  expect(await page.locator('#debug-status code').evaluateAll(nodes => nodes.every(node => node.getClientRects().length === 1))).toBe(true);
+  await page.locator('#debug-status').screenshot({path:testInfo.outputPath('station06-r59-debug-trace.png')});
   await page.locator('#predict-main-change').selectOption('1');
   await page.locator('#predict-main-guess').fill('20');
   await page.locator('#predict-main-run').click();
