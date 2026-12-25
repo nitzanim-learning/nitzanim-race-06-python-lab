@@ -1737,3 +1737,28 @@ test('one participant can complete the whole isolated solo lab and open post-fin
   await expect(page.locator('#team-title')).toBeVisible();
   expect(new URL(page.url()).searchParams.has('solo')).toBe(false);
 });
+
+
+test('spaceship identifies each missing choice and explains an empty pass run', async ({page},testInfo) => {
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const run=page.locator('#arcade-play'), status=page.locator('#arcade-status');
+  for (const [field,copy,choice] of [
+    ['flight-op','בחרו סימן השוואה בתנאי.','=='],
+    ['flight-value','בחרו לאיזה סוג עצם משווים.','diamond'],
+    ['flight-cmd','בחרו מה הקוד יעשה כשהתנאי מתקיים.','pass']
+  ]) {
+    await run.click();
+    await expect(status).toHaveText(copy);
+    await expect(page.locator(`#${field}`)).toBeFocused();
+    await expect(page.locator('#flight-result')).toBeHidden();
+    await page.locator(`#${field}`).selectOption(choice);
+  }
+  await run.click();
+  await expect(status).toContainText('לא מוסיפה עצם לרשימה');
+  await expect(page.locator('#flight-result')).toHaveText('collected = []');
+  await expect(page.locator('#flight-next')).toBeHidden();
+  await status.screenshot({path:testInfo.outputPath('r60-flight-retry.png')});
+  await page.locator('#flight-cmd').selectOption('append');
+  await run.click();
+  await expect(page.locator('#flight-next')).toBeVisible();
+});
