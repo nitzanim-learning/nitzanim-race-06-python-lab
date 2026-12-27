@@ -16,7 +16,7 @@
   font-family: 'Fira Code';
   src: url('../assets/fira-code-latin-wght-normal.woff2') format('woff2');
   font-weight: 300 700;
-  font-display: optional;
+  font-display: swap;
 }
 :root {
   --bg: #0a0a12;
